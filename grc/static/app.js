@@ -13,9 +13,9 @@ const COVER = { covered: ["Claimed", ""], partial: ["Partly claimed", "warn"], m
 const FOUND = { both: ["Both readers", "good"], rules: ["Rules only, check", "warn"], ai: ["Qwen only, check", "warn"] };
 const SUPPORT = { both: ["Both readers", "good"], one: ["One reader, check", "warn"] };
 const TEXT = { official: ["Official text", "good"], summary: ["Own summary, not official", "warn"], uploaded: ["Uploaded", ""] };
-const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], treatment: ["Treatment", treatmentPage], budget: ["Budget", budgetPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage],
+const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], treatment: ["Treatment", treatmentPage], budget: ["Budget", budgetPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], policies: ["Policies", policiesPage], models: ["AI models", modelsPage],
   findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], breaches: ["Data breaches", breachesPage], reviews: ["Reviews", reviewsPage], continuity: ["Recovery", continuityPage], contracts: ["Contracts", contractsPage], assets: ["Assets", assetsPage], activity: ["Activity", activityPage, "read_activity"] };
-const GROUPS = { Overview: ["overview"], Risk: ["risks", "treatment", "budget", "architecture"], Rules: ["regulations", "controls"], Incidents: ["findings", "incidents", "breaches", "reviews"], Continuity: ["continuity", "contracts"], Company: ["assets", "activity"] };
+const GROUPS = { Overview: ["overview"], Risk: ["risks", "treatment", "budget", "architecture"], Rules: ["regulations", "controls", "policies", "models"], Incidents: ["findings", "incidents", "breaches", "reviews"], Continuity: ["continuity", "contracts"], Company: ["assets", "activity"] };
 let me = null, session = 0, drawing = 0, find = "", wanted = 100;
 
 // Show control and direction-changing characters instead of obeying them: they can disguise a text.
@@ -278,9 +278,10 @@ function part(d, c, duties) {
     c.links.length ? h("details", { className: "group" }, h("summary", null, `${plural(c.links.length, "link")} to other documents, ${c.links.filter(x => x.decision).length} reviewed`), c.links.map(x => link(self, x, review))) : null,
     c.specific ? soft("Framework-specific: no other loaded document has a matching requirement.") : null,
     c.gaps.length ? h("details", { className: "group" }, h("summary", null, `Our controls: ${["covered", "partial", "missing"].map(s => [c.gaps.filter(g => g.state === s).length, COVER[s][0].toLowerCase()]).filter(([n]) => n).map(x => x.join(" ")).join(", ")}`),
-      h("ul", { className: "plain" }, c.gaps.map(g => h("li", null, badge(COVER[g.state]), ` ${g.duty}. ${g.why}`))), c.trace.controls.map(chain)) : null);
+      h("ul", { className: "plain" }, c.gaps.map(g => h("li", null, badge(COVER[g.state]), ` ${g.duty}. ${g.why}`))), c.trace.controls.map(x => chain(x, c.trace.policies))) : null);
 }
-const chain = x => h("ol", { className: "chain" }, [["Control", `${x.id} ${x.name}`], ["Policy", "None yet"], ["Evidence", x.broken_by.length ? x.broken_by.map(b => `Contradicted: Red proved ${b.cwe_id} on ${b.asset}`).join("; ") : "Nothing shows that it works", x.broken_by.length ? "bad" : "soft"],
+const PAPER = { NOT_WRITTEN: ["Not written yet", ""], WAITING: ["Waits for the CISO", "warn"], VALID: ["Approved", "good"], OUTDATED: ["Outdated", "bad"], REVIEW_DUE: ["Review is due", "warn"] };
+const chain = (x, papers) => h("ol", { className: "chain" }, [["Control", `${x.id} ${x.name}`], ...(papers ? [["Policy, standard, procedure", papers.length ? papers.map(p => h("a", { href: `#policies/${p.id}`, className: "block" }, `${p.name}: ${PAPER[p.state][0].toLowerCase()}`)) : "None"]] : []), ["Evidence", x.broken_by.length ? x.broken_by.map(b => `Contradicted: Red proved ${b.cwe_id} on ${b.asset}. Blue: ${b.blue.map(i => (RESIDUAL[i.residual] || i.residual).toLowerCase()).join(", ") || "no incident"}`).join("; ") : "Nothing shows that it works", x.broken_by.length ? "bad" : "soft"],
   ["Risk", Object.entries(x.risk_names).map(([k, v]) => `${k}: ${v}`).join(" ") || "None linked"]].map(([k, v, tone]) => h("li", null, h("span", { className: "soft" }, k), h("span", { className: tone || "" }, v))));
 const link = (self, x, review) => h("details", { className: "link" }, h("summary", null, x.proposal ? `${RELATION[(x.decision || {}).decided || x.proposal.relation][0]}: ` : "Added by a person: ", cite(x.to), " ", x.decision ? badge(["Reviewed", "good"]) : badge(SUPPORT[x.proposal?.support] || ["Proposed", ""])),
   h("p", null, x.to.title ? `${x.to.title}. ` : "", docLink({ ...x.to, pages: [] }), " ", badge(TEXT[x.to.document_kind])), said(x.to),
@@ -562,6 +563,66 @@ function reviewDialog(x) {
 function approveDialog(x) {
   dialog("Approve this review", [h("p", null, `Written by ${x.review.who}.`), h("blockquote", null, `Cause: ${x.review.cause}\n\nLessons: ${x.review.lessons}`), x.outdated ? h("p", { className: "warn" }, "The facts have changed since it was written. You may prefer a new version.") : null, ...reasonBox("Kept with your name")].filter(Boolean), "Approve with my name", async () => {
     await call(`/api/v1/reviews/${x.incident_id}/approval`, { reason: reason(), mark: x.review.mark }); return "The review was approved."; });
+}
+
+// Internal documents on three levels, and the register of AI models.
+const download = async (path, name) => { try { const a = h("a", { href: URL.createObjectURL(await call(path, null, { as: "blob" })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch (e) { problem(e.message); } };
+async function policiesPage(id) {
+  const v = await call("/api/v1/policies"), t = v.topics.find(x => x.id === id);
+  if (t) return policyPage(t);
+  return [h("h2", null, "Policies"), soft("Internal documents on three levels: an executive policy, a control standard and a step-by-step procedure. The platform drafts them from the loaded requirements, an analyst checks the words, and a CISO approves."),
+    h("section", null, table(["Document", "State", "Requirements behind it", "Owner"], v.topics.map(x => [[h("a", { href: `#policies/${x.id}` }, h("strong", null, x.name)), h("span", { className: "soft" }, x.aim)], [badge(PAPER[x.state]), x.broken.length ? h("div", { className: "bad" }, `Contradicted by Red: ${x.broken.join(", ")}`) : null], plural(new Set(x.draft.standard.flatMap(s => s.sources.map(c => c.label))).size, "clause"), x.owner])))];
+}
+function policyPage(t) {
+  const p = t.version, lines = p ? p.lines : t.draft, say = x => [p?.words[x.id] ?? x.text, p?.words[x.id] ? h("span", { className: "soft" }, " (reworded by a person)") : null];
+  const cite = x => h("details", null, h("summary", null, plural(x.sources.length, "clause")), h("ul", null, x.sources.map(s => h("li", null, h("a", { href: `#regulations/${encodeURIComponent(s.document_id)}` }, s.label), s.kind === "summary" ? h("span", { className: "soft" }, " own summary") : null))));
+  const may = can("review_mappings"), signs = can("sign_decisions") && p && !p.approval && p.who !== me.name && !t.changed.length;
+  return [h("a", { href: "#policies" }, "All policies"), h("div", { className: "top" }, h("div", { className: "badges" }, h("h2", null, t.name), badge(PAPER[t.state])), h("div", { className: "buttons flat" }, h("button", { type: "button", onclick: () => download(`/api/v1/policies/${t.id}/report`, `policy-${t.id}.html`) }, "Download"), may ? h("button", { type: "button", className: signs ? "" : "primary", onclick: () => policyDialog(t) }, p ? "Write again" : "Write") : null, signs ? h("button", { type: "button", className: "primary", onclick: () => policyApproval(t) }, "Approve") : null)),
+    soft(!p ? "This is a draft. It becomes a company document when someone writes and approves it." : `Written by ${p.who}, ${when(p.at)}. ${p.approval ? `Approved by ${p.approval.who}: ${p.approval.reason}. Review it by ${t.review_due}.` : `Not approved yet.${t.valid ? ` The version approved by ${t.valid.who} on ${t.valid.at.slice(0, 10)} still counts.` : ""}`}`),
+    t.changed.length ? h("section", null, h("h3", { className: "bad" }, "The reasons have changed since it was written"), h("ul", null, t.changed.map(x => h("li", null, x)))) : null,
+    t.broken.length || t.exceptions.length ? h("section", null, h("h3", null, "In practice"), h("ul", null, t.broken.map(c => h("li", { className: "bad" }, `${c} is contradicted by a verified Red finding.`)), t.exceptions.map(x => h("li", null, `${x.control_id} may be left out on ${x.asset_id} until ${x.until}.`)))) : null,
+    h("section", null, h("h3", null, "1. Executive policy"), h("p", null, t.aim), h("ul", null, lines.policy.map(x => h("li", null, say(x), cite(x))))),
+    h("section", null, h("h3", null, "2. Control standard"), table(["Requirement", "Strictest time in the clauses", "Our controls", "Because of"], lines.standard.map(x => [h("strong", null, say(x)), x.limits.length ? x.limits.map(l => h("div", null, l.words, h("div", { className: "soft" }, l.source))) : "None given", x.controls.join(", ") || h("span", { className: "warn" }, "No control"), cite(x)])),
+      lines.asked.length ? [h("h3", null, "Asked for by after-action reviews"), h("ul", null, lines.asked.map(a => h("li", null, a.text, h("div", { className: "soft" }, a.why))))] : null),
+    h("section", null, h("h3", null, "3. Operating procedure"), table(["Who", "What", "Proof"], lines.procedure.map((x, i) => [h("strong", null, x.who), [`${i + 1}. `, say(x), h("div", { className: "soft" }, `To ${x.duty}`)], x.proof])))].filter(Boolean);
+}
+function policyDialog(t) {
+  const lines = ["policy", "standard", "procedure"].flatMap(k => t.draft[k]), old = t.version?.words || {};
+  dialog(`Write: ${t.name}`, [soft("Change the words where they do not fit. The citations stay, and changed sentences are marked. Times inside a sentence are our own proposals; the strictest time of the clauses is shown beside it."), h("div", { id: "lines" }, [["policy", "Executive policy"], ["standard", "Control standard"], ["procedure", "Operating procedure"]].map(([k, title]) => [h("h3", null, title), t.draft[k].map(x => h("textarea", { rows: 2, maxLength: 1000, value: old[x.id] ?? x.text, name: x.id, "aria-label": x.text }))])), ...reasonBox("Kept with your name")], "Save for approval", async () => {
+    const words = {}; for (const el of document.querySelectorAll("#lines textarea")) { const v = el.value.trim(); if (v.length < 5) { el.focus(); throw new Error("A sentence is empty."); } if (v !== lines.find(x => x.id === el.name).text) words[el.name] = v; }
+    await call(`/api/v1/policies/${t.id}`, { words, basis: t.basis, seen: t.version?.n || 0, reason: reason() }); return `${t.name} waits for the CISO.`; });
+}
+function policyApproval(t) {
+  const n = Object.keys(t.version.words).length;
+  dialog(`Approve: ${t.name}`, [h("p", null, `Written by ${t.version.who}. ${n ? `${plural(n, "sentence")} differ from the draft:` : "No sentence differs from the draft."}`), n ? h("ul", null, Object.values(t.version.words).map(x => h("li", null, x))) : null, ...reasonBox("Kept with your name")].filter(Boolean), "Approve with my name", async () => {
+    await call(`/api/v1/policies/${t.id}/approval`, { reason: reason(), mark: t.version.mark }); return `${t.name} was approved for one year.`; });
+}
+
+const USE = { NOT_APPROVED: ["Not approved", "warn"], APPROVED: ["Approved for use", "good"], STOPPED: ["Must not be used", "bad"], EXPIRED: ["Approval expired", "bad"] };
+const MET = { yes: "good", no: "bad", unknown: "warn", not_needed: "" };
+async function modelsPage() {
+  const v = await call("/api/v1/models"), may = can("edit_risks"), signs = can("sign_decisions");
+  return [h("div", { className: "top" }, h("h2", null, "AI models"), may ? h("button", { type: "button", className: "primary", onclick: () => modelDialog(v) }, "Add model") : null), soft("Which AI models Red, Blue, this platform and the company use, and whether they follow ISO/IEC 42001, GDPR and Egypt's data protection law. The answers are statements by people, not proof."),
+    h("div", { className: "tiles" }, [["Models", v.models.length, `${v.models.filter(m => m.state === "APPROVED").length} approved for use`], ["Open points", v.models.reduce((n, m) => n + m.counts.no, 0), "Must be answered or accepted"], ["Not known", v.models.reduce((n, m) => n + m.counts.unknown, 0), "Someone has to ask"]].map(([t, n, s]) => h("div", { className: "tile" }, h("span", null, t), h("b", null, String(n)), h("span", { className: "soft" }, s)))),
+    ...v.models.map(m => h("section", { id: m.model_id }, h("div", { className: "top" }, h("div", { className: "badges" }, h("h3", null, `${m.model_id}: ${m.name}`), badge([m.team, ""]), badge(USE[m.state])), h("div", { className: "buttons flat" }, may ? h("button", { type: "button", "aria-label": `Edit ${m.model_id}`, onclick: () => modelDialog(v, m) }, "Edit") : null, signs && !m.approval ? h("button", { type: "button", "aria-label": `Decide about ${m.model_id}`, onclick: () => modelApproval(m) }, "Decide about use") : null)),
+      h("p", null, m.purpose), facts([["Kind", m.kind], ["Owner", m.owner], ["Runs", v.runs[m.runs]], ["Personal data", v.personal[m.personal_data]], ["Acts", v.acts[m.acts]]]),
+      m.approval ? soft(`${m.approval.who}, ${m.approval.at.slice(0, 10)}: ${m.approval.reason}${m.approval.until ? `. Until ${m.approval.until}` : ""}`) : null, m.broken.length ? h("ul", null, m.broken.map(t => h("li", { className: "bad" }, t))) : null,
+      h("details", { className: "group" }, h("summary", null, `${m.counts.yes} met, ${m.counts.no} open, ${m.counts.unknown} not known`), table(["Question", "Answer", "Why"], Object.entries(v.questions).map(([k, q]) => [[h("strong", null, q.text), h("span", { className: "soft" }, q.source)], m.doubts[k] ? [badge(["Open", "bad"]), h("div", { className: "bad" }, m.doubts[k])] : badge([v.states[m.answers[k].state], MET[m.answers[k].state]]), m.answers[k].why])), soft(`Source: ${m.source}. Version ${m.version} by ${m.who}, ${when(m.at)}`))))];
+}
+function modelDialog(v, m) {
+  const box = (id, title, hint = "") => field(`m-${id}`, title, hint, h("input", { autocomplete: "off", value: m?.[id] || "" })), choice = (id, title, options) => field(`m-${id}`, title, "", pick("", Object.entries(options), m?.[id] || "unknown"));
+  dialog(m ? `Edit ${m.model_id}` : "Add AI model", [m?.approval ? soft("Saving a change ends the present decision about its use.") : null, h("div", { className: "fields" }, box("name", "Name"), field("m-team", "Used by", "", pick("", v.teams.map(t => [t, t]), m?.team || "Company")), box("kind", "Kind", "Such as a language model with its name"), box("owner", "Owner", "A role"), choice("runs", "Where it runs", v.runs), choice("personal_data", "Personal data", v.personal), choice("acts", "What it may do", v.acts), field("m-language", "Reads or writes language", "", pick("", [["yes", "Yes"], ["no", "No"], ["unknown", "Not known"]], m?.language == null ? "unknown" : m.language ? "yes" : "no"))), long("m-purpose", "Purpose"),
+    h("fieldset", null, h("legend", null, "Questions"), Object.entries(v.questions).map(([k, q]) => h("div", { className: "proof" }, h("label", { htmlFor: `a-${k}` }, q.text, h("span", { className: "soft" }, ` ${q.source}`)), pick(`a-${k}`, Object.entries(v.states), m?.answers[k].state || "unknown"), h("input", { id: `w-${k}`, "aria-label": `Why: ${q.text}`, maxLength: 600, autocomplete: "off", value: m?.answers[k].why || "Not answered yet." })))), box("source", "Where the answers come from"), ...reasonBox("Kept in the activity log")].filter(Boolean), "Save", async () => {
+    const t = id => $(`m-${id}`).value.trim(); for (const id of ["name", "kind", "owner", "source"]) if (t(id).length < 3) { $(`m-${id}`).focus(); throw new Error("Fill in every field."); }
+    const answers = {}; for (const k of Object.keys(v.questions)) { const why = $(`w-${k}`).value.trim(); if (why.length < 5) { $(`w-${k}`).focus(); throw new Error("Give a reason for each answer."); } answers[k] = { state: $(`a-${k}`).value, why }; }
+    const got = await call(`/api/v1/models${m ? `/${m.model_id}` : ""}`, { name: t("name"), team: t("team"), kind: t("kind"), owner: t("owner"), runs: t("runs"), personal_data: t("personal_data"), acts: t("acts"), language: { yes: true, no: false, unknown: null }[t("language")], purpose: written("m-purpose", "What it is for"), answers, source: t("source"), version: m?.version || 0, reason: reason() }, { method: m ? "PUT" : "POST" }); return `${got.model_id} was saved.`; });
+  if (m) $("m-purpose").value = m.purpose;
+}
+function modelApproval(m) {
+  const own = m.who === me.name, unknown = m.counts.unknown;
+  dialog(`May ${m.name} be used?`, [h("p", null, `${m.counts.no} points are open and ${unknown} are not known.`), unknown ? soft("It cannot be approved while answers are not known.") : own ? soft("You wrote this entry, so another CISO must approve it.") : null, h("fieldset", null, h("legend", null, "Decision"), [["approved", "It may be used, with its open points"], ["stopped", "It must not be used"]].map(([k, t]) => h("label", { className: "choice" }, h("input", { type: "radio", name: "use", value: k, disabled: k === "approved" && (own || unknown > 0) }), t))), field("p-until", "Until", "At most one year", h("input", { type: "date", min: later(1), max: later(365), value: later(180) })), ...reasonBox("Kept with your name")].filter(Boolean), "Save decision", async () => {
+    const decided = document.querySelector("input[name=use]:checked")?.value; if (!decided) throw new Error("Choose an answer.");
+    await call(`/api/v1/models/${m.model_id}/approval`, { decided, until: decided === "approved" ? until() : null, reason: reason(), seen: m.n }); return "The decision was saved."; });
 }
 
 async function architecturePage() {

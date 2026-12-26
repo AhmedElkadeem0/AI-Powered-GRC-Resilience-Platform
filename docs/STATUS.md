@@ -15,7 +15,7 @@
 | | M09-01 relation types | Done: four types, many-to-many, between any two documents |
 | | M09-02 mapping reasons | Done: shared duty, scope and time with exact quotes, then a decision by a person |
 | | M09-03 gaps and drift | Done: compared with 12 invented controls. A verified Red finding contradicts a control |
-| | M09-04 traceability | Partial: requirement, control, evidence, risk. Policies come in step 6. Evidence is only Red findings that contradict a control |
+| | M09-04 traceability | Done: requirement, control, policy with standard and procedure, evidence, risk. Evidence is what Red proved against a control and what Blue then saw. Nothing proves that a control works |
 | | E03-01 conflicts | Done: both citations side by side, exceptions in the same article, decided by the CISO |
 | 3 Risk | M10-01 methods | Done: NIST SP 800-30, ISO/IEC 27005, OCTAVE Allegro, CRAMM, MEHARI and EBIOS, side by side with their weights. Weights can be read on the screen but are changed in the code. The last four use converted scales, see DECISIONS.md |
 | | M10-02 STRIDE and single points of failure | Partial: done with fixed rules. The SRS asks for AI assistance. Dependencies come from a file and cannot be edited on the screen |
@@ -28,7 +28,8 @@
 | | M12-02 sites and SLA audit | Done: five kinds of site by time and budget, and a contract audit by fixed rules. On five published cloud contracts it read the promised availability correctly in two, wrongly in two and not at all in one, mostly because of credit tables |
 | | M12-03 breach clock and team roles | Done: GDPR and Egypt PDPL deadlines, team tasks, live countdown. Egyptian public holidays are not known to it |
 | | M12-04 after-action reviews | Done: measured times against targets, drafted recommendations, cause and lessons by a person, approval by a CISO |
-| 6 Policies | M08-03 policy tiers, M08-04 AI model register | Not started |
+| 6 Policies | M08-03 policy tiers | Done: nine topics, each with policy, standard and procedure. Drafted by fixed rules from prepared sentences, with the clauses behind them and the strictest time. A person rewords, a CISO approves for a year, and a changed requirement marks the document as outdated |
+| | M08-04 AI model register | Done: seven models of Blue, Red, GRC and the company, eleven questions each. What nobody has told us, such as everything about Red's model, is shown as not known |
 | 7 Final proof | Full demo, report, video | Not started |
 
 Integration with the real Red and Blue systems is paused until all seven areas work alone.

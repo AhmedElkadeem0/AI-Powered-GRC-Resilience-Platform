@@ -11,8 +11,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import (architecture, assets, breach, budget, continuity, contracts, intake, people, regulations, report as reports, reviews, risks, second_reader,
-               treatment)
+from . import (architecture, assets, breach, budget, continuity, contracts, intake, models, people, policies, regulations, report as reports, reviews,
+               risks, second_reader, treatment)
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -41,6 +41,8 @@ async def start(app):
     contracts.prepare()
     breach.prepare()
     reviews.prepare()
+    policies.prepare()
+    models.prepare()
     state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
     yield
 
@@ -174,13 +176,13 @@ async def upload(request: Request, who: allowed("add_documents"), document_id: s
 @app.get("/api/v1/documents/{document_id}")
 def document(document_id: str, who: Person):
     with data.reading() as db:
-        return regulations.analyse(db, document_id)
+        return policies.trace(db, regulations.analyse(db, document_id))
 
 
 @app.get("/api/v1/documents/{document_id}/report")
 def document_report(document_id: str, who: Person):
     with data.reading() as db:
-        return HTMLResponse(reports.build(regulations.analyse(db, document_id), who["name"]))
+        return HTMLResponse(reports.build(policies.trace(db, regulations.analyse(db, document_id)), who["name"]))
 
 
 @app.post("/api/v1/documents/{document_id}/second-reading", status_code=202)
@@ -344,6 +346,49 @@ def approve_review(incident_id: str, change: reviews.Approval, who: allowed("sig
 def review_report(incident_id: str, who: Person):
     with data.reading() as db:
         return HTMLResponse(reviews.document(reviews.one(db, incident_id), who["name"]))
+
+
+@app.get("/api/v1/policies")
+def policy_documents(who: Person):
+    with data.reading() as db:
+        return policies.view(db)
+
+
+@app.put("/api/v1/policies/{topic}")
+def write_policy(topic: str, change: policies.Save, who: allowed("review_mappings")):
+    return policies.write(topic, change, who["name"])
+
+
+@app.put("/api/v1/policies/{topic}/approval")
+def approve_policy(topic: str, change: policies.Approval, who: allowed("sign_decisions")):
+    return policies.approve(topic, change, who["name"])
+
+
+@app.get("/api/v1/policies/{topic}/report")
+def policy_report(topic: str, who: Person):
+    with data.reading() as db:
+        return HTMLResponse(policies.document(policies.one(db, topic), who["name"]))
+
+
+@app.get("/api/v1/models")
+def ai_models(who: Person):
+    with data.reading() as db:
+        return models.view(db)
+
+
+@app.post("/api/v1/models", status_code=201)
+def add_model(change: models.Edit, who: allowed("edit_risks")):
+    return models.edit(None, change, who["name"])
+
+
+@app.put("/api/v1/models/{model_id}")
+def edit_model(model_id: str, change: models.Edit, who: allowed("edit_risks")):
+    return models.edit(model_id, change, who["name"])
+
+
+@app.put("/api/v1/models/{model_id}/approval")
+def approve_model(model_id: str, change: models.Approval, who: allowed("sign_decisions")):
+    return models.approve(model_id, change, who["name"])
 
 
 @app.get("/api/v1/architecture")

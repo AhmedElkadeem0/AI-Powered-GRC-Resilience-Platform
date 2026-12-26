@@ -7,6 +7,8 @@ RELATION = {"equivalent": "Equivalent", "overlapping": "Overlapping", "partial":
 KIND = {"official": "official text", "summary": "own summary, not official text", "uploaded": "uploaded file"}
 COVER = {"covered": "Claimed", "partial": "Partly claimed", "missing": "Missing"}
 FOUND = {"both": " [both readers]", "rules": " [rules only, check]", "ai": " [Qwen only, check]"}
+BLUE = {"unknown": "not known", "exposure_observed": "still exposed", "containment_observed": "containment confirmed", "remediation_observed": "fix confirmed"}
+PAPER = {"NOT_WRITTEN": "not written yet", "WAITING": "waits for approval", "VALID": "approved", "OUTDATED": "outdated", "REVIEW_DUE": "review is due"}
 CONFLICT = {"real": "A real conflict", "not_real": "Not a conflict"}
 STYLE = """body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#18212a}h1{font-size:24px}h2{font-size:18px;margin-top:32px;border-top:1px solid #ccd3da;padding-top:16px}
 h3{font-size:15px;margin-bottom:4px}blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid #8a97a3}table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #ccd3da;padding:6px 10px 6px 0}
@@ -56,10 +58,11 @@ def requirement(c):
         out.append("<p><strong>Framework-specific:</strong> no other loaded document has a matching requirement.</p>")
     if c["gaps"]:
         out.append("<h3>Our controls</h3><table><tr><th>Duty</th><th>State</th><th>Why</th></tr>" + "".join(f"<tr><td>{e(g['duty'])}</td><td>{COVER[g['state']]}</td><td>{e(g['why'])}</td></tr>" for g in c["gaps"]) + "</table>")
+    papers = e("; ".join(f"{p['name']} ({PAPER[p['state']]})" for p in c["trace"]["policies"]) or "none")
     for x in c["trace"]["controls"]:
-        proof = "; ".join(f"contradicted by verified finding {e(b['finding_id'])} ({e(b['cwe_id'])} on {e(b['asset'])})" for b in x["broken_by"]) or "no evidence that it works"
+        proof = "; ".join(f"contradicted by verified finding {e(b['finding_id'])} ({e(b['cwe_id'])} on {e(b['asset'])}), Blue: {e(', '.join(BLUE.get(i['residual'], i['residual']) for i in b['blue']) or 'no incident')}" for b in x["broken_by"]) or "no evidence that it works"
         risks = "; ".join(f"{e(k)}: {e(v)}" for k, v in x["risk_names"].items()) or "no risk linked"
-        out.append(f"<p>{e(x['id'])} {e(x['name'])} → policy: none yet → evidence: <span class={'alert' if x['broken_by'] else 'soft'}>{proof}</span> → risk: {risks}</p>")
+        out.append(f"<p>{e(x['id'])} {e(x['name'])} → policy, standard and procedure: {papers} → evidence: <span class={'alert' if x['broken_by'] else 'soft'}>{proof}</span> → risk: {risks}</p>")
     return "".join(out)
 
 

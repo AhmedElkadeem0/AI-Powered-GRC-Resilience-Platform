@@ -53,6 +53,12 @@
 
 **A person starts the legal clock.** Blue's incident format does not say whether personal data is involved, and the law counts from the moment the company knows. GDPR Art. 33(1): 72 hours. Egypt's Law 151 of 2020, Art. 7: 72 hours, at once for national security, then three working days for the people affected ([English translation](https://eg.andersen.com/wp-content/uploads/2026/02/Law-No.-151-of-2020.pdf), not the official Arabic text). GDPR Art. 34 names no hours, so the platform shows "at once" and does not invent a number. This is not legal advice.
 
+**Policies are put together, not written by an AI.** Each duty has one prepared policy sentence, one standard and a few steps. A duty appears only when a loaded clause asks for it, so every sentence can name its clauses. The strictest time comes from the clauses. Times inside the prepared sentences, such as a yearly exercise, are our own proposals.
+
+**An outdated policy says why.** A saved document keeps the reasons it was written from. When a new regulation, a stricter time, another control or an approved review changes them, the document is marked and lists the changes. The approved version counts until a new one is approved.
+
+**The AI register shows what is not known.** Answers are statements by people. Rules refuse an answer that contradicts the entry, for example "not needed" for hidden instructions when the model reads language. A model with unknown answers cannot be approved. Blue's incidents are compared with its claim that a person approves every containment on tier 1 and 2 assets.
+
 **Reviews are drafted, not decided.** Rules compute the facts and recommendations, and each one names its reason. A time that Blue did not measure is never called met. A review keeps the facts its author saw, and says so when they have changed.
 
 **Activity log.** A change to an asset or login and its entry are saved in one transaction. Each entry carries the hash of the one before it, and the database refuses to change or delete entries.

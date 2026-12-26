@@ -249,8 +249,9 @@ def brief(c):
 def controls(db):
     """Our controls, and the verified Red findings that contradict them (drift)."""
     scenarios, linked = risks.names(db), {r["risk_id"]: r["controls"] for r in risks.register(db)}
-    findings = [row["finding"] for row in intake.findings(db, 100_000)]
-    return [c | {"broken_by": [{"finding_id": f["finding_id"], "cwe_id": f["cwe_id"], "asset": f["target_asset"], "verified_at": f["verified_poc"]["verified_at"]}
+    findings, answers = [row["finding"] for row in intake.findings(db, 100_000)], risks.incidents_of(db)
+    return [c | {"broken_by": [{"finding_id": f["finding_id"], "cwe_id": f["cwe_id"], "asset": f["target_asset"], "verified_at": f["verified_poc"]["verified_at"],
+                                "blue": [{"incident_id": i["incident_id"], "containment": i["containment_status"], "residual": i["residual_status"]} for i in answers.get(f["finding_id"], [])]}
                                for f in findings if f["target_asset"] in c["assets"] and f["cwe_id"] in c["cwes"]],
                  "duties": [LABEL[k] for k in understood(c["text"])["duties"]], "risk_names": {r: s for r, s in scenarios.items() if c["id"] in linked[r]}} for c in CONTROLS["controls"]]
 

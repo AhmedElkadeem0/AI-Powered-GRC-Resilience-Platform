@@ -3,7 +3,7 @@
 Standalone platform for the CNC 419 capstone. It keeps the company's assets, receives reports from the Red and Blue teams, and records who did what.
 Every company, person and figure in it is invented. Never load real data.
 
-**Steps 1 to 5 of 7 are built:** the base, regulations with mapping, live risk scores, treatment with the CISO's signature, and continuity with breach clocks and reviews. Policies are not built yet. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
+**Steps 1 to 6 of 7 are built:** the base, regulations with mapping, live risk scores, treatment with the CISO's signature, continuity with breach clocks and reviews, and policies with a register of AI models. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
 
 ## Run
 
@@ -42,8 +42,8 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | Role | May do now |
 |---|---|
 | `admin` | Read everything, change assets, read the activity log |
-| `analyst` | Read, add regulations, correct how they were read, review links, keep the risk register, plan treatments, propose exceptions, set recovery targets, add contracts, run breach cases, write reviews |
-| `ciso` | Read, review links, decide conflicts, keep the risk register, choose the scoring method, read the activity log, sign risk acceptances, exceptions and reviews that someone else wrote, and everything about continuity that an analyst may do |
+| `analyst` | Read, add regulations, correct how they were read, review links, keep the risk register, plan treatments, propose exceptions, set recovery targets, add contracts, run breach cases, write reviews and policies, keep the AI register |
+| `ciso` | Read, review links, decide conflicts, keep the risk register, choose the scoring method, read the activity log, sign risk acceptances, exceptions, reviews, policies and AI models that someone else wrote, and everything about continuity that an analyst may do |
 | `auditor` | Read everything, change nothing |
 
 ## Endpoints
@@ -70,6 +70,9 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | `GET /api/v1/continuity?budget=`, `/contracts`, `/breaches`, `/reviews`, `/reviews/{id}/report` | Anyone signed in | Recovery targets and sites, contract remarks, breach clocks, after-action reviews |
 | `PUT /api/v1/continuity/{asset}`, `POST /contracts?name=&asset_id=`, `POST /breaches`, `PUT /breaches/{id}`, `/breaches/{id}/steps`, `/reviews/{incident}` | `analyst`, `ciso` | Change them |
 | `PUT /api/v1/reviews/{incident}/approval` | `ciso` | Approve a review that someone else wrote |
+| `GET /api/v1/policies`, `/policies/{topic}/report`, `/models` | Anyone signed in | Internal documents, one of them as an HTML file, and the AI register |
+| `PUT /api/v1/policies/{topic}`, `POST /models`, `PUT /models/{id}` | `analyst`, `ciso` | Write a document, add or change a model |
+| `PUT /api/v1/policies/{topic}/approval`, `/models/{id}/approval` | `ciso` | Approve what someone else wrote |
 | `GET /api/v1/activity` | `admin`, `ciso`, `auditor` | The activity log |
 | `GET /health` | Anyone on this machine | Is it running |
 
