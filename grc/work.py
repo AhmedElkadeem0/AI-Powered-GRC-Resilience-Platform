@@ -1,5 +1,5 @@
 """What waits for the signed-in person (SRS M01-06): each role starts from its own list of work."""
-from . import architecture, breach, evidence, models, policies, regulations, reviews, risks, treatment
+from . import architecture, blue, breach, evidence, models, policies, regulations, reviews, risks, treatment
 from .db import soon
 
 
@@ -21,6 +21,10 @@ def view(db, me, mode):
         add(others(p["version"] for p in papers if p["state"] == "WAITING" and not p["changed"]), "policy waits for your approval", "policies wait for your approval", "policies")
         add(others(x["review"] for x in after if x["review"] and not x["review"]["approval"]), "review waits for your approval", "reviews wait for your approval", "reviews")
         add((m for m in ai if m["state"] in ("NOT_APPROVED", "EXPIRED")), "AI model has no valid decision", "AI models have no valid decision", "models")
+    if can("add_evidence"):
+        said = blue.view(db, mode).values()
+        add((c for s in said for c in s["claims"] if c["state"] == "open"), "statement by Blue has no proof yet", "statements by Blue have no proof yet", "evidence")
+        add((s for s in said if s["state"] != "passed_on"), "message from Blue could not be passed on", "messages from Blue could not be passed on", "incidents")
     if can("edit_continuity"):
         cases = breach.view(db)
         add((s for b in cases["breaches"] if not b["closed"] for s in b["steps"] if s["kind"] == "law" and s["state"] in ("open", "late")), "legal deadline is running", "legal deadlines are running", "breaches")

@@ -3,7 +3,7 @@
 Standalone platform for the CNC 419 capstone. It keeps the company's assets, receives reports from the Red and Blue teams, and records who did what.
 Every company, person and figure in it is invented. Never load real data.
 
-**The standalone platform is complete.** Connecting the real Red and Blue systems is the next project step. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature, its state and its limits.
+**The standalone platform is complete.** The real Blue system can be connected, see below. Red is the next step. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature, its state and its limits.
 
 ![Architecture](docs/architecture.svg)
 
@@ -57,6 +57,19 @@ docker compose exec grc python -m grc.load_mock
 
 Docker keeps its own data, so logins made without Docker do not work there.
 
+### Connect the real Blue system
+
+1. In this project's `.env`, set `GRC_MODE=integrated`, so that sample evidence counts for nothing, and start the platform. Use a fresh database (`GRC_DB=out/integrated.db`) if samples were loaded.
+2. In Blue's `.env`, set `GRC_URL=http://blue:TOKEN@127.0.0.1:8419/blue`, where `TOKEN` is `GRC_BLUE_TOKEN` from this project's `.env`. The address is then a secret.
+3. Start Blue without Docker. It reads the assets from GRC and sends each incident.
+
+Blue never repeats a message that failed. Bring in its outbox like this:
+
+```sh
+set -a; . ./.env; set +a
+.venv/bin/python -m grc.blue ~/blue-soc-411/out/outbox.jsonl
+```
+
 ### Backups and logins
 
 ```sh
@@ -82,6 +95,8 @@ The platform also makes a copy when it starts, at most once a day, in `out/backu
 | `GET /api/v1/assets/profile` | Anyone on this machine | API-01: asset profiles for Red and Blue |
 | `POST /api/v1/findings` | Red's token | API-03: a verified finding, as JSON or SARIF 2.1.0 |
 | `POST /api/v1/incidents` | Blue's token | API-04: one version of an incident |
+| `POST /blue/api/v1/incidents` | Blue's token as the password | The real Blue system, in its own format |
+| `GET /api/v1/blue` | Anyone signed in | Blue's own statements, and which of them are proven |
 | `GET /api/v1/findings`, `/incidents`, `/assets`, `/me` | Anyone signed in | What the screen shows |
 | `PUT /api/v1/assets/{id}` | `admin` | Add or change an asset |
 | `GET /api/v1/documents`, `/documents/{id}`, `/documents/{id}/report` | Anyone signed in | Regulations, their full analysis, and the report as one HTML file |

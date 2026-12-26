@@ -1,5 +1,7 @@
 """The GRC service. Run: ./run.sh, or uvicorn grc.api:app --host 127.0.0.1 --port 8419"""
+import base64
 import hmac
+import json
 import os
 from contextlib import asynccontextmanager
 from http import HTTPStatus
@@ -11,7 +13,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import (architecture, assets, attack, backup, breach, budget, continuity, contracts, evidence, intake, local_ai, models, people, policies, refused, regulations, report as reports, reviews,
+from . import (architecture, assets, attack, backup, blue, breach, budget, continuity, contracts, evidence, intake, local_ai, models, people, policies, refused, regulations, report as reports, reviews,
                risks, second_reader, treatment, work)
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
@@ -49,6 +51,7 @@ async def start(app):
     models.prepare()
     local_ai.prepare()
     state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
+    blue.prepare(state["receiver"])
     yield
 
 
@@ -116,6 +119,7 @@ def waiting_work(who: Person):
         return work.view(db, who, state["mode"])
 
 
+@app.get("/blue/api/v1/assets/profile", include_in_schema=False)
 @app.get("/api/v1/assets/profile")
 def profile(schema: str = "2"):
     """API-01. Open to any local reader, because the course contract names no login for it."""
@@ -132,12 +136,14 @@ def registry(who: Person):
 
 @app.put("/api/v1/assets/{asset_id}")
 def edit(asset_id: str, change: assets.Edit, who: allowed("edit_assets")):
-    return assets.edit(asset_id, change, who["name"])
+    saved = assets.edit(asset_id, change, who["name"])
+    if change.version == 0:
+        blue.refresh(state["receiver"], asset=asset_id)
+    return saved
 
 
-async def report(request: Request, authorization: str = Header("")):
-    """API-03 and API-04. The sender is checked before its message is read."""
-    route, given = request.url.path, bearer(authorization).encode()
+async def message(request, route, given):
+    """The sender is checked before its message is read."""
     owner = next((r for r, token in state["tokens"].items() if token and hmac.compare_digest(token.encode(), given)), None)
     if owner != route:
         await run_in_threadpool(refused.count, f"Somebody as {intake.SENDERS[route]}", "wrong route" if owner else "unknown token" if given else "no token")
@@ -149,9 +155,38 @@ async def report(request: Request, authorization: str = Header("")):
         if len(body) > MAX_BODY:
             await run_in_threadpool(refused.count, intake.SENDERS[route], "message too large")
         require(len(body) <= MAX_BODY, HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "too_large", f"The limit is {MAX_BODY} bytes")
+    return bytes(body)
+
+
+async def report(request: Request, authorization: str = Header("")):
+    """API-03 and API-04."""
+    route = request.url.path
+    body = await message(request, route, bearer(authorization).encode())
     media = request.headers.get("content-type", "").partition(";")[0].strip().lower()
-    status, answer = await run_in_threadpool(state["receiver"].receive, route, media, bytes(body))
+    status, answer = await run_in_threadpool(state["receiver"].receive, route, media, body)
+    if route == FINDING_ROUTE and status == HTTPStatus.CREATED:
+        with data.reading() as db:
+            runs = {json.loads(db.execute("SELECT content FROM findings WHERE finding_id = ?", (i,)).fetchone()[0])["exercise_run_id"] for i in answer["record_ids"]}
+        for run in runs:
+            await run_in_threadpool(blue.refresh, state["receiver"], run=run)
     return JSONResponse(answer, status)
+
+
+@app.post("/blue/api/v1/incidents", status_code=202)
+async def from_blue(request: Request, authorization: str = Header(""), only_new: bool = False):
+    """The real Blue system, in its own format. It cannot send a bearer token, but its GRC_URL can hold a name and the token."""
+    kind, _, pair = authorization.partition(" ")
+    try:
+        given = base64.b64decode(pair, validate=True).partition(b":")[2] if kind.lower() == "basic" else b""
+    except ValueError:
+        given = b""
+    return await run_in_threadpool(blue.receive, state["receiver"], await message(request, ROUTE, given), only_new)
+
+
+@app.get("/api/v1/blue")
+def blue_messages(who: Person):
+    with data.reading() as db:
+        return blue.view(db, state["mode"])
 
 
 for path in TOKENS:
@@ -167,7 +202,8 @@ def findings(who: Person):
 @app.get(ROUTE)
 def incidents(who: Person):
     with data.reading() as db:
-        return [row | {"technique": attack.view(db, row["incident"]["mitre_technique_id"], row["incident"]["target_asset"])} for row in intake.incidents(db)]
+        return [row | {"technique": attack.view(db, row["incident"]["mitre_technique_id"], row["incident"]["target_asset"]),
+                       "outside_exercise": row["incident"]["exercise_run_id"] == blue.alone(row["incident"]["incident_id"])} for row in intake.incidents(db)]
 
 
 async def whole(request):
@@ -462,7 +498,9 @@ def add_evidence(entry: evidence.Entry, who: allowed("add_evidence")):
 
 @app.put("/api/v1/evidence/{ref}/decision")
 def decide_evidence(ref: str, change: evidence.Verdict, who: allowed("sign_decisions")):
-    return evidence.decide(ref, change, who["name"], state["mode"])
+    done = evidence.decide(ref, change, who["name"], state["mode"])
+    blue.refresh(state["receiver"], ref=ref)
+    return done
 
 
 app.mount("/", Screen(directory=Path(__file__).parent / "static", html=True))

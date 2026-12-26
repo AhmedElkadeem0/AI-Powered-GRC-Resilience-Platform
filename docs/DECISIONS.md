@@ -8,6 +8,10 @@
 
 **Evidence needs two people.** A claim by Red or Blue rests on evidence records, by the team's unchanged rules. An analyst enters a record and a CISO confirms it. Records are never edited. A wrong one is withdrawn, but messages accepted earlier stay. For an independent check of a finding, the platform computes the fingerprints itself and refuses a record that could not support the message. Records entered in standalone mode never count in integrated mode.
 
+**Blue is translated, not trusted.** Blue's own record has no version number, no proof, and mostly simulated actions. The translator adds what follows from the record and lists the rest as claims without proof. It never turns an open claim into another statement. The result passes the team's receiver unchanged, and Blue's message is kept as it came. An incident outside any exercise gets a run ID made from its own ID, because the format demands one; the screen says "None named". Findings are linked by Blue's own rule: same exercise and same asset.
+
+**Blue's token is part of its address.** Blue sends no login header, but its web library turns a name and password in the address into one. So Blue needs a setting and no new code. The address then holds a secret, and an error message at Blue's start can show it.
+
 **Backups.** The copy is made with SQLite's own backup, so the platform can keep running, and it is checked before it counts: complete, ours, and with an intact log. A restore first saves what it replaces, then swaps the content in one step. Logins stay as they are today, because an old copy would let stopped people in again.
 
 **Tokens end after 90 days.** Older logins got 90 days from the update. Refused attempts are counted per hour, and only the first of each kind reaches the log, so nobody can fill it. The token that was tried is never stored.

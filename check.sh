@@ -11,6 +11,7 @@ go risks "$py" -W ignore -m unittest tests.test_risks
 go treatment "$py" -W ignore -m unittest tests.test_treatment
 go continuity "$py" -W ignore -m unittest tests.test_continuity
 go policies "$py" -W ignore -m unittest tests.test_policies
+go blue "$py" -W ignore -m unittest tests.test_blue
 go safety "$py" -W ignore -m unittest tests.test_safety
 go evidence "$py" -W ignore -m unittest tests.test_evidence
 go local_ai "$py" -W ignore -m unittest tests.test_local_ai

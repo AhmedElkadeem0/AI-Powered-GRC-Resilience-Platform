@@ -702,16 +702,24 @@ const helps = (t, asset) => !t ? null : [h("h3", null, `Controls against ${t.id}
     h("p", null, t.ours.length ? `Our own controls on ${asset} with such a duty: ${t.ours.map(c => `${c.id} ${c.name}`).join(", ")}.` : `None of our own controls on ${asset} has such a duty.`),
     soft(`The link comes from MITRE's Mappings Explorer${t.used === t.id ? "" : `, for the wider technique ${t.used}`}${t.others ? `, which names ${plural(t.others, "more control")} not kept here` : ""}. It shows what helps, not which control failed.`)]];
 
+const STATED = { open: ["No proof yet", "warn"], waiting: ["Waits for a CISO", "warn"], proven: ["Proven", "good"] };
+// Blue's own statements next to what is proven. Nothing here is counted until its evidence is confirmed.
+const blueSays = (b, v, titled = true) => [titled && (b.claims.length || b.remarks.length) ? h("h3", null, "What Blue also says") : null, b.remarks.length ? h("ul", null, b.remarks.map(t => h("li", null, t))) : null,
+  ...b.claims.map(c => h("div", { className: "badges" }, badge(STATED[c.state]), h("span", null, c.text), c.state === "open" && can("add_evidence") ? h("button", { type: "button", "aria-label": `Add evidence: ${c.text}`, onclick: () => evidenceForm(v, c.suggest) }, "Add evidence") : null)),
+  h("details", null, h("summary", null, "Blue's message"), facts([["Asset", b.said.target_asset], ["Actions", b.said.containment_action], ["State", spoken(b.said.residual_status)], ["Carried out", b.said.execution_mode], ["Detected", b.said.detected_at_utc], ["Seconds to detect", b.said.mttd_sec], ["Seconds to contain", b.said.mttc_sec], ["Seconds to recover", b.said.mttr_sec]].map(([k, x]) => [k, x == null ? "Not given" : String(x)])))];
+
 const PROVED = { waiting: ["Waits for a CISO", "warn"], confirmed: ["Counts", "good"], refused: ["Refused", "bad"], withdrawn: ["Withdrawn", "bad"] };
 const PART = { exercise_run_id: ["Exercise ID", ""], target_asset: ["Asset", ""], observed_at: ["Seen at", "UTC, such as 2026-12-23T12:03:30Z"], finding_id: ["Finding ID", ""], step: ["Step of the finding", "A number"], action_id: ["Action ID", ""],
   action_type: ["Action", "", ["revoke_grant", "block_ip", "isolate_host", "disable_user", "other"]], executed_at: ["Action ran at", "UTC, before it was seen to work"], impact: ["Impact", "", ["low", "medium", "high"]], protected_scope: ["Touches protected systems", "", ["yes", "no"]],
   producer: ["Source of the event", ""], event_id: ["Event ID", ""], access_outcome: ["The request was", "", ["returned", "denied"]], requesting_merchant_id: ["Merchant who asked", "merchant-..."], report_owner_merchant_id: ["Merchant who owns the report", "merchant-..."], log_sha256: ["SHA-256 of the log", ""] };
 const spoken = v => v === true ? "Yes" : v === false ? "No" : typeof v === "string" && /^[a-z]+_[a-z_]+$/.test(v) ? v.replaceAll("_", " ") : typeof v === "object" ? value(v) : String(v);
 async function evidencePage() {
-  const v = await call("/api/v1/evidence"), shown = c => Object.entries(c).filter(([k]) => !["kind", "outcome"].includes(k)).map(([k, x]) => k === "supports" ? ["Supports", x.map(s => `finding ${s.finding_id}, step ${s.step}`).join("; ")] : [(PART[k] || [k.replaceAll("_", " ")])[0], spoken(x)]);
+  const [v, heard] = await Promise.all([call("/api/v1/evidence"), call("/api/v1/blue")]), open = Object.entries(heard).flatMap(([id, b]) => b.claims.filter(c => c.state === "open").map(c => [id, b, c])), shown = c => Object.entries(c).filter(([k]) => !["kind", "outcome"].includes(k)).map(([k, x]) => k === "supports" ? ["Supports", x.map(s => `finding ${s.finding_id}, step ${s.step}`).join("; ")] : [(PART[k] || [k.replaceAll("_", " ")])[0], spoken(x)]);
   return [h("div", { className: "top" }, h("h2", null, "Evidence"), can("add_evidence") ? h("button", { type: "button", className: "primary", onclick: () => evidenceForm(v) }, "Add evidence") : null),
     soft("A claim by Red or Blue is accepted only if evidence supports it. One person enters a record and a CISO checks it. After that, the message can be sent again."),
     me.mode === "standalone" ? soft("The sample messages rest on a file of sample evidence, which is not listed here.") : null,
+    open.length ? h("section", null, h("h3", null, "What Blue says without proof"), soft("These times and actions count only once evidence is confirmed. The incident is then updated by itself."), open.map(([id, b, c]) => h("div", { className: "badges" }, h("span", null, `${c.text}, on ${b.said.target_asset}`), h("span", { className: "soft" }, `Incident ${id.slice(0, 8)}`),
+      can("add_evidence") ? h("button", { type: "button", "aria-label": `Add evidence: ${c.text}, incident ${id}`, onclick: () => evidenceForm(v, c.suggest) }, "Add evidence") : null))) : null,
     v.refused.length ? h("section", null, h("h3", null, "Messages refused for lack of proof"), h("ul", null, v.refused.map(r => h("li", null, h("span", { className: "soft" }, `${when(r.at)}, ${r.who}: `), r.detail)))) : null,
     ...(v.records.length ? v.records.map(r => h("section", { id: `e-${r.ref}` }, h("h3", null, v.kinds[r.content.kind].text), h("div", { className: "badges" }, badge(PROVED[r.state]), r.content.outcome === "confirmed" ? null : badge(["Speaks against the claim", "bad"]), h("span", { className: "soft" }, r.ref)),
       h("p", null, r.note), soft(`Entered by ${r.who}, ${when(r.at)}`), r.verdict ? h("p", null, `${r.verdict.who}, ${r.verdict.at.slice(0, 10)}: ${r.verdict.reason}`) : null, h("details", null, h("summary", null, "Details"), facts(shown(r.content))),
@@ -722,7 +730,7 @@ function evidenceVerdict(r, decided, title) {
   dialog(`${title}: ${r.ref}`, [h("p", null, r.note), soft(decided === "withdrawn" ? "Messages accepted earlier stay accepted. New ones can no longer rest on this record." : decided === "confirmed" ? "Compare it with the source first. After this, claims can rest on it." : "It will support nothing. A corrected record needs a new reference."), ...reasonBox("Kept with your name")], title, async () => {
     await call(`/api/v1/evidence/${encodeURIComponent(r.ref)}/decision`, { decided, reason: reason(), seen: r.verdict?.n || 0 }); return `${r.ref} was ${decided}.`; });
 }
-function evidenceForm(v) {
+function evidenceForm(v, start = {}) {
   const boxes = h("div", { className: "fields" }), whole = h("div", null, field("e-finding", "The finding that was checked", "The JSON text exactly as Red sends it", h("textarea", { rows: 6, spellcheck: false })), h("label", { className: "choice" }, h("input", { type: "checkbox", id: "e-class" }), h("span", null, "Weakness type, threat type, technique and severity were checked too")));
   const input = k => { const [title, hint, options] = PART[k]; return field(`e-${k}`, title, `${hint}${v.kinds[$("e-kind").value].may.includes(k) ? `${hint ? ". " : ""}If known` : ""}`, k === "target_asset" ? pick("", [["", "Choose"], ...v.assets.map(a => [a, a])]) : options ? pick("", [["", v.kinds[$("e-kind").value].may.includes(k) ? "Not known" : "Choose"], ...options.map(o => [o, spoken(o)])]) : h("input", { autocomplete: "off", maxLength: 200 })); };
   const wantedParts = () => { const k = v.kinds[$("e-kind").value]; return $("e-kind").value === "finding_verification" ? [] : ["exercise_run_id", "target_asset", "observed_at", ...k.needs, ...k.may]; };
@@ -735,18 +743,23 @@ function evidenceForm(v) {
     for (const k of wantedParts()) { const x = $(`e-${k}`).value.trim(); if (x) sent[k] = k === "step" ? Number(x) : k === "protected_scope" ? x === "yes" : x; else if (!v.kinds[kind].may.includes(k)) { $(`e-${k}`).focus(); throw new Error(`Fill in: ${PART[k][0]}.`); } }
     sent.note = written("e-note", "How do you know");
     await call("/api/v1/evidence", sent, { method: "POST" }); return `${sent.ref} waits for a CISO. Until then nothing rests on it.`; });
+  if (start.kind) $("e-kind").value = start.kind;
   turn();
+  for (const [k, x] of Object.entries(start)) if ($(`e-${k}`)) $(`e-${k}`).value = x;
+  if (start.kind) $("e-note").before(soft("The fields hold what Blue says. Compare them with the source and correct them."));
 }
 
 async function incidentsPage() {
-  const [rows, assets] = await Promise.all([call("/api/v1/incidents"), call("/api/v1/assets")]), name = id => assets.find(a => a.asset_id === id)?.name || id;
+  const [rows, assets, heard, v] = await Promise.all([call("/api/v1/incidents"), call("/api/v1/assets"), call("/api/v1/blue"), call("/api/v1/evidence")]), name = id => assets.find(a => a.asset_id === id)?.name || id;
   return [h("h2", null, "Blue incidents"), soft("The latest version of each incident. A claim without proof, such as a containment nobody confirmed, is refused."),
-    ...(rows.length ? rows.map(({ incident: i, received_at, links, technique }) => h("section", { id: `i-${i.incident_id}` },
+    ...Object.entries(heard).filter(([, b]) => b.state !== "passed_on").map(([id, b]) => h("section", null, h("h3", null, "A message from Blue waits"), h("div", { className: "badges" }, badge(b.state === "held" ? ["On hold", "warn"] : ["Refused", "bad"]), h("span", { className: "soft" }, `Incident ${id}, received ${when(b.received_at)}`)), blueSays(b, v, false))),
+    ...(rows.length ? rows.map(({ incident: i, received_at, links, technique, outside_exercise }) => h("section", { id: `i-${i.incident_id}` },
       h("h3", null, `${i.xai.summary} on ${name(i.target_asset)}`), h("div", { className: "badges" }, badge(CONTAINMENT[i.containment_status] || [i.containment_status, ""]), h("span", { className: "soft" }, `Version ${i.revision}, received ${when(received_at)}`)),
-      facts([["Time to detect", seconds(i.mttd_sec)], ["Time to contain", seconds(i.mttc_sec)], ["Time to recover", seconds(i.mttr_sec)], ["What Blue sees now", RESIDUAL[i.residual_status] || i.residual_status], ["Detected", when(i.timeline.detected_at)], ["Attack technique", i.mitre_technique_id || "None matched"], ["Confidence", i.xai.confidence ?? "Not given"], ["Incident ID", i.incident_id], ["Exercise", i.exercise_run_id]]),
+      facts([["Time to detect", seconds(i.mttd_sec)], ["Time to contain", seconds(i.mttc_sec)], ["Time to recover", seconds(i.mttr_sec)], ["What Blue sees now", RESIDUAL[i.residual_status] || i.residual_status], ["Detected", when(i.timeline.detected_at)], ["Attack technique", i.mitre_technique_id || "None matched"], ["Confidence", i.xai.confidence ?? "Not given"], ["Incident ID", i.incident_id], ["Exercise", outside_exercise ? "None named" : i.exercise_run_id]]),
+      heard[i.incident_id]?.state === "passed_on" ? blueSays(heard[i.incident_id], v) : null,
       helps(technique, name(i.target_asset)),
       h("h3", null, "Why Blue raised it"), h("ul", null, i.xai.indicators.map(t => h("li", null, t))), h("p", null, i.xai.decision_rationale), soft(`Proof: ${i.xai.evidence_refs.join(", ")}`),
-      i.containment_action ? [h("h3", null, "What Blue did"), h("p", null, i.containment_action.intent), soft(i.containment_action.approval_ref ? `Approved: ${i.containment_action.approval_ref}` : "No approval recorded")] : null,
+      i.containment_action ? [h("h3", null, i.containment_status === "pending_approval" ? "What Blue wants to do" : "What Blue did"), h("p", null, i.containment_action.intent), soft(i.containment_action.approval_ref ? `Approved: ${i.containment_action.approval_ref}` : "No approval recorded")] : null,
       links.length ? [h("h3", null, "Red findings behind it"), h("ul", null, links.map(l => h("li", null, `${l.finding_id}: ${LINK[l.state]}`)))] : null)) : [none("incidents")])];
 }
 const none = what => h("section", null, h("p", null, `No ${what} yet.`), me.mode === "standalone" ? soft("Load the samples with: python3 -m grc.load_mock") : null);

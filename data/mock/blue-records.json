@@ -1,0 +1,423 @@
+[
+ {
+  "incident_id": "9c6fe18c-3cb8-4133-9350-c01ccdb0bc4a",
+  "exercise_run_id": "7b0c2f0e-5a0e-4d53-9d0a-0c4110000001",
+  "target_asset": "merchant-portal",
+  "mitre_technique_id": "T1557.002",
+  "mttd_sec": 8.0,
+  "mttc_sec": null,
+  "mttr_sec": null,
+  "containment_action": "block_ip:10.20.1.66=pending_approval",
+  "residual_status": "pending_approval",
+  "mitre_technique_ids": [
+   "T1557.002",
+   "T1071.004"
+  ],
+  "detected_at_utc": "2026-12-01T00:50:13.000+00:00",
+  "confidence": 1.0,
+  "explanation": {
+   "reasoning": "Rule T1557.002: switch rejected 12 forged ARP packets. Model: 12 invalid ARP packets raised the score; 4.35 mean entropy of the leftmost DNS label (bits/char) raised the score; 40 mean length of the leftmost DNS label raised the score; 0 failed logons lowered the score.",
+   "features": [
+    {
+     "feature": "arp_invalid",
+     "meaning": "invalid ARP packets",
+     "value": 12.0,
+     "shap": 0.193
+    },
+    {
+     "feature": "dns_entropy",
+     "meaning": "mean entropy of the leftmost DNS label (bits/char)",
+     "value": 4.35,
+     "shap": 0.179
+    },
+    {
+     "feature": "dns_label_len",
+     "meaning": "mean length of the leftmost DNS label",
+     "value": 40.0,
+     "shap": 0.167
+    },
+    {
+     "feature": "auth_failures",
+     "meaning": "failed logons",
+     "value": 0.0,
+     "shap": -0.037
+    }
+   ],
+   "model_score": 1.0,
+   "thresholds": {
+    "uncertain": 0.32,
+    "malicious": 0.49
+   },
+   "novel": false,
+   "basis": "rule+model",
+   "evidence": [
+    {
+     "timestamp_utc": "2026-12-01T00:50:05.000+00:00",
+     "source": "cisco",
+     "kind": "arp_invalid",
+     "raw_log": "Dec 01 2026 00:50:05 UTC: sw-lab %SW_DAI-4-DHCP_SNOOPING_DENY: 2 Invalid ARPs (Res) on Gi1/0/5, vlan 10.([0050.56aa.0001/10.20.1.66/0050.56aa.0002/10.10.0.20/00:50:05 UTC]) X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:09.000+00:00",
+     "source": "cisco",
+     "kind": "arp_invalid",
+     "raw_log": "Dec 01 2026 00:50:09 UTC: sw-lab %SW_DAI-4-DHCP_SNOOPING_DENY: 2 Invalid ARPs (Res) on Gi1/0/5, vlan 10.([0050.56aa.0001/10.20.1.66/0050.56aa.0002/10.10.0.20/00:50:09 UTC]) X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:13.000+00:00",
+     "source": "cisco",
+     "kind": "arp_invalid",
+     "raw_log": "Dec 01 2026 00:50:13 UTC: sw-lab %SW_DAI-4-DHCP_SNOOPING_DENY: 2 Invalid ARPs (Res) on Gi1/0/5, vlan 10.([0050.56aa.0001/10.20.1.66/0050.56aa.0002/10.10.0.20/00:50:13 UTC]) X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:17.000+00:00",
+     "source": "cisco",
+     "kind": "arp_invalid",
+     "raw_log": "Dec 01 2026 00:50:17 UTC: sw-lab %SW_DAI-4-DHCP_SNOOPING_DENY: 2 Invalid ARPs (Res) on Gi1/0/5, vlan 10.([0050.56aa.0001/10.20.1.66/0050.56aa.0002/10.10.0.20/00:50:17 UTC]) X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:00.000+00:00",
+     "source": "fortigate",
+     "kind": "dns_query",
+     "raw_log": "date=2026-12-01 time=00:51:00 tz=\"+0000\" devname=\"fgt-lab\" type=\"utm\" subtype=\"dns\" srcip=10.20.1.66 dstip=10.10.0.2 qname=\"hrltuca2ih7p2pueu3qxvcysja3px4w5mzo54deg.t.evil.example\" X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:03.000+00:00",
+     "source": "fortigate",
+     "kind": "dns_query",
+     "raw_log": "date=2026-12-01 time=00:51:03 tz=\"+0000\" devname=\"fgt-lab\" type=\"utm\" subtype=\"dns\" srcip=10.20.1.66 dstip=10.10.0.2 qname=\"6nujqmlss4v537vf364swg2sjc37cznejy3btbwk.t.evil.example\" X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:06.000+00:00",
+     "source": "fortigate",
+     "kind": "dns_query",
+     "raw_log": "date=2026-12-01 time=00:51:06 tz=\"+0000\" devname=\"fgt-lab\" type=\"utm\" subtype=\"dns\" srcip=10.20.1.66 dstip=10.10.0.2 qname=\"47q7jctbgnteb3k64moqutrt6qnxhj7qransatub.t.evil.example\" X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:09.000+00:00",
+     "source": "fortigate",
+     "kind": "dns_query",
+     "raw_log": "date=2026-12-01 time=00:51:09 tz=\"+0000\" devname=\"fgt-lab\" type=\"utm\" subtype=\"dns\" srcip=10.20.1.66 dstip=10.10.0.2 qname=\"uovlwxabv6iosklkltjmyasxjhzhfnwdkk2o3fku.t.evil.example\" X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    }
+   ],
+   "evidence_total": 6
+  },
+  "execution_mode": "none"
+ },
+ {
+  "incident_id": "1d96b926-4a84-4121-b646-1aea43f5dad2",
+  "exercise_run_id": "7b0c2f0e-5a0e-4d53-9d0a-0c4110000001",
+  "target_asset": "dc01",
+  "mitre_technique_id": "T1110.003",
+  "mttd_sec": 35.0,
+  "mttc_sec": null,
+  "mttr_sec": null,
+  "containment_action": "block_ip:10.20.2.77=pending_approval; disable_user:user18=pending_approval",
+  "residual_status": "pending_approval",
+  "mitre_technique_ids": [
+   "T1110.003",
+   "T1558.003"
+  ],
+  "detected_at_utc": "2026-12-01T00:50:45.000+00:00",
+  "confidence": 0.831,
+  "explanation": {
+   "reasoning": "Rule T1110.003: 18 accounts failed from one source, at most 3 tries each on average. Rule T1558.003: RC4 tickets requested for 9 different service accounts. Model: 18 failed logons raised the score; 9 distinct service accounts requested with RC4 tickets raised the score; 18 distinct accounts with failed logons raised the score; 0 changes that make code run again later (cron, systemd, Registry, WMI, tasks, services) lowered the score.",
+   "features": [
+    {
+     "feature": "auth_failures",
+     "meaning": "failed logons",
+     "value": 18.0,
+     "shap": 0.226
+    },
+    {
+     "feature": "rc4_spns",
+     "meaning": "distinct service accounts requested with RC4 tickets",
+     "value": 9.0,
+     "shap": 0.155
+    },
+    {
+     "feature": "failed_users",
+     "meaning": "distinct accounts with failed logons",
+     "value": 18.0,
+     "shap": 0.119
+    },
+    {
+     "feature": "persistence_changes",
+     "meaning": "changes that make code run again later (cron, systemd, Registry, WMI, tasks, services)",
+     "value": 0.0,
+     "shap": -0.048
+    }
+   ],
+   "model_score": 0.831,
+   "thresholds": {
+    "uncertain": 0.32,
+    "malicious": 0.49
+   },
+   "novel": false,
+   "basis": "rule+model",
+   "evidence": [
+    {
+     "timestamp_utc": "2026-12-01T00:50:10.000+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:50:10+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user00\", \"IpAddress\": \"10.20.2.77\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:15.000+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:50:15+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user01\", \"IpAddress\": \"10.20.2.77\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:20.000+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:50:20+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user02\", \"IpAddress\": \"10.20.2.77\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:25.000+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:50:25+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user03\", \"IpAddress\": \"10.20.2.77\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:52:10.000+00:00",
+     "source": "windows",
+     "kind": "kerberos_tgs",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:52:10+00:00\", \"EventID\": 4769, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user18@LAB.LOCAL\", \"IpAddress\": \"::ffff:10.20.2.77\", \"ServiceName\": \"svc_sql\", \"TicketEncryptionType\": \"0x17\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:52:13.000+00:00",
+     "source": "windows",
+     "kind": "kerberos_tgs",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:52:13+00:00\", \"EventID\": 4769, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user18@LAB.LOCAL\", \"IpAddress\": \"::ffff:10.20.2.77\", \"ServiceName\": \"svc_web\", \"TicketEncryptionType\": \"0x17\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:52:16.000+00:00",
+     "source": "windows",
+     "kind": "kerberos_tgs",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:52:16+00:00\", \"EventID\": 4769, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user18@LAB.LOCAL\", \"IpAddress\": \"::ffff:10.20.2.77\", \"ServiceName\": \"svc_backup\", \"TicketEncryptionType\": \"0x17\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:52:19.000+00:00",
+     "source": "windows",
+     "kind": "kerberos_tgs",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:52:19+00:00\", \"EventID\": 4769, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user18@LAB.LOCAL\", \"IpAddress\": \"::ffff:10.20.2.77\", \"ServiceName\": \"svc_sap\", \"TicketEncryptionType\": \"0x17\"}} X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    }
+   ],
+   "evidence_total": 27
+  },
+  "execution_mode": "none"
+ },
+ {
+  "incident_id": "2cd98076-705c-49ea-8d5e-0acf18ab506f",
+  "exercise_run_id": "7b0c2f0e-5a0e-4d53-9d0a-0c4110000001",
+  "target_asset": "support-assistant",
+  "mitre_technique_id": "T1053.003",
+  "mttd_sec": 60.0,
+  "mttc_sec": null,
+  "mttr_sec": null,
+  "containment_action": "isolate_host:support-assistant=pending_approval; block_ip:10.20.3.88=simulated",
+  "residual_status": "pending_approval",
+  "mitre_technique_ids": [
+   "T1053.003",
+   "T1543.002",
+   "T1548.003",
+   "T1110.001"
+  ],
+  "detected_at_utc": "2026-12-01T00:51:20.000+00:00",
+  "confidence": 0.98,
+  "explanation": {
+   "reasoning": "Rule T1053.003: cron was modified in a remote session that followed failed logons. Rule T1543.002: a systemd unit was modified in a remote session that followed failed logons. Rule T1548.003: a command run with sudo can open a root shell or runs a program that any user can replace, 1 time(s). Model: 9 failed logons raised the score; 1 distinct accounts with failed logons raised the score; 1 steps that hand out root rights (setuid files, changed sudo rules, sudo commands that open a shell) raised the score; 2 changes that make code run again later (cron, systemd, Registry, WMI, tasks, services) raised the score.",
+   "features": [
+    {
+     "feature": "auth_failures",
+     "meaning": "failed logons",
+     "value": 9.0,
+     "shap": 0.266
+    },
+    {
+     "feature": "failed_users",
+     "meaning": "distinct accounts with failed logons",
+     "value": 1.0,
+     "shap": 0.139
+    },
+    {
+     "feature": "privilege_changes",
+     "meaning": "steps that hand out root rights (setuid files, changed sudo rules, sudo commands that open a shell)",
+     "value": 1.0,
+     "shap": 0.068
+    },
+    {
+     "feature": "persistence_changes",
+     "meaning": "changes that make code run again later (cron, systemd, Registry, WMI, tasks, services)",
+     "value": 2.0,
+     "shap": 0.061
+    }
+   ],
+   "model_score": 0.98,
+   "thresholds": {
+    "uncertain": 0.32,
+    "malicious": 0.49
+   },
+   "novel": false,
+   "basis": "rule+model",
+   "evidence": [
+    {
+     "timestamp_utc": "2026-12-01T00:50:20.000+00:00",
+     "source": "linux",
+     "kind": "auth_fail",
+     "raw_log": "2026-12-01T00:50:20+00:00 support-assistant sshd[811]: Failed password for user05 from 10.20.3.88 port 50222 ssh2 X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:24.000+00:00",
+     "source": "linux",
+     "kind": "auth_fail",
+     "raw_log": "2026-12-01T00:50:24+00:00 support-assistant sshd[811]: Failed password for user05 from 10.20.3.88 port 50222 ssh2 X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:28.000+00:00",
+     "source": "linux",
+     "kind": "auth_fail",
+     "raw_log": "2026-12-01T00:50:28+00:00 support-assistant sshd[811]: Failed password for user05 from 10.20.3.88 port 50222 ssh2 X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:32.000+00:00",
+     "source": "linux",
+     "kind": "auth_fail",
+     "raw_log": "2026-12-01T00:50:32+00:00 support-assistant sshd[811]: Failed password for user05 from 10.20.3.88 port 50222 ssh2 X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:36.000+00:00",
+     "source": "linux",
+     "kind": "auth_fail",
+     "raw_log": "2026-12-01T00:50:36+00:00 support-assistant sshd[811]: Failed password for user05 from 10.20.3.88 port 50222 ssh2 X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:20.000+00:00",
+     "source": "linux",
+     "kind": "sudo",
+     "raw_log": "2026-12-01T00:51:20+00:00 support-assistant sudo: user05 : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/find /etc/hostname -exec /bin/sh ; X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:32.000+00:00",
+     "source": "linux",
+     "kind": "cron_write",
+     "raw_log": "node=support-assistant type=SYSCALL msg=audit(1796086292.000:991): arch=c000003e syscall=257 success=yes auid=1001 comm=\"tee\" exe=\"/usr/bin/tee\" key=\"cron_persist\" AUID=\"user05\" X-Exercise-Run-ID=7b0c2f0e-5a0e-4d53-9d0a-0c4110000001"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:41.680+00:00",
+     "source": "linux",
+     "kind": "systemd_write",
+     "raw_log": "node=support-assistant type=SYSCALL msg=audit(1796086301.680:992): arch=c000003e syscall=257 success=yes auid=1001 comm=\"tee\" exe=\"/usr/bin/tee\" key=\"systemd_persist\" SYSCALL=openat AUID=\"user05\""
+    }
+   ],
+   "evidence_total": 6
+  },
+  "execution_mode": "simulated"
+ },
+ {
+  "incident_id": "b18d70ed-6b36-4309-b01b-f04849977ed0",
+  "exercise_run_id": null,
+  "target_asset": "dc01",
+  "mitre_technique_id": "T1110.003",
+  "mttd_sec": 237.165,
+  "mttc_sec": null,
+  "mttr_sec": null,
+  "containment_action": "block_ip:10.20.9.14=pending_approval",
+  "residual_status": "pending_approval",
+  "mitre_technique_ids": [
+   "T1110.003"
+  ],
+  "detected_at_utc": "2026-12-01T00:53:59.872+00:00",
+  "confidence": 0.095,
+  "explanation": {
+   "reasoning": "Rule T1110.003: 9 accounts failed from one source, at most 3 tries each on average. Model: 12 successful logons lowered the score; 11 failed logons raised the score; 0 changes that make code run again later (cron, systemd, Registry, WMI, tasks, services) lowered the score; 0 outbound connections by a shell or to an unusual port lowered the score. The rule matched but the model score is only 0.10, so a person must decide.",
+   "features": [
+    {
+     "feature": "auth_successes",
+     "meaning": "successful logons",
+     "value": 12.0,
+     "shap": -0.362
+    },
+    {
+     "feature": "auth_failures",
+     "meaning": "failed logons",
+     "value": 11.0,
+     "shap": 0.183
+    },
+    {
+     "feature": "persistence_changes",
+     "meaning": "changes that make code run again later (cron, systemd, Registry, WMI, tasks, services)",
+     "value": 0.0,
+     "shap": -0.084
+    },
+    {
+     "feature": "odd_outbound",
+     "meaning": "outbound connections by a shell or to an unusual port",
+     "value": 0.0,
+     "shap": -0.029
+    }
+   ],
+   "model_score": 0.095,
+   "thresholds": {
+    "uncertain": 0.32,
+    "malicious": 0.49
+   },
+   "novel": false,
+   "basis": "rule+model",
+   "evidence": [
+    {
+     "timestamp_utc": "2026-12-01T00:50:02.707+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:50:02.707376+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user33\", \"IpAddress\": \"10.20.9.14\"}}"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:50:54.646+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:50:54.646836+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user10\", \"IpAddress\": \"10.20.9.14\"}}"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:51:23.647+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:51:23.647566+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user38\", \"IpAddress\": \"10.20.9.14\"}}"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:52:03.267+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:52:03.267110+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user20\", \"IpAddress\": \"10.20.9.14\"}}"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:52:46.596+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:52:46.596963+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user02\", \"IpAddress\": \"10.20.9.14\"}}"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:53:43.148+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:53:43.148917+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user06\", \"IpAddress\": \"10.20.9.14\"}}"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:53:53.472+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:53:53.472069+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user21\", \"IpAddress\": \"10.20.9.14\"}}"
+    },
+    {
+     "timestamp_utc": "2026-12-01T00:53:59.872+00:00",
+     "source": "windows",
+     "kind": "auth_fail",
+     "raw_log": "{\"TimeCreated\": \"2026-12-01T00:53:59.872205+00:00\", \"EventID\": 4625, \"Computer\": \"dc01.lab.local\", \"EventData\": {\"TargetUserName\": \"user30\", \"IpAddress\": \"10.20.9.14\"}}"
+    }
+   ],
+   "evidence_total": 11
+  },
+  "execution_mode": "none"
+ }
+]

@@ -32,7 +32,20 @@
 | | Report | Draft. The team must fill in who did what, and check the figures and Claude's expected answers |
 | | Video | Done with captions, without a voice. The course asks for narration: a team member can read `demo/captions.srt` aloud |
 
-All seven areas work alone. Integration with the real Red and Blue systems is the next step.
+All seven areas work alone. The real Red system is not connected yet.
+
+## Connection to the real Blue system
+
+Blue's own messages are accepted and translated ([grc/blue.py](../grc/blue.py)). Blue was not changed. Tried on 2026-12-26 with Blue's committed version `72a9b38`: it read the ten assets from GRC, and its five incidents arrived, one of them from the outbox after GRC could not be reached.
+
+| Blue says | GRC records |
+|---|---|
+| Attack, techniques, asset, confidence, reasons, time of detection | At once |
+| Waiting for approval | At once |
+| Time to detect, contained, recovered | Only after an analyst enters evidence and a CISO confirms it |
+| A simulated action | Never as contained. The incident says that it was only simulated |
+
+Not tried: a real block on the lab machine, reported by Blue and proven in GRC. The tests play this with an edited message.
 
 ## Measured quality of the search
 
@@ -99,7 +112,10 @@ The rules' result on the marketplace notice shows their weakness: a duty in unfa
 - **Only English text PDFs.** Scans and Arabic are refused. Tables, footnotes and unusual numbering may be split wrongly. The uploaded file is not kept, only its text and SHA-256.
 - The gap check reads what a control says, not what it does. The controls beyond the first five are drafts.
 
-- **Blue's current message format is refused.** GRC expects the team's agreed format. A translator is needed when integration resumes.
+- **Blue's times rest on people.** Blue sends no proof, so every time to detect, contain or recover needs a confirmed record. Blue could send its audit entries as proof in a later version.
+- **An outbox file does not say when a message was written.** Its messages are taken only for incidents that GRC does not know yet.
+- **Several actions by Blue become one**, of the kind "other" if they differ, because the agreed format has room for one.
+- **Blue in Docker cannot reach GRC**, which listens on this machine only. Run Blue without Docker for the connection.
 - **Evidence is what people write.** Claims such as "contained" need a confirmed evidence record. The platform checks its form, its times and that two people agreed, not whether it is true. The samples rest on a file.
 - **The asset profile needs no login**, because the course contract names none. The service listens on this machine only. Do not open it to a network as it is.
 - **The activity log shows edits, but not everything.** Someone with the database file can remove the newest entries or rebuild the whole log. A report and its log entry are saved one after the other, so a crash between them can lose the entry, not the report. Refused sign-ins are logged once an hour for each reason, with a count beside the log. The number of tries is not limited.
