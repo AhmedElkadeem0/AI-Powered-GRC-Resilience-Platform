@@ -68,7 +68,7 @@ class Screen(StaticFiles):
     """It may load and contact only this server, and no other site may frame it."""
     async def get_response(self, path, scope):
         r = await super().get_response(path, scope)
-        r.headers.update({"Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; "
+        r.headers.update({"Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src data:; "
                           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
                           "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache"})
         return r

@@ -79,8 +79,9 @@ const can = right => !right || me.rights.includes(right);
 async function show() {
   if (!me) return;
   const [asked, ...rest] = location.hash.slice(1).split("/"), id = PAGES[asked] && can(PAGES[asked][2]) ? asked : "overview", mine = ++drawing;
-  const group = Object.keys(GROUPS).find(g => GROUPS[g].includes(id)), link = (to, text, on) => h("a", { href: `#${to}`, ...(on && { "aria-current": on }) }, text);
-  $("menu").replaceChildren(h("div", null, Object.entries(GROUPS).map(([g, pages]) => link(pages[0], g, g === group && (pages.length > 1 ? "true" : "page")))), GROUPS[group].length > 1 ? h("div", { className: "sub" }, GROUPS[group].filter(p => can(PAGES[p][2])).map(p => link(p, PAGES[p][0], p === id && "page"))) : "");
+  const link = (to, text, on) => h("a", { href: `#${to}`, ...(on && { "aria-current": on }) }, text);
+  $("menu").replaceChildren(...Object.entries(GROUPS).map(([g, pages]) => [g, pages.filter(p => can(PAGES[p][2]))]).filter(([, pages]) => pages.length).map(([g, pages]) =>
+    h("div", { className: "group" }, pages[0] === "overview" ? "" : h("span", null, g), pages.map(p => link(p, PAGES[p][0], p === id && "page")))));
   document.title = `${PAGES[id][0]} - GRC platform`;
   try {
     const body = await PAGES[id][1](id === asked ? decodeURIComponent(rest.join("/")) : "");
@@ -789,3 +790,10 @@ $("signin").addEventListener("submit", e => { e.preventDefault(); session++; sto
 $("signout").addEventListener("click", () => { signOut(); problem(""); });
 addEventListener("hashchange", () => { done(""); show(); });
 if (store.token) enter(); else signOut();
+
+// Inside the integrated stack (purple-Ledger) Blue and GRC have these two fixed addresses, and the page links to the other systems.
+if (location.hostname === "127.0.0.1" && ["8421", "8429"].includes(location.port)) {
+  const to = (port, text, name) => h("a", { href: `http://127.0.0.1:${port}/`, className: name, ...(location.port === String(port) && { "aria-current": "true" }) }, text);
+  document.body.prepend(h("nav", { className: "suite", "aria-label": "Systems" }, to(8400, "Command Center", ""), to(8787, "Red", "red"), to(8421, "Blue", "blue"), to(8429, "GRC", "grc")));
+  document.body.classList.add("connected");
+}
