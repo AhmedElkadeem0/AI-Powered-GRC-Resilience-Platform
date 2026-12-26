@@ -1,10 +1,17 @@
-"""Which systems depend on which, single points of failure, and STRIDE threats per system (SRS M10-02). Fixed rules, no AI."""
+"""Which systems depend on which, single points of failure, and STRIDE threats per system (SRS M10-02).
+
+Fixed rules decide all of it. The local AI may draft more threats, see local_ai.py; a person takes them over or not.
+"""
 import json
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from . import assets
-from .team import ROOT
+from . import db as data
+from .team import ROOT, conflict, invalid, now, require
 
-MAP = json.loads((ROOT / "data/architecture.json").read_text(encoding="utf-8"))["assets"]
+START = json.loads((ROOT / "data/architecture.json").read_text(encoding="utf-8"))["assets"]
 STRIDE = {"spoofing": "Pretending to be someone else", "tampering": "Changing something", "repudiation": "Denying an action", "information_disclosure": "Leaking information",
           "denial_of_service": "Stopping the service", "elevation_of_privilege": "Gaining more rights"}
 SERVICE = {"spoofing": "Someone signs in with another person's account or token.", "tampering": "Someone changes a request or a stored value they should not touch.", "repudiation": "Someone denies an action, and no log proves it.",
@@ -18,6 +25,63 @@ THREATS = {
     "linux_host": {"spoofing": "A stolen key opens a session.", "tampering": "Files or programs are replaced.", "information_disclosure": "Stored files are read by the wrong person.", "denial_of_service": "The server is filled up or switched off.", "elevation_of_privilege": "A normal account gains full control."},
     "firewall": {"spoofing": "Traffic with a false sender address is let in.", "tampering": "A rule is changed to let an attacker in.", "repudiation": "Nobody can tell who changed a rule.", "denial_of_service": "It is flooded, and all outside traffic stops.", "elevation_of_privilege": "Its management page is reached from outside."},
 }
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS dependencies (
+    n INTEGER PRIMARY KEY,
+    asset_id TEXT NOT NULL REFERENCES assets(asset_id),
+    outside INTEGER NOT NULL,
+    needs TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    who TEXT NOT NULL,
+    at TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS dependencies_no_update BEFORE UPDATE ON dependencies BEGIN SELECT RAISE(ABORT, 'this record only grows'); END;
+CREATE TRIGGER IF NOT EXISTS dependencies_no_delete BEFORE DELETE ON dependencies BEGIN SELECT RAISE(ABORT, 'this record only grows'); END;
+"""
+Name = Annotated[str, StringConstraints(min_length=1, max_length=60)]
+
+
+class Edit(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    outside: bool
+    needs: list[Annotated[list[Name], Field(min_length=1, max_length=6)]] = Field(max_length=12)      # every group is needed; any one of a group is enough
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=1000)]
+    seen: int = Field(ge=0)
+
+
+def prepare():
+    with data.reading() as db:
+        fresh = not db.execute("SELECT 1 FROM sqlite_master WHERE name = 'dependencies'").fetchone()
+        db.executescript(SCHEMA)
+    if fresh:
+        with data.changing() as db:
+            here = {row[0] for row in db.execute("SELECT asset_id FROM assets")}
+            for a, x in START.items():
+                if a in here:
+                    save(db, a, x["outside"], x["needs"], "Starting entry", "GRC")
+
+
+def save(db, asset_id, outside, needs, reason, who):
+    db.execute("INSERT INTO dependencies (asset_id, outside, needs, reason, who, at) VALUES (?,?,?,?,?,?)", (asset_id, outside, json.dumps(needs), reason, who, now()))
+
+
+def recorded(db):
+    """asset -> its newest entry."""
+    return {r["asset_id"]: {"n": r["n"], "outside": bool(r["outside"]), "needs": json.loads(r["needs"])} for r in db.execute("SELECT * FROM dependencies ORDER BY n")}
+
+
+def edit(asset_id, change, who):
+    with data.changing() as db:
+        here, old = {row[0] for row in db.execute("SELECT asset_id FROM assets")}, recorded(db).get(asset_id)
+        require(asset_id in here, 404, "not_found", "There is no such asset")
+        needs = [list(dict.fromkeys(g)) for g in change.needs]
+        invalid(all(x in here for g in needs for x in g), "unknown_asset", "One of these systems does not exist")
+        invalid(all(asset_id not in g for g in needs), "needs_itself", "A system cannot need itself")
+        conflict(change.seen == (old["n"] if old else 0), "changed_meanwhile", "Someone else changed this. Load it again")
+        invalid(not old or (old["outside"], old["needs"]) != (change.outside, needs), "nothing_changed", "Nothing was changed")
+        save(db, asset_id, change.outside, needs, change.reason, who)
+        data.note(db, who, "dependencies changed", asset_id, needs=needs, outside=change.outside, reason=change.reason)
+    return {"saved": True}
 
 
 def stopped(first, needs):
@@ -31,7 +95,8 @@ def stopped(first, needs):
 def view(db, risks, findings):
     """`risks` and `findings` as the register sees them, so that each threat shows whether it is proven, recorded or neither."""
     everything = {a["asset_id"]: a for a in assets.everything(db)}
-    needs = {a: MAP[a]["needs"] if a in MAP else [] for a in everything}
+    known = recorded(db)
+    needs = {a: known[a]["needs"] if a in known else [] for a in everything}
     rows = []
     for a, asset in everything.items():
         down = sorted(stopped(a, needs), key=lambda x: (everything[x]["criticality_tier"], x))
@@ -40,6 +105,6 @@ def view(db, risks, findings):
         for letter, text in THREATS[asset["kind"]].items():
             threats.append({"stride": letter, "text": text, "proven_by": [f["finding_id"] for f in findings if f["target_asset"] == a and f["stride_category"] == letter],
                             "risks": [r["risk_id"] for r in risks if r["asset_id"] == a and letter in r["stride"]]})
-        rows.append({"asset_id": a, "name": asset["name"], "tier": asset["criticality_tier"], "recorded": a in MAP, "outside": MAP.get(a, {}).get("outside"), "needs": needs[a], "stops": down, "tightest_mtd": tight, "threats": threats})
+        rows.append({"asset_id": a, "name": asset["name"], "tier": asset["criticality_tier"], "kind": asset["kind"], "recorded": known[a]["n"] if a in known else 0, "outside": a in known and known[a]["outside"], "needs": needs[a], "stops": down, "tightest_mtd": tight, "threats": threats})
     return {"assets": rows, "names": {a: x["name"] for a, x in everything.items()}, "stride": STRIDE,
             "single_points": [r["asset_id"] for r in sorted(rows, key=lambda r: (-len(r["stops"]), r["tier"])) if r["stops"]]}

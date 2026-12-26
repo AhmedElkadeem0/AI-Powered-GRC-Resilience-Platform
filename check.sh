@@ -11,6 +11,7 @@ go risks "$py" -W ignore -m unittest tests.test_risks
 go treatment "$py" -W ignore -m unittest tests.test_treatment
 go continuity "$py" -W ignore -m unittest tests.test_continuity
 go policies "$py" -W ignore -m unittest tests.test_policies
+go local_ai "$py" -W ignore -m unittest tests.test_local_ai
 for t in team/tests/test_*.py; do go "team_$(basename "$t" .py)" "$py" "$t"; done
 go team_profiles "$py" team/handoff/check_profiles.py
 go team_unchanged sha256sum --quiet -c team/SHA256SUMS

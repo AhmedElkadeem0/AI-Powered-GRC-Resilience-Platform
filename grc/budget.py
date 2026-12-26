@@ -7,7 +7,7 @@ company uses, because the other methods have too few steps to compare. This is a
 """
 import json
 
-from .methods import AREAS, score
+from .methods import AREAS, START, score
 from .team import ROOT
 
 SAFEGUARDS = {s["id"]: s for s in json.loads((ROOT / "data/safeguards.json").read_text(encoding="utf-8"))["safeguards"]}
@@ -30,23 +30,23 @@ def after(risk, chosen, catalogue=SAFEGUARDS):
     return {"tried": facts["tried"], "succeeds": facts["succeeds"], "impact": {k: facts[k] for k in AREAS}}
 
 
-def points(risk, chosen, catalogue):
+def points(risk, chosen, catalogue, weights=START):
     """Tenths of an ISO point, as a whole number, so that sums are exact."""
     f = after(risk, chosen, catalogue)
-    return round(score("iso-27005", f["tried"], f["succeeds"], f["impact"])["score"] * 10)
+    return round(score("iso-27005", f["tried"], f["succeeds"], f["impact"], weights)["score"] * 10)
 
 
-def best(rows, budget, have=(), catalogue=SAFEGUARDS):
+def best(rows, budget, have=(), catalogue=SAFEGUARDS, weights=START):
     """rows: assessed risks. have: safeguards already carried out. They are never bought again, and their effect is counted first."""
     options = [s for s in sorted(catalogue) if s not in have]
     size, tables, start = len(options), [], 0
     for risk in rows:
         mine = [i for i, s in enumerate(options) if risk["risk_id"] in catalogue[s]["effects"]]
-        mask, base, table = sum(1 << i for i in mine), points(risk, have, catalogue), {}
+        mask, base, table = sum(1 << i for i in mine), points(risk, have, catalogue, weights), {}
         start += base
         for pick in range(1 << len(mine)):
             bits = [i for j, i in enumerate(mine) if pick >> j & 1]
-            table[sum(1 << i for i in bits)] = base - points(risk, [*have, *(options[i] for i in bits)], catalogue)
+            table[sum(1 << i for i in bits)] = base - points(risk, [*have, *(options[i] for i in bits)], catalogue, weights)
         if mine:
             tables.append((mask, table))
     costs, top, curve = [0] * (1 << size), None, {}
@@ -70,7 +70,7 @@ def best(rows, budget, have=(), catalogue=SAFEGUARDS):
     more = next(((c, g) for c, g in steps if c > budget and g > gain), None)
     levels = []
     for risk in rows:
-        was, then = points(risk, have, catalogue), points(risk, [*have, *chosen], catalogue)
+        was, then = points(risk, have, catalogue, weights), points(risk, [*have, *chosen], catalogue, weights)
         if was != then:
             levels.append({"risk_id": risk["risk_id"], "scenario": risk["scenario"], "before": was / 10, "after": then / 10, "by": [s for s in chosen if risk["risk_id"] in catalogue[s]["effects"]]})
     return {"budget": budget, "chosen": [{"id": s, "name": catalogue[s]["name"], "cost": catalogue[s]["cost"], "risks": sorted(catalogue[s]["effects"])} for s in chosen], "cost": cost, "left": budget - cost,

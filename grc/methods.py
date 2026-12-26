@@ -14,13 +14,13 @@ VL, L, M, H, VH = 1, 2, 3, 4, 5
 G5 = {VH: (L, M, H, VH, VH), H: (L, M, M, H, VH), M: (L, L, M, M, H), L: (VL, L, L, M, M), VL: (VL, VL, L, L, L)}
 # Table I-2: rows are the overall likelihood, columns the impact.
 I2 = {VH: (VL, L, M, H, VH), H: (VL, L, M, H, VH), M: (VL, L, M, M, H), L: (VL, L, L, L, M), VL: (VL, VL, VL, L, L)}
-LIKELIHOOD_WEIGHTS = {"tried": 40, "succeeds": 60}
-IMPACT_WEIGHTS = {"confidentiality": 30, "integrity": 30, "availability": 20, "legal": 20}
+# Our own choices, which the CISO may change on the screen: shares in percent, and the order of the impact areas in OCTAVE (4 counts most).
+START = {"likelihood": {"tried": 40, "succeeds": 60}, "impact": {"confidentiality": 30, "integrity": 30, "availability": 20, "legal": 20},
+         "ranks": {"confidentiality": 4, "integrity": 3, "legal": 2, "availability": 1}}
 BANDS = (0, 3, 6, 12, 18)      # the lowest score of each level, out of 25
 
 
-# OCTAVE Allegro (CMU/SEI-2007-TR-012), steps 7 and 8. The organisation ranks its impact areas; this ranking is our own.
-OCTAVE_RANKS = {"confidentiality": 4, "integrity": 3, "legal": 2, "availability": 1}
+# OCTAVE Allegro (CMU/SEI-2007-TR-012), steps 7 and 8. The organisation ranks its impact areas.
 OCTAVE_POOLS = {"High": (1, 2, 2), "Medium": (2, 2, 3), "Low": (3, 3, 4)}      # published example; columns: high, middle, low score
 OCTAVE_ANSWER = {1: ("mitigate", H), 2: ("mitigate or defer", M), 3: ("defer or accept", L), 4: ("accept", VL)}
 # CRAMM risk matrix, published in I. El Fray, CISIM 2012, table 1. Rows: asset value 1 to 10. Columns: threat very low to
@@ -59,27 +59,29 @@ def nist_800_30(tried, succeeds, impact):
         f"Risk (table I-2): likelihood {name(likelihood)} and impact {name(worst)} give {name(level)}."]}
 
 
-def iso_27005(tried, succeeds, impact):
-    likelihood = LIKELIHOOD_WEIGHTS["tried"] * tried + LIKELIHOOD_WEIGHTS["succeeds"] * succeeds      # in hundredths
-    average, worst = sum(IMPACT_WEIGHTS[k] * impact[k] for k in AREAS), max(impact.values())
+def iso_27005(tried, succeeds, impact, weights):
+    chance, share = weights["likelihood"], weights["impact"]
+    likelihood = chance["tried"] * tried + chance["succeeds"] * succeeds      # in hundredths
+    average, worst = sum(share[k] * impact[k] for k in AREAS), max(impact.values())
     consequence = average + 100 * worst                     # in two-hundredths: half the average, half the worst area
     product = likelihood * consequence                      # in twenty-thousandths
     level = sum(product >= least * 20_000 for least in BANDS)
     return {"level": level, "score": round(product / 20_000, 1), "likelihood": f"{likelihood / 100:g} of 5", "steps": [
-        f"Likelihood: {LIKELIHOOD_WEIGHTS['tried']}% × {tried} + {LIKELIHOOD_WEIGHTS['succeeds']}% × {succeeds} = {likelihood / 100:g}.",
-        "Average impact: " + " + ".join(f"{IMPACT_WEIGHTS[k]}% × {impact[k]} ({AREAS[k].lower()})" for k in AREAS) + f" = {average / 100:g}.",
+        f"Likelihood: {chance['tried']}% × {tried} + {chance['succeeds']}% × {succeeds} = {likelihood / 100:g}.",
+        "Average impact: " + " + ".join(f"{share[k]}% × {impact[k]} ({AREAS[k].lower()})" for k in AREAS) + f" = {average / 100:g}.",
         f"Consequence: half the average and half the worst area, so that one disaster is not averaged away: ({average / 100:g} + {worst}) / 2 = {consequence / 200:g}.",
         f"Risk: {likelihood / 100:g} × {consequence / 200:g} = {product / 20_000:.1f} of 25, which is {name(level)}."]}
 
 
-def octave_allegro(tried, succeeds, impact):
+def octave_allegro(tried, succeeds, impact, weights):
+    ranks = weights["ranks"]
     value = {k: 3 if v >= H else 2 if v == M else 1 for k, v in impact.items()}
-    total, both = sum(OCTAVE_RANKS[k] * value[k] for k in AREAS), tried + succeeds
+    total, both = sum(ranks[k] * value[k] for k in AREAS), tried + succeeds
     chance = "High" if both >= 8 else "Medium" if both >= 5 else "Low"
     pool = OCTAVE_POOLS[chance][0 if total >= 20 else 1 if total > 10 else 2]
     answer, level = OCTAVE_ANSWER[pool]
     return {"level": level, "score": total, "likelihood": chance, "steps": [
-        "Relative risk score: " + " + ".join(f"{OCTAVE_RANKS[k]} × {value[k]} ({AREAS[k].lower()})" for k in OCTAVE_RANKS) + f" = {total} of 30. Each area is its rank times low 1, medium 2 or high 3.",
+        "Relative risk score: " + " + ".join(f"{ranks[k]} × {value[k]} ({AREAS[k].lower()})" for k in sorted(ranks, key=lambda k: -ranks[k])) + f" = {total} of 30. Each area is its rank times low 1, medium 2 or high 3.",
         f"Probability: the average of tried {tried} and succeeds {succeeds} is {both / 2:g}, which is {chance}.",
         f"Pool {pool}: {answer}. We show this as {name(level)}."]}
 
@@ -119,10 +121,11 @@ METHODS = {
     "nist-800-30": {"name": "NIST SP 800-30", "run": nist_800_30, "about": "Looks the level up in tables G-5 and I-2 of NIST SP 800-30 Rev. 1. The worst impact area counts.",
                     "weights": ["Tables G-5 and I-2 as published", "Impact: the highest of the four areas (our choice)"]},
     "iso-27005": {"name": "ISO/IEC 27005", "run": iso_27005, "about": "Follows the likelihood and consequence approach of ISO/IEC 27005. The standard leaves scales and formulas to each organisation, so these weights and bands are our own and need approval.",
-                  "weights": [f"Likelihood: {LIKELIHOOD_WEIGHTS['tried']}% tried, {LIKELIHOOD_WEIGHTS['succeeds']}% succeeds", "Consequence: half the worst area, half the average of " + ", ".join(f"{v}% {AREAS[k].lower()}" for k, v in IMPACT_WEIGHTS.items()),
-                              "Score out of 25: " + ", ".join(f"{LEVELS[i]} from {BANDS[i]}" for i in range(1, 5))]},
+                  "own": lambda w: [f"Likelihood: {w['likelihood']['tried']}% tried, {w['likelihood']['succeeds']}% succeeds", "Consequence: half the worst area, half the average of " + ", ".join(f"{v}% {AREAS[k].lower()}" for k, v in w["impact"].items())],
+                  "weights": ["Score out of 25: " + ", ".join(f"{LEVELS[i]} from {BANDS[i]}" for i in range(1, 5))]},
     "octave-allegro": {"name": "OCTAVE Allegro", "run": octave_allegro, "about": "Ranks the impact areas, adds rank times impact, and puts the risk in one of four pools by score and probability. It weighs all areas together, so a disaster in one low-ranked area scores lower than with other methods.",
-                       "weights": ["Ranks, our own: " + ", ".join(f"{AREAS[k].lower()} {v}" for k, v in OCTAVE_RANKS.items()), "Pools: the example matrix of the guide. Its score limits (16 and 30 of 45) are scaled to our four areas (11 and 20 of 30)",
+                       "own": lambda w: ["Ranks, our own: " + ", ".join(f"{AREAS[k].lower()} {v}" for k, v in sorted(w["ranks"].items(), key=lambda x: -x[1]))],
+                       "weights": ["Pools: the example matrix of the guide. Its score limits (16 and 30 of 45) are scaled to our four areas (11 and 20 of 30)",
                                    "Probability, our conversion: the average of tried and succeeds. High from 4, Medium from 2.5", "Shown as: mitigate High, mitigate or defer Moderate, defer or accept Low, accept Very low"]},
     "cramm": {"name": "CRAMM", "run": cramm, "about": "Looks the risk up from asset value, threat and vulnerability. The matrix comes from a published paper, not from the tool itself. It is strict: a serious impact is High even before an attack, so a proven attack often does not change the level.",
               "weights": ["Matrix as published by El Fray (2012), table 1", "Asset value, our conversion: twice the worst impact area", "Vulnerability, our conversion: succeeds 1 or 2 is low, 3 is medium, 4 or 5 is high", "Shown as: 1 Very low, 2 Low, 3 and 4 Moderate, 5 and 6 High, 7 Very high"]},
@@ -134,5 +137,11 @@ METHODS = {
 }
 
 
-def score(method, tried, succeeds, impact):
-    return METHODS[method]["run"](tried, succeeds, impact)
+def score(method, tried, succeeds, impact, weights=START):
+    m = METHODS[method]
+    return m["run"](tried, succeeds, impact, weights) if "own" in m else m["run"](tried, succeeds, impact)
+
+
+def described(weights):
+    """Every method with its weights in words, as the screen shows them."""
+    return {k: {"name": m["name"], "about": m["about"], "weights": (m["own"](weights) if "own" in m else []) + m["weights"], "own": "own" in m} for k, m in METHODS.items()}

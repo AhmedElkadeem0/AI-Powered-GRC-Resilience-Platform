@@ -8,17 +8,17 @@
 | | M01-02 asset profiles (API-01) | Done |
 | | M01-04 findings (API-03) | Done with one sample finding, as JSON and SARIF |
 | | M01-05 incidents (API-04) | Done with one sample incident in two versions |
-| | M01-06 roles and log | Partial: four GRC roles and a log. Roles differ little until later steps add their work |
+| | M01-06 roles and log | Done for GRC: four roles with their own rights, their own list of waiting work on the first page, and a log. Red and Blue have their own screens. Owners of assets and risks are roles without a login |
 | | M01-03 exercise tags (API-02) | Exercise IDs are stored and shown. GRC does not issue them |
 | 2 Regulations and mapping | M08-01 frameworks | Done with selected requirements: 97 from 7 frameworks. NIST and GDPR are exact text. ISO, PCI DSS and PDPL are own summaries that a person must check |
-| | M08-02 PDF upload | Done: articles, numbered and lettered paragraphs, with page numbers. Uploads can be searched and are mapped at once. The search compares words; there is no vector store |
+| | M08-02 PDF upload | Done: articles, numbered and lettered paragraphs, with page numbers. Uploads are mapped at once and join the search. With the local AI on, the search works by meaning with a vector for each requirement. Without it, it compares words |
 | | M09-01 relation types | Done: four types, many-to-many, between any two documents |
 | | M09-02 mapping reasons | Done: shared duty, scope and time with exact quotes, then a decision by a person |
 | | M09-03 gaps and drift | Done: compared with 12 invented controls. A verified Red finding contradicts a control |
 | | M09-04 traceability | Done: requirement, control, policy with standard and procedure, evidence, risk. Evidence is what Red proved against a control and what Blue then saw. Nothing proves that a control works |
 | | E03-01 conflicts | Done: both citations side by side, exceptions in the same article, decided by the CISO |
-| 3 Risk | M10-01 methods | Done: NIST SP 800-30, ISO/IEC 27005, OCTAVE Allegro, CRAMM, MEHARI and EBIOS, side by side with their weights. Weights can be read on the screen but are changed in the code. The last four use converted scales, see DECISIONS.md |
-| | M10-02 STRIDE and single points of failure | Partial: done with fixed rules. The SRS asks for AI assistance. Dependencies come from a file and cannot be edited on the screen |
+| 3 Risk | M10-01 methods | Done: NIST SP 800-30, ISO/IEC 27005, OCTAVE Allegro, CRAMM, MEHARI and EBIOS, side by side with their weights. The CISO can change the weights of ISO/IEC 27005 and OCTAVE Allegro; the other four use published tables or our own fixed grid. The last four use converted scales, see DECISIONS.md |
+| | M10-02 STRIDE and single points of failure | Done: fixed rules for single points of failure and STRIDE, dependencies edited on the screen, and an optional local AI that drafts threats coming through a dependency. The quality of its drafts was not measured |
 | | M10-03 Red raises inherent risk | Done, at the moment the finding is accepted |
 | | M10-04 Blue lowers residual risk | Done, with before and after for each risk, and a history |
 | 4 Treatment | M11-01 four strategies | Done for every risk: mitigate, transfer, avoid, accept, with a due date and earlier plans kept |
@@ -33,6 +33,17 @@
 | 7 Final proof | Full demo, report, video | Not started |
 
 Integration with the real Red and Blue systems is paused until all seven areas work alone.
+
+## Measured quality of the search
+
+Run `GRC_OLLAMA=http://127.0.0.1:11434 .venv/bin/python -m grc.evaluate_search`. Claude wrote the 32 questions in everyday words before the search existed. Half of them chose the settings, the other half measured them.
+
+| Search, on the 16 measuring questions | Right requirement first | Among the first five |
+|---|---|---|
+| Shared words | 2 | 6 |
+| By meaning (`all-minilm`) | 10 | 13 |
+
+It noticed all four questions that no requirement answers, but two of those four helped to choose the limit. It also wrongly said "nothing is close" for one of the 16.
 
 ## Measured quality of the mapping
 
@@ -61,6 +72,8 @@ The rules' result on the marketplace notice shows their weakness: a duty in unfa
 
 - **The AI is optional and hosted.** Qwen reads only when a person asks, and the text leaves this computer. A small local model (llama3.2, 3B) was tried and was too often wrong. The provider limits the request rate, so a long regulation takes minutes.
 - **A missed duty is not always visible.** A part is marked "not recognised" only if no duty at all was found in it.
+- **The AI register relies on what people say.** It checks answers for contradictions, not for truth.
+- **Policies are prepared sentences.** They fit the invented company. A duty that the rules miss in a regulation is also missing in the policy.
 - **Every risk number is a draft.** The likelihoods, impacts, ISO 27005 weights and bands, and dependencies were chosen by Claude for the invented company. The team must check them.
 - **Findings are linked to risks by asset and weakness type.** That can link too much, so a person can leave a finding out. A finding that matches no risk raises none; the Dependencies page shows threats without a risk.
 - **"Independent retest" is a person's word.** The messages do not say who repaired and who retested, so the platform records who confirmed it.

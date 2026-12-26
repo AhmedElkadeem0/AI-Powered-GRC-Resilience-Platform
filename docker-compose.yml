@@ -5,6 +5,7 @@ services:
     env_file: .env
     ports: ["127.0.0.1:8419:8419"]
     volumes: ["data:/app/out"]
+    extra_hosts: ["host.docker.internal:host-gateway"]      # only for Ollama on this computer
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

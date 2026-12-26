@@ -4,7 +4,7 @@ import os
 import sqlite3
 
 from grc import db, load_mock, methods, risks
-from grc.architecture import MAP, stopped
+from grc.architecture import START, stopped
 from grc.team import FINDING_ROUTE, ROUTE
 from tests.test_base import BLUE, RED, Base, unittest
 
@@ -23,7 +23,7 @@ class Methods(unittest.TestCase):
         self.assertEqual(methods.score("iso-27005", 3, 3, dict.fromkeys(FLAT, 4))["level"], 4)      # exactly 12
         self.assertEqual(methods.score("iso-27005", 3, 4, FLAT | {"availability": 5})["level"], 4)      # one disaster is not averaged away
         self.assertEqual((methods.score("iso-27005", 1, 1, FLAT)["level"], methods.score("iso-27005", 5, 5, dict.fromkeys(FLAT, 5))["level"]), (1, 5))
-        self.assertEqual((sum(methods.LIKELIHOOD_WEIGHTS.values()), sum(methods.IMPACT_WEIGHTS.values())), (100, 100))
+        self.assertEqual((sum(methods.START["likelihood"].values()), sum(methods.START["impact"].values())), (100, 100))
 
     def test_the_other_four_by_hand(self):
         portal = {"confidentiality": 4, "integrity": 2, "availability": 1, "legal": 4}
@@ -62,7 +62,7 @@ class Dependencies(unittest.TestCase):
         needs = {"a": [], "b": [["a"]], "c": [["b"]], "d": [["b", "e"]], "e": [], "f": [["d"], ["e"]]}
         self.assertEqual([stopped(x, needs) for x in "abe"], [{"b", "c"}, {"c"}, {"f"}])
         self.assertEqual(stopped("a", {"a": [["b"]], "b": [["a"]]}), {"b"})      # a circle ends
-        self.assertEqual(stopped("dc01", {k: v["needs"] for k, v in MAP.items()}), {"recon-db", "pay-api", "merchant-portal", "support-assistant", "backup01", "build01", "staff-wiki"})
+        self.assertEqual(stopped("dc01", {k: v["needs"] for k, v in START.items()}), {"recon-db", "pay-api", "merchant-portal", "support-assistant", "backup01", "build01", "staff-wiki"})
 
 
 class Register(Base):

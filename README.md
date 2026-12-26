@@ -25,6 +25,10 @@ Try the risk demo step by step, with the Risks page open. Reload it after each c
 ./run.sh samples fix           # Blue reports a repair: nothing falls until an analyst or the CISO confirms an independent retest
 ```
 
+### Optional: local AI for search and threat ideas
+
+Off by default. It needs [Ollama](https://ollama.com) on this computer, and no text leaves it. Run `ollama pull all-minilm` (45 MB) and `ollama pull llama3.2` (2 GB), set `GRC_OLLAMA=http://127.0.0.1:11434` in `.env`, and restart. From Docker use `http://host.docker.internal:11434`; Ollama must then listen on Docker's network too, which it does not do by default.
+
 ### Optional: Qwen as a second reader
 
 Off by default. When it is on, an analyst can ask the hosted Qwen model to read a regulation too. **This sends the text to that server, so use only published or invented text.** To switch it on, fill in `QWEN_BASE_URL`, `QWEN_MODEL` and `QWEN_API_KEY` in `.env`, set `GRC_AI=qwen`, and restart. An `.env` made before this feature needs those four lines added.
@@ -60,10 +64,13 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | `POST /api/v1/documents/{id}/second-reading` | `analyst` | Send the parts not read yet to Qwen. `GET` shows the progress |
 | `PUT /api/v1/documents/{id}/reading` | `analyst`, `ciso` | Correct which duties a requirement has |
 | `PUT /api/v1/decisions` | `analyst`, `ciso`. Conflicts: `ciso` only | Confirm, change or reject a proposal |
+| `GET /api/v1/work` | Anyone signed in | What waits for this person |
 | `GET /api/v1/clauses?find=`, `/controls`, `/duties`, `/quality` | Anyone signed in | Search, our controls, the list of duties, measured quality |
 | `GET /api/v1/risks`, `/architecture` | Anyone signed in | The register with live scores, and dependencies with threats |
 | `POST /api/v1/risks`, `PUT /risks/{id}`, `PUT /risks/{id}/evidence` | `analyst`, `ciso` | Add or change a risk, decide what a finding means for it |
-| `PUT /api/v1/risk-method` | `ciso` | Choose the scoring method |
+| `PUT /api/v1/risk-method`, `/risk-weights` | `ciso` | Choose the scoring method, change the weights |
+| `PUT /api/v1/architecture/{asset}` | `analyst`, `ciso` | Change what a system needs |
+| `POST /api/v1/ai/threats/{asset}` | `analyst`, `ciso` | Ask the local AI for threats. `GET /api/v1/ai/draft` shows them |
 | `GET /api/v1/treatments`, `/portfolio?budget=` | Anyone signed in | Plans, signatures and exceptions, and the best safeguards for a budget |
 | `POST /api/v1/risks/{id}/treatment`, `/exceptions` | `analyst`, `ciso` | Decide about a risk, propose an exception to a control |
 | `PUT /api/v1/proposals/{n}/decision` | Sign, reject, end: `ciso`. Carried out: `analyst`, `ciso` | Close a proposal |

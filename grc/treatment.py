@@ -139,15 +139,15 @@ def state(db, row, decided, risk):
     return "APPROVED", f"Signed by {decided['approved']['who']}. It counts until {until}."
 
 
-def expected(risk, chosen):
+def expected(risk, chosen, weights):
     """The levels if every chosen safeguard works as estimated."""
     facts = after(risk, chosen)
-    return {m: score(m, facts["tried"], facts["succeeds"], facts["impact"])["level"] for m in METHODS}
+    return {m: score(m, facts["tried"], facts["succeeds"], facts["impact"], weights)["level"] for m in METHODS}
 
 
 def everything(db):
     """Every proposal with its state, newest first."""
-    decided, known, out = {}, {r["risk_id"]: r for r in risks.assessed(db)}, []
+    decided, known, out, weights = {}, {r["risk_id"]: r for r in risks.assessed(db)}, [], risks.weights(db)["content"]
     for row in map(dict, db.execute("SELECT * FROM proposal_decisions ORDER BY n")):
         decided.setdefault(row["proposal"], {})[row["decided"]] = row
     for row in map(dict, db.execute("SELECT * FROM proposals ORDER BY n DESC")):
@@ -156,7 +156,7 @@ def everything(db):
         now_is, why = state(db, row, mine, risk)
         content = json.loads(row["content"])
         out.append({k: row[k] for k in ("n", "kind", "subject", "who", "at")} | content | {"state": now_is, "why": why, "mark": fingerprint(row, about), "basis": about,
-                    "expected": expected(risk, content["safeguards"]) if risk and content.get("safeguards") else None,
+                    "expected": expected(risk, content["safeguards"], weights) if risk and content.get("safeguards") else None,
                     "decisions": [{k: d[k] for k in ("decided", "reason", "who", "at", "mark")} for d in mine.values()]})
     return out, known
 

@@ -13,9 +13,9 @@ const COVER = { covered: ["Claimed", ""], partial: ["Partly claimed", "warn"], m
 const FOUND = { both: ["Both readers", "good"], rules: ["Rules only, check", "warn"], ai: ["Qwen only, check", "warn"] };
 const SUPPORT = { both: ["Both readers", "good"], one: ["One reader, check", "warn"] };
 const TEXT = { official: ["Official text", "good"], summary: ["Own summary, not official", "warn"], uploaded: ["Uploaded", ""] };
-const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], treatment: ["Treatment", treatmentPage], budget: ["Budget", budgetPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], policies: ["Policies", policiesPage], models: ["AI models", modelsPage],
+const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], treatment: ["Treatment", treatmentPage], budget: ["Budget", budgetPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], ask: ["Ask", askPage], controls: ["Controls", controlsPage], policies: ["Policies", policiesPage], models: ["AI models", modelsPage],
   findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], breaches: ["Data breaches", breachesPage], reviews: ["Reviews", reviewsPage], continuity: ["Recovery", continuityPage], contracts: ["Contracts", contractsPage], assets: ["Assets", assetsPage], activity: ["Activity", activityPage, "read_activity"] };
-const GROUPS = { Overview: ["overview"], Risk: ["risks", "treatment", "budget", "architecture"], Rules: ["regulations", "controls", "policies", "models"], Incidents: ["findings", "incidents", "breaches", "reviews"], Continuity: ["continuity", "contracts"], Company: ["assets", "activity"] };
+const GROUPS = { Overview: ["overview"], Risk: ["risks", "treatment", "budget", "architecture"], Rules: ["regulations", "ask", "controls", "policies", "models"], Incidents: ["findings", "incidents", "breaches", "reviews"], Continuity: ["continuity", "contracts"], Company: ["assets", "activity"] };
 let me = null, session = 0, drawing = 0, find = "", wanted = 100;
 
 // Show control and direction-changing characters instead of obeying them: they can disguise a text.
@@ -90,11 +90,12 @@ async function show() {
 
 const uncontained = x => x.incident.containment_status !== "contained";
 async function overview() {
-  const [b, t, v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/breaches"), call("/api/v1/treatments"), call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
+  const [work, b, t, v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/work"), call("/api/v1/breaches"), call("/api/v1/treatments"), call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
   const tile = (to, name, n, note) => h("a", { className: "tile", href: `#${to}` }, h("span", null, name), h("b", null, String(n)), h("span", { className: "soft" }, note));
   const open = incidents.filter(uncontained).length, top = assets.filter(a => a.criticality_tier === 1);
   return [
     h("h2", null, `Hello, ${me.name}`), soft(`${me.title}: ${me.duty.toLowerCase()}.`),
+    h("section", null, h("h3", null, me.role === "auditor" ? "Worth checking" : "Waiting for you"), work.length ? h("ul", { className: "work" }, work.map(w => h("li", null, h("a", { href: `#${w.to}` }, w.text)))) : soft("Nothing.")),
     h("div", { className: "tiles" },
       tile("risks", "High risks now", v.risks.filter(r => r.scores[v.method.method].residual.level >= 4).length, `Of ${v.risks.length}, scored with ${v.methods[v.method.method].name}`),
       tile("treatment", "Waiting for the CISO", t.waiting, `${plural(t.risks.filter(r => !r.plan).length, "risk")} without a decision`),
@@ -317,12 +318,38 @@ function adder(self) {
     const mine = ++turn, text = box.value.trim();
     if (text.length < 2) return found.replaceChildren();
     try {
-      const rows = (await call(`/api/v1/clauses?find=${encodeURIComponent(text)}`)).filter(c => c.document_id !== self.document_id);
+      const rows = (await call(`/api/v1/clauses?find=${encodeURIComponent(text)}`)).clauses.filter(c => c.document_id !== self.document_id);
       if (mine === turn) found.replaceChildren(...rows.length ? rows.map(c => { const old = self.links.find(x => x.to.document_id === c.document_id && x.to.number === c.number);
         return h("button", { type: "button", className: "row", onclick: () => { $("editor").close(); decider("mapping", self, old || { to: c }); } }, h("strong", null, cite(c)), h("span", { className: "soft" }, c.text.slice(0, 180))); }) : [soft("Nothing matches.")]);
     } catch (e) { if (mine === turn) $("wrong").textContent = e.message; }
   };
   dialog(`Link ${self.number} to another requirement`, [said(self), h("label", { htmlFor: "look" }, "Search every document"), box, found], "Close", async () => "");
+}
+
+// Questions in everyday words. The nearest requirements appear at once.
+const drafted = async (path, box, show) => {
+  const mine = session;
+  try { await call(path, {}, { method: "POST" }); } catch (e) { return box.replaceChildren(h("p", { className: "bad" }, e.message)); }
+  box.replaceChildren(soft("The local AI is working. On a small computer this takes up to a few minutes. Nothing leaves this computer."));
+  for (;;) {
+    await new Promise(r => setTimeout(r, 1500));
+    if (mine !== session || !box.isConnected) return;
+    let d; try { d = await call("/api/v1/ai/draft"); } catch (e) { return box.replaceChildren(h("p", { className: "bad" }, e.message)); }
+    if (d?.running) continue;
+    return box.replaceChildren(...!d || d.problem ? [h("p", { className: "bad" }, d?.problem || "The draft was lost. Ask again.")] : show(d.result, d.model));
+  }
+};
+const source = c => h("li", null, h("a", { href: `#regulations/${encodeURIComponent(c.document_id)}` }, cite(c)), h("div", null, c.text), c.document_kind === "summary" ? h("span", { className: "soft" }, "Own summary, not the official text") : null);
+function askPage() {
+  const box = h("input", { id: "question", type: "search", maxLength: 300, autocomplete: "off" }), found = h("div", { id: "answers", role: "status" });
+  const go = async e => {
+    e.preventDefault(); const text = box.value.trim(); if (text.length < 5) return box.focus();
+    try {
+      const r = await call(`/api/v1/clauses?find=${encodeURIComponent(text)}`);
+      found.replaceChildren(h("section", null, h("h3", null, "Nearest requirements"), r.close ? null : h("p", { className: "warn" }, "No loaded requirement is close to this question."), soft(r.how === "meaning" ? "Ordered by likeness of meaning. The nearest one is not always an answer." : "Ordered by shared words, because the local AI is off or still reading the documents. Try again in a moment."), r.clauses.length ? h("ol", { className: "sources" }, r.clauses.slice(0, 5).map(source)) : soft("Nothing matches.")));
+    } catch (err) { problem(err.message); }
+  };
+  return [h("h2", null, "Ask the regulations"), soft("Ask in your own words. The platform looks through every loaded document, also the ones you added."), h("form", { className: "ask", onsubmit: go }, h("label", { htmlFor: "question" }, "Question"), box, h("button", { className: "primary" }, "Search")), found];
 }
 
 async function controlsPage() {
@@ -341,11 +368,11 @@ async function risksPage() {
   const level = (r, stage, method = m) => badge([v.levels[r.scores[method][stage].level - 1], TONE[r.scores[method][stage].level]]);
   const count = stage => v.risks.filter(r => r.scores[m][stage].level >= 4).length;
   return [
-    h("div", { className: "top" }, h("h2", null, "Risks"), h("div", { className: "buttons flat" }, can("choose_method") ? h("button", { type: "button", onclick: () => methodDialog(v) }, "Change method") : null, can("edit_risks") ? h("button", { type: "button", className: "primary", onclick: () => riskDialog(v, assets) }, "Add risk") : null)),
+    h("div", { className: "top" }, h("h2", null, "Risks"), h("div", { className: "buttons flat" }, can("choose_method") ? [h("button", { type: "button", onclick: () => weightsDialog(v) }, "Change weights"), h("button", { type: "button", onclick: () => methodDialog(v) }, "Change method")] : null, can("edit_risks") ? h("button", { type: "button", className: "primary", onclick: () => riskDialog(v, assets) }, "Add risk") : null)),
     soft("When Red proves an attack, the likelihood rises at once, and with most methods the level too. They fall only when Blue confirms that the attack was stopped or the weakness fixed. A control that only exists on paper lowers nothing."),
     h("div", { className: "tiles" }, Object.entries(STAGE).map(([k, title]) => h("div", { className: "tile" }, h("span", null, title), h("b", null, String(count(k))), h("span", { className: "soft" }, `of ${plural(v.risks.length, "risk")} are High or Very high`)))),
     h("section", null, h("h3", null, `Scored with ${v.methods[m].name}`), h("p", null, v.methods[m].about), h("details", null, h("summary", null, "Weights and scales"), h("ul", null, v.methods[m].weights.map(t => h("li", null, t)))),
-      soft(`Chosen by ${v.method.who} on ${v.method.at.slice(0, 10)}: ${v.method.reason}`)),
+      soft(`Chosen by ${v.method.who} on ${v.method.at.slice(0, 10)}: ${v.method.reason}`), v.weights.at ? soft(`Weights changed by ${v.weights.who} on ${v.weights.at.slice(0, 10)}: ${v.weights.reason}`) : null),
     ...v.risks.map(r => h("section", { id: r.risk_id },
       h("div", { className: "top" }, h("h3", null, `${r.risk_id}: ${r.scenario}`), can("edit_risks") ? h("button", { type: "button", "aria-label": `Edit ${r.risk_id}`, onclick: () => riskDialog(v, assets, r) }, "Edit") : null),
       h("p", null, r.consequence), h("div", { className: "stages" }, Object.entries(STAGE).map(([k, title]) => h("div", null, h("span", { className: "soft" }, title), level(r, k), h("span", { className: "soft block" }, `Likelihood: ${r.scores[m][k].likelihood}`)))),
@@ -390,6 +417,12 @@ function evidenceDialog(r, e) {
     const decided = document.querySelector("input[name=decided]:checked")?.value; if (!decided) throw new Error("Choose an answer.");
     await call(`/api/v1/risks/${r.risk_id}/evidence`, { finding_id: e.finding_id, decided, reason: reason(), seen: e.decision?.n || 0 }); return `${r.risk_id} was scored again.`;
   });
+}
+function weightsDialog(v) {
+  const w = v.weights.content, box = (group, k, title, max) => field(`w-${group}-${k}`, title, "", h("input", { type: "number", min: max === 4 ? 1 : 0, max, value: w[group][k] })), group = (g, title, names, max) => h("fieldset", null, h("legend", null, title), h("div", { className: "fields" }, Object.entries(names).map(([k, t]) => box(g, k, t, max))));
+  dialog("Change the weights", [soft("They belong to ISO/IEC 27005 and OCTAVE Allegro. The other methods use published tables. Every score is worked out again at once, and a signature lapses if its risk now scores higher."),
+    group("likelihood", "ISO/IEC 27005: likelihood, in percent (together 100)", { tried: "Someone tries", succeeds: "The attempt succeeds" }, 100), group("impact", "ISO/IEC 27005: impact, in percent (together 100)", v.areas, 100), group("ranks", "OCTAVE Allegro: rank from 1 to 4 (4 counts most)", v.areas, 4), ...reasonBox("Kept with your name")], "Save weights", async () => {
+    const read = g => Object.fromEntries(Object.keys(w[g]).map(k => [k, Number($(`w-${g}-${k}`).value)])); await call("/api/v1/risk-weights", { likelihood: read("likelihood"), impact: read("impact"), ranks: read("ranks"), reason: reason(), seen: v.weights.n }); return "The weights were changed, and every risk was scored again."; });
 }
 function methodDialog(v) {
   dialog("Choose the scoring method", [soft("Every risk is always scored with every method. This decides which one the company uses."), h("fieldset", null, h("legend", null, "Method"), Object.entries(v.methods).map(([k, x]) => h("label", { className: "choice" }, h("input", { type: "radio", name: "method", value: k, checked: k === v.method.method }), h("span", null, h("strong", null, x.name), h("span", { className: "soft block" }, x.about))))), ...reasonBox("Kept with your name")], "Use this method", async () => {
@@ -625,15 +658,27 @@ function modelApproval(m) {
     await call(`/api/v1/models/${m.model_id}/approval`, { decided, until: decided === "approved" ? until() : null, reason: reason(), seen: m.n }); return "The decision was saved."; });
 }
 
+function threatDraft(x, a, v, assets) {
+  const box = h("div"), name = id => a.names[id] || id;
+  dialog(`Drafted threats: ${x.name}`, [soft("The local AI suggests threats that come through a dependency. They are ideas, not findings. Take over only what makes sense."), box], "Close", async () => "");
+  drafted(`/api/v1/ai/threats/${encodeURIComponent(x.asset_id)}`, box, (r, model) => [...r.threats.map(t => h("div", { className: "proof" }, h("strong", null, a.stride[t.stride]), h("span", { className: "soft" }, ` through ${name(t.through)}`), h("p", null, t.text), h("button", { type: "button", onclick: () => { $("editor").close(); riskDialog(v, assets, null, { asset_id: x.asset_id, scenario: t.text, stride: [t.stride] }); } }, "Add as risk"))), soft(`${r.threats.length ? "" : "No usable threat came back. "}Drafted by ${model} on this computer.${r.refused ? ` ${r.refused} refused by the checks.` : ""}`)]);
+}
+function needsDialog(x, a) {
+  const now = {}, letters = ["A", "B", "C"]; let used = 0; x.needs.forEach(g => { const k = g.length === 1 ? "yes" : letters[used++]; g.forEach(n => now[n] = k); });
+  const options = [["", "Not needed"], ["yes", "Needed"], ...letters.map(l => [l, `Group ${l}: one of them is enough`])];
+  dialog(`What ${x.name} needs`, [soft("If a needed system stops, this one stops too. In a group, it stops only when all of the group have stopped."), h("div", { className: "fields" }, Object.entries(a.names).filter(([id]) => id !== x.asset_id).map(([id, t]) => field(`n-${id}`, t, "", pick("", options, now[id] || "")))), h("label", { className: "choice" }, h("input", { type: "checkbox", id: "n-outside", checked: x.outside === true }), "It can be reached from outside the company"), ...reasonBox("Kept in the activity log")], "Save", async () => {
+    const got = {}; for (const id of Object.keys(a.names)) { const k = $(`n-${id}`)?.value; if (k) (got[k] ||= []).push(id); }
+    await call(`/api/v1/architecture/${encodeURIComponent(x.asset_id)}`, { outside: $("n-outside").checked, needs: [...(got.yes || []).map(id => [id]), ...letters.filter(l => got[l]).map(l => got[l])], reason: reason(), seen: x.recorded }); return `What ${x.name} needs was saved.`; });
+}
 async function architecturePage() {
   const [a, v, assets] = await Promise.all([call("/api/v1/architecture"), call("/api/v1/risks"), call("/api/v1/assets")]), name = id => a.names[id] || id, by = id => a.assets.find(x => x.asset_id === id);
   const threat = (x, t) => h("tr", null, h("td", null, h("strong", null, a.stride[t.stride])), h("td", null, t.text), h("td", null, t.proven_by.length ? badge(["Proven by Red", "bad"]) : null, t.risks.length ? h("div", null, `In the register: ${t.risks.join(", ")}`) : h("div", { className: "warn" }, "No risk recorded"),
     !t.risks.length && can("edit_risks") ? h("button", { type: "button", "aria-label": `Add risk: ${t.text}`, onclick: () => riskDialog(v, assets, null, { asset_id: x.asset_id, scenario: t.text, stride: [t.stride] }) }, "Add risk") : null));
-  return [h("h2", null, "Dependencies"), soft("Which systems need which, what stops when one fails, and what can go wrong with each. Fixed rules work this out from a list of dependencies that the team must check. No AI is used."),
+  return [h("h2", null, "Dependencies"), soft("Which systems need which, what stops when one fails, and what can go wrong with each. Fixed rules work this out from the recorded dependencies. The local AI can draft more threats."),
     h("section", null, h("h3", null, "Single points of failure"), h("div", { className: "scroll" }, h("table", null, h("thead", null, h("tr", null, ["If this stops", "These stop too", "Must be back within"].map(t => h("th", { scope: "col" }, t)))),
       h("tbody", null, a.single_points.map(by).map(x => h("tr", null, h("td", null, h("strong", null, x.name), tier(x.tier)), h("td", null, x.stops.map(name).join(", ")), h("td", { className: "keep" }, minutes(x.tightest_mtd))))))),
       soft("The time is the shortest allowed downtime among the systems that stop with it.")),
-    ...a.assets.map(x => h("section", null, h("div", { className: "badges" }, h("h3", null, x.name), tier(x.tier), x.outside ? badge(["Reached from outside", "warn"]) : null),
+    ...a.assets.map(x => h("section", { id: `needs-${x.asset_id}` }, h("div", { className: "top" }, h("div", { className: "badges" }, h("h3", null, x.name), tier(x.tier), x.outside ? badge(["Reached from outside", "warn"]) : null), can("edit_risks") ? h("div", { className: "buttons flat" }, me.local_ai && x.needs.length ? h("button", { type: "button", "aria-label": `Draft threats for ${x.name}`, onclick: () => threatDraft(x, a, v, assets) }, "Draft threats") : null, h("button", { type: "button", "aria-label": `Edit what ${x.name} needs`, onclick: () => needsDialog(x, a) }, "Edit")) : null),
       h("p", null, !x.recorded ? "Its dependencies are not recorded yet." : x.needs.length ? `Needs ${x.needs.map(g => g.map(name).join(" or ")).join(", and ")}.` : "Needs no other system."),
       h("details", { className: "group" }, h("summary", null, `${plural(x.threats.length, "threat")}, ${x.threats.filter(t => !t.risks.length).length} without a recorded risk`), h("div", { className: "scroll" }, h("table", null, h("tbody", null, x.threats.map(t => threat(x, t))))))))];
 }

@@ -11,8 +11,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import (architecture, assets, breach, budget, continuity, contracts, intake, models, people, policies, regulations, report as reports, reviews,
-               risks, second_reader, treatment)
+from . import (architecture, assets, breach, budget, continuity, contracts, intake, local_ai, models, people, policies, regulations, report as reports, reviews,
+               risks, second_reader, treatment, work)
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -35,6 +35,7 @@ async def start(app):
     data.prepare()
     assets.seed()
     regulations.prepare()
+    architecture.prepare()
     risks.prepare()
     treatment.prepare()
     continuity.prepare()
@@ -43,6 +44,7 @@ async def start(app):
     reviews.prepare()
     policies.prepare()
     models.prepare()
+    local_ai.prepare()
     state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
     yield
 
@@ -99,7 +101,13 @@ def health():
 @app.get("/api/v1/me")
 def me(who: Person):
     using = second_reader.settings()
-    return who | {"mode": state["mode"], "second_reader": using and {"model": using[1], "host": using[2]}}
+    return who | {"mode": state["mode"], "second_reader": using and {"model": using[1], "host": using[2]}, "local_ai": bool(local_ai.address())}
+
+
+@app.get("/api/v1/work")
+def waiting_work(who: Person):
+    with data.reading() as db:
+        return work.view(db, who)
 
 
 @app.get("/api/v1/assets/profile")
@@ -170,7 +178,9 @@ def documents(who: Person):
 @app.post("/api/v1/documents", status_code=201)
 async def upload(request: Request, who: allowed("add_documents"), document_id: str = Query(max_length=40), name: str = Query(max_length=300)):
     """The file itself is the body. It is read in a separate, limited process."""
-    return await run_in_threadpool(regulations.upload, await whole(request), document_id, name, who["name"])
+    added = await run_in_threadpool(regulations.upload, await whole(request), document_id, name, who["name"])
+    local_ai.learn()
+    return added
 
 
 @app.get("/api/v1/documents/{document_id}")
@@ -211,9 +221,20 @@ def decide(change: regulations.Decision, who: Person):
 
 
 @app.get("/api/v1/clauses")
-def clauses(who: Person, find: str = Query(min_length=2, max_length=200)):
+def clauses(who: Person, find: str = Query(min_length=2, max_length=300)):
     with data.reading() as db:
-        return regulations.search(db, find)
+        how, close, found = local_ai.search(db, find)
+    return {"how": how, "close": close, "clauses": found}
+
+
+@app.get("/api/v1/ai/draft")
+def ai_draft(who: Person):
+    return local_ai.draft(who["name"])
+
+
+@app.post("/api/v1/ai/threats/{asset_id}", status_code=202)
+def ai_threats(asset_id: str, who: allowed("edit_risks")):
+    return local_ai.start(asset_id, who["name"])
 
 
 @app.get("/api/v1/duties")
@@ -253,6 +274,11 @@ def risk_method(change: risks.Method, who: allowed("choose_method")):
     return risks.choose(change, who["name"])
 
 
+@app.put("/api/v1/risk-weights")
+def risk_weights(change: risks.Weights, who: allowed("choose_method")):
+    return risks.weigh(change, who["name"])
+
+
 @app.get("/api/v1/treatments")
 def treatments(who: Person):
     with data.reading() as db:
@@ -280,7 +306,7 @@ def sign(n: int, change: treatment.Verdict, who: Person):
 def portfolio(who: Person, limit: int = Query(alias="budget", ge=0, le=1_000_000_000)):
     with data.reading() as db:
         plans, known = treatment.everything(db)
-        return budget.best(list(known.values()), limit, sorted({s for p in plans if p["state"] == "DONE" for s in p["safeguards"]}))
+        return budget.best(list(known.values()), limit, sorted({s for p in plans if p["state"] == "DONE" for s in p["safeguards"]}), weights=risks.weights(db)["content"])
 
 
 @app.get("/api/v1/continuity")
@@ -389,6 +415,11 @@ def edit_model(model_id: str, change: models.Edit, who: allowed("edit_risks")):
 @app.put("/api/v1/models/{model_id}/approval")
 def approve_model(model_id: str, change: models.Approval, who: allowed("sign_decisions")):
     return models.approve(model_id, change, who["name"])
+
+
+@app.put("/api/v1/architecture/{asset_id}")
+def edit_dependencies(asset_id: str, change: architecture.Edit, who: allowed("edit_risks")):
+    return architecture.edit(asset_id, change, who["name"])
 
 
 @app.get("/api/v1/architecture")

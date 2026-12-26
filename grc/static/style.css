@@ -77,3 +77,4 @@ fieldset { margin: 12px 0 0; padding: 0; border: 0; } legend { font-weight: 600;
 .ask label { margin: 0 0 4px; } .ask input { width: 180px; }
 .clock { font-variant-numeric: tabular-nums; font-weight: 600; } .clock.bad { color: var(--bad); }
 li > .badge { margin-left: 8px; }
+#question { width: min(100%, 560px); }

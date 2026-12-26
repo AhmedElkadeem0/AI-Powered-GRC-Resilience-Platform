@@ -146,7 +146,7 @@ class Register(More):
         a = self.model("AI-05")["answers"]
         self.assertEqual([self.edit(role="auditor", name="Another").status_code, self.edit(version=9, name="Another").status_code, self.edit().status_code, self.edit(answers={k: v for k, v in a.items() if k != "logs"}).status_code, self.edit(acts="magic").status_code], [403, 409, 422, 422, 422])
         body = {k: self.model("AI-05")[k] for k in models.Entry.model_fields} | {"version": 0, "reason": "A new model", "name": "Fraud score"}
-        self.assertEqual(self.c.post("/api/v1/models", json=body, headers=self.as_["analyst"]).json(), {"model_id": "AI-08"})
+        self.assertEqual(self.c.post("/api/v1/models", json=body, headers=self.as_["analyst"]).json(), {"model_id": "AI-09"})
 
     def test_approval(self):
         self.assertEqual([self.decide(role="analyst"), self.decide("AI-04"), self.decide(until=None), self.decide(until=str(date.today() + timedelta(days=400))), self.decide(), self.decide()], [403, 409, 422, 422, 200, 409])
@@ -171,6 +171,20 @@ class Register(More):
                 with patch.object(models.breach, "incidents", lambda _, x=changed: x):
                     self.assertEqual(len(models.broken_limits(c)), count)
                     self.assertEqual(len(next(m for m in models.view(c)["models"] if m["model_id"] == "AI-01")["broken"]), count)
+
+
+class Work(More):
+    def test_each_role_sees_its_own_work(self):
+        self.send("attack"), self.send("containment")
+        self.c.put("/api/v1/policies/ai", json={"words": {}, "basis": next(t["basis"] for t in self.get("policies").json()["topics"] if t["id"] == "ai"), "seen": 0, "reason": "Checked it"}, headers=self.as_["ciso"])
+        got = {role: " | ".join(w["text"] for w in self.get("work", role).json()) for role in ("admin", "analyst", "ciso", "ciso2", "auditor")}
+        self.assertIn("1 policy waits for your approval", got["ciso2"])
+        self.assertNotIn("policy waits", got["ciso"])      # the author cannot approve it
+        self.assertNotIn("your", got["analyst"])
+        self.assertIn("must be judged", got["analyst"])
+        self.assertIn("exposed to a proven attack", got["admin"])
+        self.assertIn("contradicted by a proven attack", got["auditor"])
+        self.assertEqual(len(set(got.values())), 5)
 
 
 if __name__ == "__main__":

@@ -53,6 +53,10 @@
 
 **A person starts the legal clock.** Blue's incident format does not say whether personal data is involved, and the law counts from the moment the company knows. GDPR Art. 33(1): 72 hours. Egypt's Law 151 of 2020, Art. 7: 72 hours, at once for national security, then three working days for the people affected ([English translation](https://eg.andersen.com/wp-content/uploads/2026/02/Law-No.-151-of-2020.pdf), not the official Arabic text). GDPR Art. 34 names no hours, so the platform shows "at once" and does not invent a number. This is not legal advice.
 
+**The search uses a small local model.** Two embedding models were compared on 16 questions. `all-minilm` (45 MB) did as well as the six times larger `nomic-embed-text` and was much faster. Mixing in shared words made the results worse, so words count only for exact citations and when the model is away. Vectors are kept in SQLite and compared one by one, which is enough for some thousand requirements.
+
+**The local language model does not explain requirements.** We tried it with `llama3.2` (3B). With several requirements at once it answered from the wrong one. Asked for a verdict it said "no" to "Do we need to practise restoring systems?". Asked only to reword single requirements, 7 of 13 sentences were faithful, as judged by Claude. The others added people or conditions. So the platform shows the requirements themselves. The model only drafts ideas for threats, where a person judges each one and a wrong idea costs little.
+
 **Policies are put together, not written by an AI.** Each duty has one prepared policy sentence, one standard and a few steps. A duty appears only when a loaded clause asks for it, so every sentence can name its clauses. The strictest time comes from the clauses. Times inside the prepared sentences, such as a yearly exercise, are our own proposals.
 
 **An outdated policy says why.** A saved document keeps the reasons it was written from. When a new regulation, a stricter time, another control or an approved review changes them, the document is marked and lists the changes. The approved version counts until a new one is approved.

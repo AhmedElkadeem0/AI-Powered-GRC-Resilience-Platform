@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 
 from . import db as data
 from .architecture import STRIDE
-from .methods import AREAS, LEVELS, METHODS, score
+from .methods import AREAS, LEVELS, METHODS, START, described, score
 from .team import ROOT, conflict, invalid, now, require
 
 SCHEMA = """
@@ -49,10 +49,17 @@ CREATE TABLE IF NOT EXISTS risk_method (
     who TEXT NOT NULL,
     at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS risk_weights (
+    n INTEGER PRIMARY KEY,
+    content TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    who TEXT NOT NULL,
+    at TEXT NOT NULL
+);
 """ + "".join(f"""
 CREATE TRIGGER IF NOT EXISTS {table}_no_{what.lower()} BEFORE {what} ON {table}
 BEGIN SELECT RAISE(ABORT, 'this record only grows'); END;
-""" for table in ("risk_evidence_decisions", "risk_scores", "risk_method") for what in ("UPDATE", "DELETE"))
+""" for table in ("risk_evidence_decisions", "risk_scores", "risk_method", "risk_weights") for what in ("UPDATE", "DELETE"))
 STAGES = ("before", "inherent", "residual")
 CONTROLS = {c["id"]: c["name"] for c in json.loads((ROOT / "data/controls.json").read_text(encoding="utf-8"))["controls"]}
 
@@ -114,6 +121,29 @@ class Evidence(Strict):
 
 class Method(Strict):
     method: Literal[tuple(METHODS)]
+    reason: text(5, 1000)
+    seen: int = Field(ge=0)
+
+
+Share = Annotated[int, Field(ge=0, le=100)]
+
+
+class Chances(Strict):
+    tried: Share
+    succeeds: Share
+
+
+class Shares(Strict):
+    confidentiality: Share
+    integrity: Share
+    availability: Share
+    legal: Share
+
+
+class Weights(Strict):
+    likelihood: Chances
+    impact: Shares
+    ranks: Shares
     reason: text(5, 1000)
     seen: int = Field(ge=0)
 
@@ -199,12 +229,12 @@ def evidence(risk, findings, incidents, decided):
     return rows
 
 
-def assess(risk, proof):
+def assess(risk, proof, weights=START):
     """Facts for the three stages, and the score of each stage with every method."""
     counted, base = [e["state"] for e in proof if e["counts"]], risk["succeeds"]
     after = {"exposed": 5, "contained": base, "fixed": max(1, base - 1)}      # proven to work; stopped for now; repaired
     succeeds = {"before": base, "inherent": 5 if counted else base, "residual": max((after[s] for s in counted), default=base)}
-    return {"succeeds_by_stage": succeeds, "scores": {m: {stage: score(m, risk["tried"], succeeds[stage], risk["impact"]) for stage in STAGES} for m in METHODS}}
+    return {"succeeds_by_stage": succeeds, "scores": {m: {stage: score(m, risk["tried"], succeeds[stage], risk["impact"], weights) for stage in STAGES} for m in METHODS}}
 
 
 def decisions(db):
@@ -212,11 +242,11 @@ def decisions(db):
 
 
 def assessed(db):
-    findings, incidents, decided = all_findings(db), incidents_of(db), decisions(db)
+    findings, incidents, decided, now_used = all_findings(db), incidents_of(db), decisions(db), weights(db)["content"]
     out = []
     for risk in register(db):
         proof = evidence(risk, findings, incidents, decided)
-        out.append(risk | {"evidence": proof} | assess(risk, proof))
+        out.append(risk | {"evidence": proof} | assess(risk, proof, now_used))
     return out
 
 
@@ -243,6 +273,26 @@ def chosen(db):
     return dict(db.execute("SELECT * FROM risk_method ORDER BY n DESC LIMIT 1").fetchone())
 
 
+def weights(db):
+    row = db.execute("SELECT * FROM risk_weights ORDER BY n DESC LIMIT 1").fetchone()
+    return dict(row) | {"content": json.loads(row["content"])} if row else {"n": 0, "content": START, "reason": "Starting weights", "who": "GRC", "at": None}
+
+
+def weigh(change, who):
+    """New weights for ISO/IEC 27005 and OCTAVE Allegro. Every score is worked out again at once, and a signature whose risk now scores higher lapses."""
+    new = change.model_dump(exclude={"reason", "seen"})
+    invalid(sum(new["likelihood"].values()) == sum(new["impact"].values()) == 100, "not_100", "The shares of likelihood, and those of impact, must each add up to 100")
+    invalid(sorted(new["ranks"].values()) == [1, 2, 3, 4], "wrong_ranks", "Give each area a different rank from 1 to 4")
+    with data.changing() as db:
+        old = weights(db)
+        conflict(old["n"] == change.seen, "changed_meanwhile", "Someone else changed the weights. Load them again")
+        invalid(old["content"] != new, "nothing_changed", "Nothing was changed")
+        db.execute("INSERT INTO risk_weights (content, reason, who, at) VALUES (?,?,?,?)", (json.dumps(new, sort_keys=True), change.reason, who, now()))
+        data.note(db, who, "risk weights changed", "risk method", was=old["content"], now=new, reason=change.reason)
+        refresh(db, f"{who} changed the weights")
+    return {"saved": True}
+
+
 def view(db):
     history = {}
     for row in db.execute("SELECT * FROM risk_scores ORDER BY n DESC LIMIT 5000"):
@@ -251,7 +301,7 @@ def view(db):
             mine.append({"method": row["method"], "at": row["at"], "cause": row["cause"], **json.loads(row["result"])})
     method, rows = chosen(db), [r | {"history": sum(history.get(r["risk_id"], {}).values(), []), "control_names": {c: CONTROLS[c] for c in r["controls"]}} for r in assessed(db)]
     rows.sort(key=lambda r: tuple(-r["scores"][method["method"]][s][k] for s in ("residual", "inherent") for k in ("level", "score")) + (r["risk_id"],))
-    return {"method": method, "methods": {k: {x: v[x] for x in ("name", "about", "weights")} for k, v in METHODS.items()}, "levels": LEVELS, "areas": AREAS, "stride": STRIDE, "controls": CONTROLS, "actions": ACTIONS, "risks": rows}
+    return {"method": method, "weights": weights(db), "methods": described(weights(db)["content"]), "levels": LEVELS, "areas": AREAS, "stride": STRIDE, "controls": CONTROLS, "actions": ACTIONS, "risks": rows}
 
 
 def names(db):

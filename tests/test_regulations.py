@@ -145,8 +145,8 @@ class Regulations(Base):
     def test_uploads_can_be_searched_and_map_to_each_other(self):
         self.add()
         self.add("audit-retention-circular.pdf", "NPDA-CIRC")
-        self.assertIn("SDPS-REG", {c["document_id"] for c in self.get("clauses?find=settlement report").json()})
-        self.assertEqual(self.get("clauses?find=GDPR Art. 33").json()[0]["number"], "Art. 33(1)")
+        self.assertIn("SDPS-REG", {c["document_id"] for c in self.get("clauses?find=settlement report").json()["clauses"]})
+        self.assertEqual(self.get("clauses?find=GDPR Art. 33").json()["clauses"][0]["number"], "Art. 33(1)")
         self.assertIn("NPDA-CIRC", {x["to"]["document_id"] for x in self.clause("Art. 4(2)")["links"]})
 
     def test_measured_quality(self):

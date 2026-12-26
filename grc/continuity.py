@@ -10,7 +10,7 @@ from pydantic import Field
 
 from . import assets, risks
 from . import db as data
-from .architecture import MAP
+from .architecture import recorded
 from .risks import Strict, text
 from .team import ROOT, conflict, invalid, now, require
 
@@ -103,12 +103,12 @@ def site_for(asset, row):
 
 
 def view(db, budget=None):
-    everything, rows, out = assets.everything(db), targets(db), []
+    everything, rows, out, links = assets.everything(db), targets(db), [], recorded(db)
     limits = {a["asset_id"]: a for a in everything}
     for asset in everything:
         row = rows.get(asset["asset_id"])
         site, left, passed = site_for(asset, row)
-        slow = [need for group in MAP.get(asset["asset_id"], {"needs": []})["needs"] for need in [min((n for n in group if n in rows), key=lambda n: rows[n]["rto_minutes"] + rows[n]["wrt_minutes"], default=None)]
+        slow = [need for group in links.get(asset["asset_id"], {"needs": []})["needs"] for need in [min((n for n in group if n in rows), key=lambda n: rows[n]["rto_minutes"] + rows[n]["wrt_minutes"], default=None)]
                 if need and rows[need]["rto_minutes"] + rows[need]["wrt_minutes"] > asset["mtd_minutes"]]
         out.append({k: asset[k] for k in ("asset_id", "name", "criticality_tier", "mtd_minutes", "rpo_minutes")} | {"targets": row, "result": row and judge(asset, row),
                     "waits_for": [{"name": limits[n]["name"], "minutes": rows[n]["rto_minutes"] + rows[n]["wrt_minutes"]} for n in slow], "site": site, "left": left, "passed_over": passed})
