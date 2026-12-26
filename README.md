@@ -3,7 +3,11 @@
 Standalone platform for the CNC 419 capstone. It keeps the company's assets, receives reports from the Red and Blue teams, and records who did what.
 Every company, person and figure in it is invented. Never load real data.
 
-**Steps 1 to 6 of 7 are built:** the base, regulations with mapping, live risk scores, treatment with the CISO's signature, continuity with breach clocks and reviews, and policies with a register of AI models. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
+**The standalone platform is complete.** Connecting the real Red and Blue systems is the next project step. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature, its state and its limits.
+
+![Architecture](docs/architecture.svg)
+
+It needs Python 3.12 or newer, or Docker. The report is in [report/](report/), and the demo video in [demo/](demo/).
 
 ## Run
 
@@ -15,7 +19,17 @@ Every company, person and figure in it is invented. Never load real data.
 ./check.sh                                           # every test, in parallel
 ```
 
-Try the main demo: sign in as an `analyst`, open Regulations, choose "Add regulation" and pick a file from `data/samples/`. Then sign in as a `ciso` to decide the conflicts.
+### Demo
+
+```sh
+FAST=1 demo/run.sh     # plays 30 scenes in a browser and checks each result, about 20 seconds
+demo/run.sh            # the same in real time: makes demo/demo.mp4, its captions and the report's pictures
+.venv/bin/python report/build.py     # builds the report
+```
+
+It uses its own temporary database, and needs Chromium, Node 22, FFmpeg and Ollama with `all-minilm`.
+
+Try the main demo by hand: sign in as an `analyst`, open Regulations, choose "Add regulation" and pick a file from `data/samples/`. Then sign in as a `ciso` to decide the conflicts.
 
 Try the risk demo step by step, with the Risks page open. Reload it after each command:
 
@@ -93,4 +107,6 @@ The exact message formats are in [team/shared/schemas/](team/shared/schemas/) an
 | `team/` | Tested parts copied unchanged from the team repository. See [team/SOURCE.md](team/SOURCE.md) |
 | `data/` | The invented company and its controls, risks and dependencies, seven frameworks, sample regulations and messages, and the expected answers for measuring |
 | `tests/` | Tests of the platform |
+| `demo/` | The demo as a script that checks itself, the video and its captions |
+| `report/` | The course report and the script that builds it |
 | `docs/` | [Status](docs/STATUS.md) and [design decisions](docs/DECISIONS.md) |

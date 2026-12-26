@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CNC 419: A Standard-Neutral GRC and Resilience Platform</title>
+<style>
+@page { size: A4; margin: 17mm 17mm 16mm; @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Noto Sans", sans-serif; color: #666; } }
+* { box-sizing: border-box; }
+body { font: 9.7pt/1.4 "Noto Sans", "Open Sans", sans-serif; color: #1a1a1a; margin: 0; }
+h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 4pt; }
+h2 { font-size: 13.5pt; margin: 14pt 0 5pt; padding-top: 5pt; border-top: 1.5pt solid #0b6350; color: #0b6350; break-after: avoid; }
+h3 { font-size: 10.2pt; margin: 9pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 5pt; } ul, ol { margin: 0 0 5pt; padding-left: 14pt; } li { margin-bottom: 2pt; }
+table { border-collapse: collapse; width: 100%; break-inside: avoid; margin: 4pt 0 8pt; font-size: 8.9pt; line-height: 1.38; } tr { break-inside: avoid; }
+th { text-align: left; border-bottom: 1pt solid #0b6350; padding: 2.5pt 5pt 2.5pt 0; vertical-align: bottom; } td { border-bottom: .5pt solid #d5d9de; padding: 2.5pt 5pt 2.5pt 0; vertical-align: top; }
+.n { text-align: right; font-variant-numeric: tabular-nums; }
+code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.6pt; } pre { background: #f3f5f7; padding: 5pt 7pt; margin: 3pt 0 7pt; white-space: pre-wrap; break-inside: avoid; line-height: 1.4; }
+figure { margin: 6pt 0 9pt; break-inside: avoid; } figure img { width: 100%; border: .5pt solid #c9ced4; } figcaption { font-size: 8pt; color: #444; margin-top: 2pt; }
+svg text { font: 8px "Noto Sans", sans-serif; fill: #444; } svg .b { font-weight: 600; fill: #1a1a1a; } svg .h { font-weight: 600; font-size: 8.6px; fill: #1a1a1a; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; align-items: start; } .soft { color: #444; }
+.todo { background: #fff3cd; border: .7pt solid #c98a00; padding: 4pt 7pt; margin: 4pt 0 8pt; }
+.adr { break-inside: avoid; margin-bottom: 7pt; } .adr p { margin-bottom: 2pt; }
+</style></head><body>
+<p class="soft">CNC 419 · Fall 2026 · Instructor: Dr. Muhammad Hataba</p>
+<h1>A Standard-Neutral GRC and Resilience Platform</h1>
+<table><tr><th>Team member</th><th>Student ID</th><th>Team member</th><th>Student ID</th></tr>
+<tr><td>Ahmed Elkadeem</td><td>320230052</td><td>Amnah Hossam</td><td>320230082</td></tr>
+<tr><td>Mohamed Ramy</td><td>320230086</td><td>Jana Yoursi</td><td>320230014</td></tr>
+<tr><td>Omar Negm</td><td>320230109</td><td></td><td></td></tr></table>
+<p><b>Summary.</b> We built a platform that reads any English regulation, maps it to seven loaded frameworks with reasons and quotes, and keeps a risk register that reacts to proven attacks and confirmed defences. It also plans treatments within a budget, checks recovery times, runs legal breach clocks, and drafts reviews and policies. People make every important decision, and each one is recorded. On a real United States regulation that the rules had never seen, they found 28 of 31 duties, but fewer than half of their suggestions were right, so a person must check each one. The platform works alone today with invented data. Connecting the real Red and Blue systems comes next.</p>
+
+<h2>1. Overview and architecture</h2>
+<figure>{{ARCHITECTURE}}<figcaption>Figure 1. Dashed boxes are optional AI services. Both are off by default, and the platform works without them.</figcaption></figure>
+<p>The platform is one Python service with a web page. A finding from Red raises the risk scores in the same moment it is accepted. An incident from Blue can lower them, but only with confirmed evidence.</p>
+<table><tr><th style="width:26%">Interface</th><th style="width:19%">Direction</th><th>What is checked</th></tr>
+<tr><td><code>GET /api/v1/assets/profile</code></td><td>GRC to Red and Blue</td><td>Asset, address, tier, MTD, RPO and standards, in the agreed schema</td></tr>
+<tr><td><code>POST /api/v1/findings</code></td><td>Red to GRC</td><td>Red's token, schema (JSON or SARIF 2.1.0), known asset, verified proof, all steps of the attack chain, duplicates</td></tr>
+<tr><td><code>POST /api/v1/incidents</code></td><td>Blue to GRC</td><td>Blue's token, schema, order of times, version number, link to the finding, evidence for claims such as “contained”</td></tr></table>
+<p>A shortened finding, as the platform receives it:</p>
+<pre>{"finding_id": "42000000-…-0002", "exercise_run_id": "42000000-…-0001", "target_asset": "merchant-portal", "cwe_id": "CWE-862",
+ "stride_category": "information_disclosure", "exploit_status": "verified", "verified_poc": {"verified_at": "2026-12-23T12:04:00Z", …},
+ "chain_steps": [{"step": 1, "observation": "Synthetic grant audit record exists", …}, {"step": 2, …}]}</pre>
+
+<h2>2. Tools, models and frameworks</h2>
+<table><tr><th style="width:24%">Part</th><th>Choice</th></tr>
+<tr><td>Service</td><td>Python 3.13, FastAPI, SQLite, plain JavaScript without a framework, Docker with a read-only file system and no privileges</td></tr>
+<tr><td>Frameworks loaded</td><td>97 selected requirements. NIST SP 800-53, NIST SP 800-30 and GDPR are exact text. ISO/IEC 27001, ISO/IEC 42001, PCI DSS and Egypt's PDPL are our own summaries, marked as such</td></tr>
+<tr><td>Risk methods</td><td>NIST SP 800-30, ISO/IEC 27005, OCTAVE Allegro, CRAMM, MEHARI 2010, EBIOS Risk Manager</td></tr>
+<tr><td>Search (RAG store)</td><td><code>all-minilm</code> vectors through Ollama on the same computer, kept in SQLite and compared by likeness</td></tr>
+<tr><td>Language models</td><td><code>llama3.2</code> (3B, local) drafts threats. Hosted <code>Qwen3.8-27B</code> can read public or invented regulations as a second reader</td></tr></table>
+
+<h2>3. Engineering decisions</h2>
+<h3>Reading and mapping a regulation (Pillar I)</h3>
+<p>An uploaded PDF is read in a separate process with limits on time and memory. It is split by article and paragraph, with page numbers. Rules recognise about 40 duties, such as “keep logs” or “tell the authority”, and note who and what each duty covers and its time limit. Two requirements are linked because they share a duty, never because their words look alike. The relation follows from duty, scope and time: equivalent, overlapping, partial, or specific to one framework.</p>
+<figure><img src="img/mapping.png"><figcaption>Figure 2. A regulation uploaded as a PDF, mapped at once, with the reasons for each link.</figcaption></figure>
+<p>When two duties pull in opposite directions, the platform shows both texts and takes no side. Only the CISO can decide, with a reason.</p>
+<figure><img src="img/conflict.png"><figcaption>Figure 3. A flagged conflict between a duty to keep data and a duty to delete it.</figcaption></figure>
+<p>The gap check compares each duty with our 12 controls. A requirement can be followed through the control, the policy and the evidence to the risk. If Red proves an attack that a control should have stopped, the control is marked as contradicted.</p>
+<h3>Search by meaning</h3>
+<figure><img src="img/ask.png"><figcaption>Figure 4. Asking in everyday words. The nearest requirements are shown, not a generated answer.</figcaption></figure>
+<h3>Risk scores that follow the evidence (Pillar II)</h3>
+<p>Each risk has three scores: before an attack, inherent (with what Red proved), and residual (after what Blue confirmed). All six methods are always calculated, with their steps in words. The CISO chooses the one that counts, and can change the weights of ISO/IEC 27005 and OCTAVE Allegro. For ISO/IEC 27005, which prescribes no formula, ours is:</p>
+<pre>likelihood  = 40% × tried + 60% × succeeds                       (each from 1 to 5)
+consequence = half the weighted average of four areas + half the worst area
+risk        = likelihood × consequence                            (out of 25; High starts at 12)</pre>
+<figure><img src="img/risk-attack.png"><figcaption>Figure 5a. Red's proof raises RISK-006 from Moderate to High at once.</figcaption></figure>
+<figure><img src="img/risk-contained.png"><figcaption>Figure 5b. Blue's confirmed containment brings it back to Moderate.</figcaption></figure>
+<p>Systems and their dependencies form a graph. The platform finds single points of failure by stopping each system in turn. STRIDE threats come from fixed lists, and the local AI can draft more that come through a dependency.</p>
+<h3>Treatment, budget and the CISO's signature (Pillar III)</h3>
+<p>Each risk is mitigated, transferred, avoided or accepted. The budget search tries all 4,096 combinations of 12 safeguards. It scores each combination as a whole, so two safeguards that do the same job are not counted twice.</p>
+<figure><img src="img/budget.png"><figcaption>Figure 6. The best safeguards for €60,000. Costs and effects are invented.</figcaption></figure>
+<p>An acceptance stays locked as <code>PENDING_CISO_APPROVAL</code> until a CISO signs. Nobody can sign their own proposal, and the database refuses it too. The signature covers a fingerprint of what was shown. It lapses when the date passes, when the risk is edited, or when its score rises.</p>
+<figure><img src="img/pending.png"><figcaption>Figure 7. An acceptance waits for the CISO. The analyst has no button to sign.</figcaption></figure>
+<h3>Continuity and incidents (Pillar IV)</h3>
+<p>RTO + WRT ≤ MTD is a rule that cannot be broken: the platform and the database both refuse a target that exceeds it. RPO is a separate check, because it measures lost data and not time to recover.</p>
+<table><tr><th>System</th><th class="n">RTO + WRT</th><th class="n">MTD</th><th>Time</th><th class="n">Possible data loss</th><th class="n">RPO</th><th>Data</th></tr>{{BIA}}</table>
+<figure><img src="img/rto.png" style="width:55%"><figcaption>Figure 8. A recovery target that exceeds the longest downtime is refused.</figcaption></figure>
+<p>The platform recommends a cold, shared, warm, hot or mirrored site by the time left and the budget. It also reads supplier contracts for vague or unenforceable promises. When an analyst decides that personal data was involved, the legal clocks start: 72 hours to the authority under GDPR Art. 33 and Egypt's PDPL Art. 7, and in Egypt three more working days for the people affected.</p>
+<figure><img src="img/breach.png"><figcaption>Figure 9. Breach clocks and team tasks.</figcaption></figure>
+<p>After an incident, the platform measures detection, containment and recovery against their targets and drafts recommendations. A person adds the cause and the lessons, and a CISO approves. Accepted advice then appears in the policy it concerns.</p>
+<figure><img src="img/review.png"><figcaption>Figure 10. An after-action review drafted from measured times.</figcaption></figure>
+<h3>Policies and AI governance</h3>
+<p>Nine policy topics each have three levels: executive policy, control standard and procedure. A sentence appears only if a loaded requirement asks for it, and it names its clauses and the strictest time. When a requirement changes, the approved policy is marked as outdated, with the reason.</p>
+<figure><img src="img/policy.png"><figcaption>Figure 11. A control standard with its sources, and advice from the review.</figcaption></figure>
+<p>The AI register asks eleven questions about each model of Red, Blue, GRC and the company, based on ISO/IEC 42001, GDPR and the PDPL. Red has not described its model yet, so its answers are shown as not known.</p>
+
+<h2>4. Architecture decision records</h2>
+<div class="adr"><h3>ADR 1: Fixed rules propose the mapping, and a person decides</h3><p><b>Why:</b> a wrong legal link must be explainable. <b>Alternative:</b> let a language model map directly. <b>Price:</b> a duty in unfamiliar words is missed. On an invented notice written in unusual language the first version found only 3 of 38 links. A hosted model can read along to reduce this.</p></div>
+<div class="adr"><h3>ADR 2: Raising a risk is automatic, lowering it needs proof</h3><p><b>Why:</b> a control on paper stops nobody. <b>Alternative:</b> lower the score when a control or plan is recorded. <b>Price:</b> scores stay high until Blue reports confirmed evidence, and a repair counts only after a person confirms an independent retest.</p></div>
+<div class="adr"><h3>ADR 3: Try every combination of safeguards</h3><p><b>Why:</b> the answer is then the best one, and always the same. <b>Alternative:</b> a faster method that adds benefits up, which counts overlapping safeguards twice. <b>Price:</b> each new safeguard doubles the work, so the catalogue is limited to 16.</p></div>
+<div class="adr"><h3>ADR 4: No generated explanations of legal text</h3><p><b>Why:</b> we tried it with the local model and read the results. Only 7 of 13 sentences were faithful, and it once answered “no” when the rules clearly require restore tests. <b>Alternative:</b> show them with a warning. <b>Price:</b> users read the requirement itself.</p></div>
+
+<h2>5. Measured results</h2>
+<div class="two"><div><h3>Finding duties in an unseen regulation</h3><table><tr><th>Reader</th><th class="n">Duties found</th><th class="n">Suggestions right</th></tr>{{MAPPING}}</table><p class="soft">FTC Safeguards Rule, 16 CFR 314.4: 56 parts, all split correctly.</p></div>
+<div><h3>Search with 16 everyday questions</h3><table><tr><th>Search</th><th class="n">Right one first</th><th class="n">In the first five</th></tr><tr><td>Shared words</td><td class="n">2</td><td class="n">6</td></tr><tr><td>By meaning</td><td class="n">10</td><td class="n">13</td></tr></table><p class="soft">16 other questions chose the settings.</p></div></div>
+<p>Claude, an AI assistant, wrote the expected answers for both tests. The team must check them before these figures count as final. Each test is small, so the figures show a direction and not a precise rate.</p>
+<p>The contract check read the promised availability correctly in two of five published cloud contracts, wrongly in two, and missed it in one. Its rules were adjusted after this trial.</p>
+<p>The test suite runs 543 tests: 111 of the platform, and 432 for the team parts that it reuses unchanged. The demo of this report is a script that plays 30 scenes in a real browser and stops if a result is wrong.</p>
+
+<h2>6. Safety and privacy</h2>
+<ul><li><b>Invented data only.</b> No real company, person or contract is stored. The hosted model gets only public or invented texts, and only when a person asks.</li>
+<li><b>Separate duties.</b> Admin, analyst, CISO and auditor have different rights. Nobody approves their own acceptance, exception, review, policy or AI model.</li>
+<li><b>Records that only grow.</b> Decisions and scores cannot be changed or deleted through the platform. Each entry of the activity log seals the one before it.</li>
+<li><b>Untrusted input.</b> Text from files and messages is shown only as text, and the page may contact only its own server.</li></ul>
+
+<h2>7. Limits</h2>
+<ul><li>The real Red and Blue systems are not connected. Blue's present message format differs from the agreed one and needs a translator.</li>
+<li>Risk ratings, weights, safeguards, costs, recovery targets and policies are drafts by an AI assistant for an invented company. The team must check them.</li>
+<li>Four frameworks are present as own summaries, because their texts are protected or not officially available in English.</li>
+<li>Only English files with real text can be read. Scans and Arabic are refused, and Egyptian public holidays are not known to the breach clock.</li>
+<li>Someone with access to the database file could remove the newest log entries. The database is not encrypted and has no backup.</li>
+<li>The platform gives no legal advice.</li></ul>
+
+<h2>8. Deployment and user guide</h2>
+<pre>./run.sh setup                                         # makes .env, installs the packages
+.venv/bin/python -m grc.people add "Dana Reed" analyst # makes a login and shows its token once
+./run.sh                                               # http://127.0.0.1:8419
+./run.sh samples attack                                # then: containment, fix
+./check.sh                                             # all tests
+
+docker compose up --build -d                           # the same with Docker
+docker compose exec grc python -m grc.people add "Dana Reed" analyst</pre>
+<table><tr><th style="width:27%">Setting in <code>.env</code></th><th>Meaning</th></tr>
+<tr><td><code>GRC_RED_TOKEN</code>, <code>GRC_BLUE_TOKEN</code></td><td>Tokens for the two systems. An empty one switches that sender off</td></tr>
+<tr><td><code>GRC_MODE</code></td><td><code>standalone</code> trusts the sample evidence, <code>integrated</code> does not</td></tr>
+<tr><td><code>GRC_OLLAMA</code></td><td>Address of Ollama on this computer. Empty switches the local AI off</td></tr>
+<tr><td><code>GRC_AI</code>, <code>QWEN_…</code></td><td>The hosted second reader, off by default</td></tr></table>
+<table><tr><th style="width:27%">Role</th><th>First steps</th></tr>
+<tr><td>Analyst</td><td>Rules, Regulations, “Add regulation”. Then review the links, the risks and the incidents on the first page</td></tr>
+<tr><td>CISO</td><td>Follow “Waiting for you” to sign acceptances, approve policies and decide conflicts</td></tr>
+<tr><td>Admin, auditor</td><td>Keep the asset list; read everything and check the activity log</td></tr></table>
+<p>The README lists every endpoint. A machine-readable description of the interface is at <code>/openapi.json</code>.</p>
+
+<h2>9. Division of work</h2>
+<div class="todo"><b>Draft: the team must complete this table before submission.</b> Roles are from the team agreement. The last column must state what each person actually did.</div>
+<table><tr><th style="width:18%">Member</th><th style="width:38%">Agreed role</th><th>Contribution to this project</th></tr>
+<tr><td>Jana Yoursi</td><td>GRC lead: compliance mapping and resilience</td><td class="todo">To complete</td></tr>
+<tr><td>Ahmed Elkadeem</td><td>Blue / GRC integration: incident metrics and risk updates</td><td class="todo">To complete</td></tr>
+<tr><td>Omar Negm</td><td>Blue Team telemetry: log collection and normalisation</td><td class="todo">To complete</td></tr>
+<tr><td>Amnah Hossam</td><td>Blue Team detection and response: model evaluation and containment</td><td class="todo">To complete</td></tr>
+<tr><td>Mohamed Ramy</td><td>Red Team lead: scope controls and finding reports</td><td class="todo">To complete</td></tr></table>
+<p><b>Use of AI tools.</b> The code, tests and a draft of this report were written with the help of Claude Code, an AI coding assistant. The repository's commit messages record this.</p>
+</body></html>

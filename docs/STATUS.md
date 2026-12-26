@@ -1,7 +1,5 @@
 # Status against the SRS
 
-"Part exists" means there is tested code in `team/`, but the platform does not use it yet.
-
 | Step | Feature | State |
 |---|---|---|
 | 1 Base | M01-01 asset registry | Done: 10 invented assets, with owners and tiers 1 to 4 |
@@ -30,9 +28,11 @@
 | | M12-04 after-action reviews | Done: measured times against targets, drafted recommendations, cause and lessons by a person, approval by a CISO |
 | 6 Policies | M08-03 policy tiers | Done: nine topics, each with policy, standard and procedure. Drafted by fixed rules from prepared sentences, with the clauses behind them and the strictest time. A person rewords, a CISO approves for a year, and a changed requirement marks the document as outdated |
 | | M08-04 AI model register | Done: seven models of Blue, Red, GRC and the company, eleven questions each. What nobody has told us, such as everything about Red's model, is shown as not known |
-| 7 Final proof | Full demo, report, video | Not started |
+| 7 Final proof | Full demo | Done: a script plays 30 scenes in a real browser on a fresh database and checks each result |
+| | Report | Draft. The team must fill in who did what, and check the figures and Claude's expected answers |
+| | Video | Done with captions, without a voice. The course asks for narration: a team member can read `demo/captions.srt` aloud |
 
-Integration with the real Red and Blue systems is paused until all seven areas work alone.
+All seven areas work alone. Integration with the real Red and Blue systems is the next step.
 
 ## Measured quality of the search
 
