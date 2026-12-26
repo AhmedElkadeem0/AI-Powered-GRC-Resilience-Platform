@@ -134,3 +134,22 @@ h1::before { content: ""; width: 28px; height: 28px; border-radius: 8px; backgro
 @media (max-width: 999px) { #menu { display: flex; gap: 4px 14px; } #menu .group { align-items: center; } #menu .group > span { padding-right: 4px; } }
 @media (min-width: 1000px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } body > header { overflow: hidden; } body > header > #menu { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   #menu .group { flex-direction: column; flex-wrap: nowrap; } #menu .group > span { padding: 10px 10px 4px; } #mode { margin: 0; } #menu a { padding-block: 5px; } }
+
+/* The dark look of the control room. Something moves only when it is new. */
+:root {
+  color-scheme: dark;
+  --bg: #08070d; --panel: #110f1a; --sunk: #1b1828; --line: #2a2539; --text: #f3f0fa; --soft: #a59eb8; --bad: #ff7a8a; --warn: #ffbf5a; --good: #5fdca0;
+  --bad-bg: #3a121c; --warn-bg: #33240c; --good-bg: #0f2f23; --accent: #3ddcbc; --on-accent: #04211b; --mark: #0b7565;
+}
+body { background: radial-gradient(60% 420px at 60% 0, color-mix(in srgb, var(--accent) 9%, transparent), transparent) no-repeat, var(--bg); }
+.suite, body > header { background: #0c0a13; } .suite a:not(:first-child)::before { box-shadow: 0 0 10px var(--dot); }
+#menu a[aria-current] { box-shadow: inset 2px 0 var(--accent); } h1::before { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+#signin { box-shadow: 0 0 80px color-mix(in srgb, var(--accent) 14%, transparent); }
+.front { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; } .front section { margin: 0; }
+.heat .grid { display: grid; grid-template-columns: 78px repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; } .heat .row, .heat .col { color: var(--soft); font-size: 13px; } .heat .row { align-self: center; } .heat .col { text-align: center; }
+.cell { min-height: 44px; padding: 5px; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 5px; align-content: center; justify-content: center; background: color-mix(in srgb, var(--heat) 17%, var(--panel)); border: 1px solid color-mix(in srgb, var(--heat) 30%, transparent); }
+.h1 { --heat: #2f8f6f; } .h2 { --heat: #6f9f4a; } .h3 { --heat: #d39a2f; } .h4 { --heat: #ee5a4a; } .h5 { --heat: #ff2f55; }
+.dot { position: relative; padding: 2px 7px; border-radius: 20px; background: var(--heat); color: #0a0810; font-size: 13px; font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums; } .dot:hover { outline: 2px solid var(--text); }
+.dot.exposed { box-shadow: 0 0 18px var(--heat); } .dot.moving { z-index: 2; box-shadow: 0 0 0 3px var(--text), 0 0 34px var(--heat); }
+@media (max-width: 1100px) { .front { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 600px) { .heat .grid { grid-template-columns: 58px repeat(5, minmax(0, 1fr)); gap: 3px; } .cell { padding: 3px; } .heat .row, .heat .col { font-size: 12px; overflow-wrap: anywhere; } .dot { padding: 1px 5px; } }
+@media (prefers-reduced-motion: no-preference) { .changed { animation: changed 1.8s ease-out; } @keyframes changed { from { border-color: var(--accent); box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 35%, transparent); } } }

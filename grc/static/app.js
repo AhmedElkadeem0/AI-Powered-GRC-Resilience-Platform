@@ -57,7 +57,7 @@ async function call(path, body, { method = body ? "PUT" : "GET", as = "json" } =
 }
 
 function signOut() {
-  session++; drawing++; me = null; find = ""; wanted = 100;
+  session++; drawing++; me = null; spots = {}; built = ""; find = ""; wanted = 100;
   store.clear(); only = "all"; $("editor").close(); $("asset").replaceChildren(); $("page").replaceChildren(); $("me").textContent = $("mode").textContent = ""; done("");
   $("page").hidden = $("menu").hidden = $("signout").hidden = true; $("signin").hidden = false; $("token").value = ""; $("token").focus();
 }
@@ -85,8 +85,59 @@ async function show() {
   document.title = `${PAGES[id][0]} - GRC platform`;
   try {
     const body = await PAGES[id][1](id === asked ? decodeURIComponent(rest.join("/")) : "");
-    if (mine === drawing) { $("page").replaceChildren(...body); $("page").dataset.page = id; problem(""); }
+    if (mine === drawing) { $("page").replaceChildren(...body); $("page").dataset.page = id; built = print(body); settle(); problem(""); }
   } catch (e) { if (mine === drawing || !me) { if (me) $("page").replaceChildren(); problem(e.message); } }
+}
+
+// ---- live view. The open page is asked for again every few seconds and redrawn only if something changed. ----
+let built = "", asking = false;
+const LIVE = ["overview", "risks", "evidence", "findings", "incidents", "reviews"];
+const print = body => body.map(x => x?.outerHTML || "").join("");
+// Replaces only the cards that changed, and lights them up for a moment.
+function swap(old, now) {
+  if (now.isEqualNode(old)) return;
+  if (["tiles", "front"].includes(now.className) && old.children.length === now.children.length) { const cards = [...old.children]; [...now.children].forEach((x, n) => swap(cards[n], x)); return; }
+  now.classList.add("changed"); now.addEventListener("animationend", e => { if (e.target === now) now.classList.remove("changed"); }); old.replaceWith(now);
+}
+async function again() {
+  const page = $("page"), id = page.dataset.page, mine = drawing;
+  const busy = () => document.hidden || $("editor").open || document.querySelector("dialog[open], #page details[open]") || page.contains(document.activeElement) && document.activeElement.matches("input, textarea, select") || !getSelection().isCollapsed;
+  if (!me || asking || !LIVE.includes(id) || busy()) return;
+  asking = true;
+  try {
+    const body = await PAGES[id][1](""), now = print(body);
+    if (mine !== drawing || !me || now === built || busy()) return;
+    const old = [...page.children], focus = document.activeElement?.closest("#page a, #page button"), at = focus && [...page.querySelectorAll("a, button")].indexOf(focus);
+    if (old.length === body.length) body.forEach((x, n) => swap(old[n], x));
+    else page.replaceChildren(...body);
+    if (at != null && at >= 0) page.querySelectorAll("a, button")[at]?.focus({ preventScroll: true });
+    built = now; settle();
+  } catch { /* the next try tells the same story, and a page change reports it */ } finally { asking = false; }
+}
+setInterval(again, 4000);
+
+// Tables G-5 and I-2 of NIST SP 800-30: rows are the likelihood, columns the impact, both from very low to very high.
+const HEAT = [[1, 1, 1, 2, 2], [1, 2, 2, 2, 3], [1, 2, 3, 3, 4], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5]], WORDS = ["Very low", "Low", "Moderate", "High", "Very high"];
+let spots = {};      // where every risk stood when the map was drawn last, so that a risk that changed is seen to move
+const spot = r => [WORDS.findIndex(w => w.toLowerCase() === String(r.scores["nist-800-30"].residual.likelihood).toLowerCase()), Math.max(...Object.values(r.impact)) - 1];
+function heatMap(v) {
+  const cell = (l, i) => h("div", { className: `cell h${HEAT[l][i]}`, "data-cell": `${l}-${i}` }, v.risks.filter(r => spot(r).join("-") === `${l}-${i}`).map(r => h("a", { className: `dot${r.evidence.some(e => e.counts && e.state === "exposed") ? " exposed" : ""}`, href: "#risks", "data-risk": r.risk_id, title: `${r.risk_id}: ${r.scenario}` }, r.risk_id.replace("RISK-", "R"))));
+  return h("section", { className: "heat" }, h("h3", null, "Risk map, now"),
+    h("div", { className: "grid" }, [4, 3, 2, 1, 0].flatMap(l => [h("span", { className: "row" }, WORDS[l]), ...[0, 1, 2, 3, 4].map(i => cell(l, i))]), h("span"), WORDS.map(w => h("span", { className: "col" }, w))),
+    soft("Up: likelihood. Right: impact. On the scale of NIST SP 800-30. A risk moves when Red's proof counts, and again when the repair is confirmed."));
+}
+function settle() {
+  const dots = [...document.querySelectorAll("[data-risk]")];
+  if (!dots.length) return;
+  const now = Object.fromEntries(dots.map(d => [d.dataset.risk, d.parentElement.dataset.cell]));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) for (const d of dots) {
+    const before = spots[d.dataset.risk], from = before && before !== now[d.dataset.risk] && document.querySelector(`[data-cell="${before}"]`);
+    if (!from) continue;
+    const a = from.getBoundingClientRect(), b = d.getBoundingClientRect();
+    d.classList.add("moving");
+    d.animate([{ transform: `translate(${a.x + a.width / 2 - b.x - b.width / 2}px, ${a.y + a.height / 2 - b.y - b.height / 2}px) scale(1.5)` }, { transform: "none" }], { duration: 1800, easing: "cubic-bezier(.3,0,.2,1)" }).onfinish = () => setTimeout(() => d.classList.remove("moving"), 3000);
+  }
+  spots = now;
 }
 
 const uncontained = x => x.incident.containment_status !== "contained";
@@ -96,7 +147,7 @@ async function overview() {
   const open = incidents.filter(uncontained).length, top = assets.filter(a => a.criticality_tier === 1);
   return [
     h("h2", null, `Hello, ${me.name}`), soft(`${me.title}: ${me.duty.toLowerCase()}.`),
-    h("section", null, h("h3", null, me.role === "auditor" ? "Worth checking" : "Waiting for you"), work.length ? h("ul", { className: "work" }, work.map(w => h("li", null, h("a", { href: `#${w.to}` }, w.text)))) : soft("Nothing.")),
+    h("div", { className: "front" }, heatMap(v), h("section", { className: "mine" }, h("h3", null, me.role === "auditor" ? "Worth checking" : "Waiting for you"), work.length ? h("ul", { className: "work" }, work.map(w => h("li", null, h("a", { href: `#${w.to}` }, w.text)))) : soft("Nothing."))),
     h("div", { className: "tiles" },
       tile("risks", "High risks now", v.risks.filter(r => r.scores[v.method.method].residual.level >= 4).length, `Of ${v.risks.length}, scored with ${v.methods[v.method.method].name}`),
       tile("treatment", "Waiting for the CISO", t.waiting, `${plural(t.risks.filter(r => !r.plan).length, "risk")} without a decision`),
