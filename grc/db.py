@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS people (
     mark TEXT NOT NULL UNIQUE,
     added_at TEXT NOT NULL,
     disabled_at TEXT,
-    expires_at TEXT
+    expires_at TEXT,
+    secret TEXT
 );
 CREATE TABLE IF NOT EXISTS assets (
     asset_id TEXT PRIMARY KEY,
@@ -93,6 +94,8 @@ def shape(db):
         db.execute("UPDATE people SET expires_at = ?", (soon(DAYS),))
         note(db, "GRC", "older logins given an end date", "logins", days=DAYS)
         db.execute("COMMIT")
+    if "secret" not in {row["name"] for row in db.execute("PRAGMA table_info(people)")}:      # the salted hash of the password for the screen
+        db.execute("ALTER TABLE people ADD COLUMN secret TEXT")
 
 
 def prepare():

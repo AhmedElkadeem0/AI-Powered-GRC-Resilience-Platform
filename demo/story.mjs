@@ -20,7 +20,8 @@ const has = (text, root = "#page") => until(`document.querySelector(${q(root)}).
 const set = (id, v) => js(`${el(id)}.value=${q(v)}`), save = () => js(`${el("save")}.click()`), done = t => until(`${el("done")}.textContent.includes(${q(t)})`);
 const press = (text, root = "#page") => js(`[...document.querySelectorAll(${q(`${root} button`)})].find(b=>b.textContent===${q(text)}||b.getAttribute("aria-label")===${q(text)}).click()`);
 const go = async (to, ready = "h2") => { await js(`location.hash="overview"`); await until(`${el("page")}.dataset.page==="overview"`); await js(`location.hash=${q(to)}`); await until(`${el("page")}.dataset.page===${q(to.split("/")[0])}&&!!document.querySelector(${q(`#page ${ready}`)})`); await js("scrollTo(0,0)"); };
-const signin = async t => { await set("token", t); await js(`document.querySelector("#signin button").click()`); await until(`!${el("menu")}.hidden&&${el("page")}.dataset.page==="overview"`); };
+const USER = { [analyst]: "dana.reed", [ciso]: "sam.hill", [admin]: "alex.stone" };
+const signin = async t => { await set("user", USER[t]); await set("password", t); await js(`document.querySelector("#signin button").click()`); await until(`!${el("menu")}.hidden&&${el("page")}.dataset.page==="overview"`); };
 const swap = async t => { await js(`${el("signout")}.click();location.hash="overview"`); await signin(t); };
 const show = async sel => { await js(`document.querySelector(${q(sel)}).scrollIntoView({block:"start",behavior:"smooth"})`); await sleep(FAST ? 50 : 700); };
 const shot = async (name, sel, most = 900) => {      // a picture of one element, for the report

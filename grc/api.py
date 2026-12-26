@@ -12,9 +12,10 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from . import (architecture, assets, attack, backup, blue, breach, budget, continuity, contracts, evidence, intake, local_ai, models, people, policies, refused, regulations, report as reports, reviews,
-               risks, second_reader, treatment, work)
+               risks, second_reader, signin, treatment, work)
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -50,7 +51,7 @@ async def start(app):
     policies.prepare()
     models.prepare()
     local_ai.prepare()
-    state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
+    state.update(signin=signin.SignIn(), tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
     blue.prepare(state["receiver"])
     yield
 
@@ -81,15 +82,48 @@ def bearer(authorization):
 
 def person(authorization: str = Header("")):
     token = bearer(authorization)
-    found, problem = people.who(token)
+    signed_in = state["signin"].who(token, people.secret)
+    found, problem = people.named(signed_in) if signed_in else people.who(token)
     if not found:
         if token:
             refused.count(*problem)
-        raise HTTPException(401, "your token has expired. Ask whoever runs the platform for a new one" if problem[1] == "token has expired" else "wrong or missing token", {"WWW-Authenticate": "Bearer"})
+        raise HTTPException(401, f"your {problem[1]}. Ask whoever runs the platform for a new one" if problem[1].endswith("has expired") else "wrong or missing token", {"WWW-Authenticate": "Bearer"})
     return found
 
 
 Person = Annotated[dict, Depends(person)]
+
+
+class Login(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=1, max_length=signin.LONGEST)
+
+
+@app.post("/api/v1/login")
+def login(x: Login):
+    """A session for the screen. The answer never says whether the name or the password was wrong."""
+    name, record = people.login(x.username)
+    try:
+        token = state["signin"].enter(x.username, x.password, name, record)
+    except signin.Refused as problem:
+        refused.count(name or "Somebody", "too many wrong passwords" if problem.wait else "wrong password" if name else "unknown user name")
+        if problem.wait:
+            raise HTTPException(429, "too many wrong tries", {"Retry-After": str(problem.wait)}) from None
+        raise HTTPException(401, "wrong user name or password") from None
+    found, problem = people.named(name)
+    if not found:      # said only to somebody who knows the password
+        state["signin"].leave(token)
+        refused.count(*problem)
+        raise HTTPException(401, f"your {problem[1]}. Ask whoever runs the platform" if problem[1].endswith("has expired") else "wrong user name or password")
+    with data.changing() as db:
+        data.note(db, name, "signed in", name)
+    return {"token": token, "name": name, "hours": signin.HOURS}
+
+
+@app.post("/api/v1/logout")
+def logout(who: Person, authorization: str = Header("")):
+    state["signin"].leave(bearer(authorization))
+    return {"signed_out": True}
 
 
 def allowed(right):

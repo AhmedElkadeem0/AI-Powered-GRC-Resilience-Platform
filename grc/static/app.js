@@ -51,7 +51,7 @@ async function call(path, body, { method = body ? "PUT" : "GET", as = "json" } =
   } catch { throw new Error("Can't reach the server. Check that the platform is running, then reload."); }
   if (r.ok && as === "blob") return r.blob();
   const data = await r.json().catch(() => ({}));
-  if (r.status === 401) { if (mine === session) signOut(); throw new Error(String(data.detail).startsWith("your token has expired") ? "Your token has expired. Ask whoever runs the platform for a new one." : "That token was not accepted. Sign in again."); }
+  if (r.status === 401) { if (mine === session) signOut(); throw new Error(String(data.detail).includes("has expired") ? "Your login has expired. Ask whoever runs the platform for a new one." : "You are signed out. Sign in again."); }
   if (!r.ok) throw Object.assign(new Error(typeof data.detail === "string" ? `The server refused: ${data.detail}.` : `The server returned an error (${r.status}).`), { fields: Array.isArray(data.detail) ? data.detail : [] });
   return data;
 }
@@ -59,9 +59,21 @@ async function call(path, body, { method = body ? "PUT" : "GET", as = "json" } =
 function signOut() {
   session++; drawing++; me = null; spots = {}; built = ""; Object.keys(counted).forEach(k => delete counted[k]); find = ""; wanted = 100;
   store.clear(); only = "all"; $("editor").close(); $("asset").replaceChildren(); $("page").replaceChildren(); $("me").textContent = $("mode").textContent = ""; done("");
-  $("page").hidden = $("menu").hidden = $("signout").hidden = true; $("signin").hidden = false; $("token").value = ""; $("token").focus();
+  $("page").hidden = $("menu").hidden = $("signout").hidden = true; $("signin").hidden = false; $("password").value = ""; $($("user").value ? "password" : "user").focus();
 }
 
+// A correct password opens a session. The password itself is not kept.
+async function signIn(username, password) {
+  let r;
+  try { r = await fetch("/api/v1/login", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) }); }
+  catch { throw new Error("Can't reach the server. Check that it is running, then try again."); }
+  const got = await r.json().catch(() => ({}));
+  if (r.status === 429) throw new Error(`Too many wrong tries. Try again in ${r.headers.get("Retry-After") || 60} seconds.`);
+  if (r.status === 401 && String(got.detail).startsWith("your")) throw new Error("Your login has expired. Ask whoever runs the platform for a new one.");
+  if (!r.ok) throw new Error(r.status === 401 ? "Wrong username or password." : `The server returned an error (${r.status}).`);
+  return got.token;
+}
+const goodbye = token => token && fetch("/api/v1/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
 async function enter() {
   const mine = session;
   try {
@@ -861,8 +873,14 @@ async function activityPage() {
     h("section", null, h("label", { htmlFor: "find" }, "Search"), h("input", { id: "find", type: "search", autocomplete: "off", maxLength: 200, value: find, oninput: e => { find = e.target.value; again(); } }), list)];
 }
 
-$("signin").addEventListener("submit", e => { e.preventDefault(); session++; store.token = $("token").value.trim(); enter(); });
-$("signout").addEventListener("click", () => { signOut(); problem(""); });
+$("signin").addEventListener("submit", e => {
+  e.preventDefault();
+  const button = $("signin").querySelector("button"), mine = ++session;
+  button.disabled = true; problem("");
+  signIn($("user").value, $("password").value).then(token => { if (mine !== session) return; store.token = token; $("password").value = ""; return enter(); })
+    .catch(e => { problem(e.message); $("password").select(); }).finally(() => { button.disabled = false; });
+});
+$("signout").addEventListener("click", () => { goodbye(store.token); $("user").value = ""; signOut(); problem(""); });
 addEventListener("hashchange", () => { done(""); show(); });
 if (store.token) enter(); else signOut();
 

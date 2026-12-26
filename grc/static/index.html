@@ -21,9 +21,11 @@
 
 <form id="signin" hidden>
   <h2>Sign in</h2>
-  <label for="token">Your token</label>
-  <input id="token" type="password" autocomplete="off" required>
-  <p class="soft">Given to you by whoever runs the platform. What you change is recorded under your name, so do not share it. It is kept until you close this tab.</p>
+  <label for="user">Username</label>
+  <input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" placeholder="first.last" required>
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" maxlength="200" required>
+  <p class="soft">What you change is recorded under your name, so do not share your password. You stay signed in for 12 hours, or until you close this tab.</p>
   <button class="primary">Sign in</button>
 </form>
 

@@ -94,6 +94,32 @@ class Backups(Base):
 
 
 class Expiry(Base):
+    def test_a_password_opens_a_session(self):
+        enter = lambda u, w: self.c.post("/api/v1/login", json={"username": u, "password": w})
+        people.add("Kim Fox", "analyst")
+        self.assertEqual(enter("kim.fox", "correct horse").status_code, 401)      # no password yet
+        self.assertEqual(people.set_password("kim fox", "correct horse"), "kim.fox")
+        self.assertNotIn(b"correct horse", Path(os.environ["GRC_DB"]).read_bytes())
+        h = bearer(enter("Kim Fox", "correct horse").json()["token"])
+        self.assertEqual([self.c.get("/api/v1/me", headers=h).json()[k] for k in ("name", "role")], ["Kim Fox", "analyst"])
+        self.assertEqual(self.c.get("/api/v1/activity", headers=h).status_code, 403)      # the role counts as with a token
+        self.assertEqual(enter("kim.fox", "wrong").json(), enter("nobody", "wrong").json())
+        other = bearer(enter("kim.fox", "correct horse").json()["token"])
+        self.c.post("/api/v1/logout", headers=other)
+        self.assertEqual([self.c.get("/api/v1/me", headers=x).status_code for x in (h, other)], [200, 401])
+        people.set_password("Kim Fox", "a new password")
+        self.assertEqual(self.c.get("/api/v1/me", headers=h).status_code, 401)      # the old password's session is over
+        h = bearer(enter("kim.fox", "a new password").json()["token"])
+        people.disable("Kim Fox")
+        self.assertEqual((self.c.get("/api/v1/me", headers=h).status_code, enter("kim.fox", "a new password").status_code), (401, 401))
+        people.add("Kim-Fox", "ciso")
+        for name, password in (("Kim-Fox", "long enough pw"), ("Test ciso", "short"), ("Nobody", "long enough pw")):
+            self.assertRaises(ValueError, people.set_password, name, password)
+        for _ in range(5):
+            self.assertEqual(enter("test.ciso", "wrong").status_code, 401)
+        r = enter("test.ciso", "wrong")
+        self.assertEqual((r.status_code, int(r.headers["Retry-After"]) > 0), (429, True))
+
     def test_a_token_ends_and_a_new_one_works(self):
         token = people.add("Kim Fox", "analyst", 1)
         self.assertEqual(self.c.get("/api/v1/me", headers=bearer(token)).status_code, 200)

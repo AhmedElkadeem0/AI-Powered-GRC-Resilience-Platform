@@ -13,7 +13,8 @@ It needs Python 3.12 or newer, or Docker. The report is in [report/](report/), a
 
 ```sh
 ./run.sh setup                                       # makes .env with random tokens and installs the packages
-.venv/bin/python -m grc.people add "Dana Reed" admin # makes a login and shows its token once. Use an invented name
+.venv/bin/python -m grc.people add "Dana Reed" admin # makes a login. The token it shows is for scripts. Use an invented name
+.venv/bin/python -m grc.people password "Dana Reed"  # the password for the screen. The username is dana.reed
 ./run.sh                                             # http://127.0.0.1:8419
 ./run.sh samples                                     # in another terminal: send the sample Red and Blue messages
 ./check.sh                                           # every test, in parallel
@@ -76,7 +77,7 @@ set -a; . ./.env; set +a
 .venv/bin/python -m grc.backup make            # a copy now; the platform may keep running
 .venv/bin/python -m grc.backup list
 .venv/bin/python -m grc.backup restore FILE    # keeps what it replaces; restart afterwards
-.venv/bin/python -m grc.people renew "Dana Reed"   # a token ends after 90 days
+.venv/bin/python -m grc.people renew "Dana Reed"   # a login ends after 90 days
 ```
 
 The platform also makes a copy when it starts, at most once a day, in `out/backups/`. That is the same disk, so keep some copies elsewhere.
@@ -96,6 +97,8 @@ The platform also makes a copy when it starts, at most once a day, in `out/backu
 | `POST /api/v1/findings` | Red's token | API-03: a verified finding, as JSON or SARIF 2.1.0 |
 | `POST /api/v1/incidents` | Blue's token | API-04: one version of an incident |
 | `POST /blue/api/v1/incidents` | Blue's token as the password | The real Blue system, in its own format |
+| `POST /api/v1/login` | Anyone | `{"username": "dana.reed", "password": "..."}` opens a session for 12 hours. Five wrong tries block the name for a minute |
+| `POST /api/v1/logout` | Anyone signed in | End the session |
 | `GET /api/v1/blue` | Anyone signed in | Blue's own statements, and which of them are proven |
 | `GET /api/v1/findings`, `/incidents`, `/assets`, `/me` | Anyone signed in | What the screen shows |
 | `PUT /api/v1/assets/{id}` | `admin` | Add or change an asset |

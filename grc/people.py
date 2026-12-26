@@ -1,11 +1,12 @@
-"""Who may sign in and what each role may do. The name in the activity log comes from the token and is never typed.
+"""Who may sign in and what each role may do. The name in the activity log comes from the login and is never typed.
 
-  python3 -m grc.people add "Full Name" ciso [days]     add someone and show their token once
-  python3 -m grc.people renew "Full Name" [days]        replace a lost or expired token
+  python3 -m grc.people add "Full Name" ciso [days]     add someone. The token it shows is for scripts
+  python3 -m grc.people password "Full Name"            set the password for the screen. "Dana Reed" signs in as dana.reed
+  python3 -m grc.people renew "Full Name" [days]        give a new token and a new end date
   python3 -m grc.people disable "Full Name"             stop someone signing in
   python3 -m grc.people list
 
-A token works for 90 days unless you give another number, at most 365.
+A login works for 90 days unless you give another number, at most 365.
 Roles: admin, analyst, ciso, auditor. Changes work at once, without a restart.
 Use invented names: this platform holds synthetic data only.
 """
@@ -16,6 +17,7 @@ import sys
 import unicodedata
 
 from . import db as data
+from . import signin
 from .team import now
 
 # Only rights that exist today. Later steps add theirs here.
@@ -85,6 +87,35 @@ def renew(name, days=data.DAYS):
     return token
 
 
+def by_username(db, typed):
+    return next((row for row in db.execute("SELECT * FROM people") if signin.username(row["name"]) == signin.username(typed)), None)
+
+
+def set_password(name, password):
+    """Returns the name they sign in with. Sessions opened with the old password end at once."""
+    record = signin.protect(password)
+    with data.changing() as db:
+        name = existing(db, name)
+        if sum(signin.username(r["name"]) == signin.username(name) for r in db.execute("SELECT name FROM people")) > 1:
+            raise ValueError(f"somebody else already signs in as {signin.username(name)}")
+        db.execute("UPDATE people SET secret = ? WHERE name = ?", (record, name))
+        data.note(db, "Command line", "password set", name)
+    return signin.username(name)
+
+
+def secret(name):
+    with data.reading() as db:
+        row = db.execute("SELECT secret FROM people WHERE name = ?", (name,)).fetchone()
+    return row and row["secret"]
+
+
+def login(username):
+    """(name, password record) of a user name, or (None, None)."""
+    with data.reading() as db:
+        row = by_username(db, username)
+    return (row["name"], row["secret"]) if row and row["secret"] else (None, None)
+
+
 def disable(name):
     with data.changing() as db:
         name = existing(db, name)
@@ -96,12 +127,22 @@ def who(token):
     """The person this token belongs to, and otherwise whose it was and why it is refused. The lookup uses a hash, so its timing reveals nothing useful."""
     with data.reading() as db:
         row = db.execute("SELECT * FROM people WHERE mark = ?", (digest(token),)).fetchone()
+    return judge(row, "token")
+
+
+def named(name):
+    """The same for somebody who signed in with a password."""
+    with data.reading() as db:
+        return judge(db.execute("SELECT * FROM people WHERE name = ?", (name,)).fetchone(), "login")
+
+
+def judge(row, what):
     if not row:
         return None, ("Somebody", "unknown token")
     if row["disabled_at"]:
         return None, (row["name"], "login is disabled")
     if (row["expires_at"] or "") <= now():
-        return None, (row["name"], "token has expired")
+        return None, (row["name"], f"{what} has expired")
     title, duty, rights = ROLES[row["role"]]
     return {"name": row["name"], "role": row["role"], "title": title, "duty": duty, "rights": sorted(rights), "expires_at": row["expires_at"]}, None
 
@@ -114,6 +155,8 @@ def main(args):
                 token = add(name, role, *days)
             case ["renew", name, *days] if len(days) < 2:
                 token = renew(name, *days)
+            case ["password", name]:
+                return print(f"Saved. The user name is {set_password(name, signin.ask(clean(name)))}.")
             case ["disable", name]:
                 disable(name)
                 return print(f"{clean(name)} can no longer sign in.")
@@ -126,7 +169,7 @@ def main(args):
                 raise SystemExit(__doc__)
     except ValueError as error:
         raise SystemExit(f"Nothing changed: {error}.")
-    print(f"Token for {clean(name)}, shown only this once:\n\n  {token}\n\nGive it to them privately.")
+    print(f"Token for {clean(name)}, shown only this once:\n\n  {token}\n\nIt is for scripts. The screen asks for a password: python3 -m grc.people password \"{clean(name)}\"")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 out=$(mktemp -d); mkdir "$out/frames"
 new() { python3 -c "import secrets; print(secrets.token_urlsafe(32))"; }
 export GRC_RED_TOKEN=$(new) GRC_BLUE_TOKEN=$(new) GRC_DB="$out/demo.db" GRC_OLLAMA=${GRC_OLLAMA:-http://127.0.0.1:11434} GRC_AI=off GRC_MODE=standalone PYTHONDONTWRITEBYTECODE=1
-login() { .venv/bin/python -m grc.people add "$1" "$2" | sed -n 's/^  \([A-Za-z0-9_-]\{40,\}\)$/\1/p'; }
+# In this throw-away database everyone's password is their script token, so that one secret per person is enough.
+login() { local t; t=$(.venv/bin/python -m grc.people add "$1" "$2" | sed -n 's/^  \([A-Za-z0-9_-]\{40,\}\)$/\1/p'); echo "$t" | .venv/bin/python -m grc.people password "$1" > /dev/null; echo "$t"; }
 analyst=$(login "Dana Reed" analyst) ciso=$(login "Sam Hill" ciso) admin=$(login "Alex Stone" admin)
 .venv/bin/uvicorn grc.api:app --host 127.0.0.1 --port 8457 > "$out/server.log" 2>&1 & server=$!
 trap 'kill $server 2>/dev/null; rm -rf "$out"' EXIT
