@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GRC platform</title>
+<title>LEDGEX | GRC platform</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
 <body>
 <header>
-  <h1>GRC platform</h1>
+  <h1>LEDGEX <small>GRC</small></h1>
   <nav id="menu" aria-label="Pages" hidden></nav>
   <span id="mode" class="soft"></span>
   <span id="me"></span>
@@ -19,15 +19,24 @@
 <p id="problem" role="alert" hidden></p>
 <p id="done" role="status" hidden></p>
 
-<form id="signin" hidden>
-  <h2>Sign in</h2>
-  <label for="user">Username</label>
-  <input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" placeholder="first.last" required>
-  <label for="password">Password</label>
-  <input id="password" type="password" autocomplete="current-password" maxlength="200" required>
-  <p class="soft">What you change is recorded under your name, so do not share your password. You stay signed in for 12 hours, or until you close this tab.</p>
-  <button class="primary">Sign in</button>
-</form>
+<div id="signin" hidden>
+  <div class="brand">
+    <div class="orbit"><i></i><i></i><i></i><svg class="mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 4l24 14v28L32 60 8 46V18z"/><path d="M22 19v25h21"/><path d="M31 26h12M31 35h12"/></svg></div>
+    <strong class="word">LEDGEX</strong>
+    <p>Every asset, proof and risk in one ledger.</p>
+    <span>GRC platform, CNC 419</span>
+  </div>
+  <form>
+    <h2>Welcome back</h2>
+    <p>Sign in to LEDGEX to continue.</p>
+    <label for="user">Username</label>
+    <input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" placeholder="first.last" required>
+    <label for="password">Password</label>
+    <div class="secret"><input id="password" type="password" autocomplete="current-password" maxlength="200" placeholder="Enter your password" required><button id="reveal" type="button" aria-pressed="false" aria-label="Show password">Show</button></div>
+    <button class="primary">Sign in</button>
+    <p class="soft">What you change is recorded under your name, so do not share your password. You stay signed in for 12 hours, or until you close this tab.</p>
+  </form>
+</div>
 
 <main id="page" hidden></main>
 

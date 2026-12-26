@@ -56,7 +56,7 @@ async def start(app):
     yield
 
 
-app = FastAPI(title="GRC platform (CNC 419)", lifespan=start)
+app = FastAPI(title="LEDGEX, the GRC platform (CNC 419)", lifespan=start)
 
 
 @app.exception_handler(Rejection)

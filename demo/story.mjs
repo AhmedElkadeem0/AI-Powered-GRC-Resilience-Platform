@@ -21,7 +21,7 @@ const set = (id, v) => js(`${el(id)}.value=${q(v)}`), save = () => js(`${el("sav
 const press = (text, root = "#page") => js(`[...document.querySelectorAll(${q(`${root} button`)})].find(b=>b.textContent===${q(text)}||b.getAttribute("aria-label")===${q(text)}).click()`);
 const go = async (to, ready = "h2") => { await js(`location.hash="overview"`); await until(`${el("page")}.dataset.page==="overview"`); await js(`location.hash=${q(to)}`); await until(`${el("page")}.dataset.page===${q(to.split("/")[0])}&&!!document.querySelector(${q(`#page ${ready}`)})`); await js("scrollTo(0,0)"); };
 const USER = { [analyst]: "dana.reed", [ciso]: "sam.hill", [admin]: "alex.stone" };
-const signin = async t => { await set("user", USER[t]); await set("password", t); await js(`document.querySelector("#signin button").click()`); await until(`!${el("menu")}.hidden&&${el("page")}.dataset.page==="overview"`); };
+const signin = async t => { await set("user", USER[t]); await set("password", t); await js(`document.querySelector("#signin .primary").click()`); await until(`!${el("menu")}.hidden&&${el("page")}.dataset.page==="overview"`); };
 const swap = async t => { await js(`${el("signout")}.click();location.hash="overview"`); await signin(t); };
 const show = async sel => { await js(`document.querySelector(${q(sel)}).scrollIntoView({block:"start",behavior:"smooth"})`); await sleep(FAST ? 50 : 700); };
 const shot = async (name, sel, most = 900) => {      // a picture of one element, for the report
@@ -40,7 +40,7 @@ try {
   await cmd("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   const { frameTree } = await cmd("Page.getFrameTree"), card = body => cmd("Page.setDocumentContent", { frameId: frameTree.frame.id, html: `<!DOCTYPE html><body style="margin:0;height:720px;display:grid;place-content:center;justify-items:center;background:#fff;font:22px Noto Sans,sans-serif;color:#18212a">${body}` });
   if (!FAST) await cmd("Page.startScreencast", { format: "jpeg", quality: 88 });
-  await card(`<h1 style="font-size:32px;margin:0 0 14px">GRC platform, CNC 419</h1><div style="width:1040px">${readFileSync("docs/architecture.svg", "utf8")}</div>`);
+  await card(`<h1 style="font-size:32px;margin:0 0 14px">LEDGEX, the GRC platform of CNC 419</h1><div style="width:1040px">${readFileSync("docs/architecture.svg", "utf8")}</div>`);
   await say("The platform joins rules, risks and resilience in one place. Red sends proven attacks, Blue sends incidents, and both read our asset profiles.");
   await say("Everything here is invented: the company, the people, the attack and the money.");
   await cmd("Page.navigate", { url }); await until(`!!${el("signin")}&&!${el("signin")}.hidden`); await signin(analyst);

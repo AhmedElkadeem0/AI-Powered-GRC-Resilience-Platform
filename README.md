@@ -1,4 +1,4 @@
-# GRC platform: CNC 419 governance, risk and compliance
+# LEDGEX, the GRC platform: CNC 419 governance, risk and compliance
 
 Standalone platform for the CNC 419 capstone. It keeps the company's assets, receives reports from the Red and Blue teams, and records who did what.
 Every company, person and figure in it is invented. Never load real data.

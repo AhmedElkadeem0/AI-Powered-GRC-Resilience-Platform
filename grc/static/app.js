@@ -94,7 +94,7 @@ async function show() {
   const link = (to, text, on) => h("a", { href: `#${to}`, ...(on && { "aria-current": on }) }, text);
   $("menu").replaceChildren(...Object.entries(GROUPS).map(([g, pages]) => [g, pages.filter(p => can(PAGES[p][2]))]).filter(([, pages]) => pages.length).map(([g, pages]) =>
     h("div", { className: "group" }, pages[0] === "overview" ? "" : h("span", null, g), pages.map(p => link(p, PAGES[p][0], p === id && "page")))));
-  document.title = `${PAGES[id][0]} - GRC platform`;
+  document.title = `${PAGES[id][0]} | LEDGEX`;
   try {
     const body = await PAGES[id][1](id === asked ? decodeURIComponent(rest.join("/")) : "");
     if (mine === drawing) { $("page").replaceChildren(...body); $("page").dataset.page = id; built = print(body); settle(); countUp($("page")); appear($("page")); problem(""); }
@@ -873,10 +873,12 @@ async function activityPage() {
     h("section", null, h("label", { htmlFor: "find" }, "Search"), h("input", { id: "find", type: "search", autocomplete: "off", maxLength: 200, value: find, oninput: e => { find = e.target.value; again(); } }), list)];
 }
 
-$("signin").addEventListener("submit", e => {
+const reveal = on => { $("password").type = on ? "text" : "password"; $("reveal").textContent = on ? "Hide" : "Show"; $("reveal").setAttribute("aria-pressed", on); };
+$("reveal").onclick = () => { reveal($("password").type === "password"); $("password").focus(); };
+$("signin").querySelector("form").addEventListener("submit", e => {
   e.preventDefault();
-  const button = $("signin").querySelector("button"), mine = ++session;
-  button.disabled = true; problem("");
+  const button = $("signin").querySelector(".primary"), mine = ++session;
+  button.disabled = true; reveal(false); problem("");
   signIn($("user").value, $("password").value).then(token => { if (mine !== session) return; store.token = token; $("password").value = ""; return enter(); })
     .catch(e => { problem(e.message); $("password").select(); }).finally(() => { button.disabled = false; });
 });
@@ -886,7 +888,7 @@ if (store.token) enter(); else signOut();
 
 // Inside the integrated stack (purple-Ledger) Blue and GRC have these two fixed addresses, and the page links to the other systems.
 if (location.hostname === "127.0.0.1" && ["8421", "8429"].includes(location.port)) {
-  const to = (port, text, name) => h("a", { href: `http://127.0.0.1:${port}/`, className: name, ...(location.port === String(port) && { "aria-current": "true" }) }, text);
-  document.body.prepend(h("nav", { className: "suite", "aria-label": "Systems" }, to(8400, "Command Center", ""), to(8787, "Red", "red"), to(8421, "Blue", "blue"), to(8429, "GRC", "grc")));
+  const to = (port, text, name, role) => h("a", { href: `http://127.0.0.1:${port}/`, className: name, ...(location.port === String(port) && { "aria-current": "true" }) }, text, role && h("small", null, role));
+  document.body.prepend(h("nav", { className: "suite", "aria-label": "Systems" }, to(8400, "Command Center", ""), to(8787, "ARTEX", "red", "Red"), to(8421, "VIGEX", "blue", "Blue"), to(8429, "LEDGEX", "grc", "GRC")));
   document.body.classList.add("connected");
 }
