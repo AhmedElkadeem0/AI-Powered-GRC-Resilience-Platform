@@ -64,6 +64,10 @@ class Arrival(Blue):
         self.assertEqual(self.c.post(URL, json=PORTAL, headers={"Authorization": "Basic %%%"}).status_code, 401)
         self.assertEqual(self.get("incidents").json(), [])
 
+    def test_no_asset_sits_on_an_address_that_blue_gives_to_something_else(self):
+        taken = {"10.10.0.2", "10.10.0.50", "10.10.0.51"}      # DNS resolver, SIEM and GRC server, fixed in Blue's soar.py
+        self.assertEqual([a["asset_id"] for a in self.c.get("/api/v1/assets/profile").json() if a["ip_or_url"] in taken], [])
+
     def test_unreadable_records_are_refused_so_that_blue_keeps_them(self):
         for wrong in ({"incident_id": "x"}, {"residual_status": "fine"}, {"mttd_sec": -1}, {"mttd_sec": True}, {"mttd_sec": 1e300}, {"confidence": 2}, {"containment_action": "something else"}, {"detected_at_utc": "yesterday"}, {"detected_at_utc": "2026-12-01T00:00:00"},
                       {"detected_at_utc": "2126-12-01T00:00:00+00:00"}, {"mitre_technique_ids": ["<b>"]}, {"explanation": {}}, {"target_asset": ""}):
