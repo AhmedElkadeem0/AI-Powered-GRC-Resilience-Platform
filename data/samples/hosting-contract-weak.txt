@@ -1,0 +1,24 @@
+HOSTING AGREEMENT
+Invented contract between PayHarbor and Harbourlight Hosting, for testing only.
+
+1. Service
+1.1 The Supplier shall host the merchant portal of the Customer.
+1.2 The Supplier may change the service or these terms at any time by publishing the change on its website.
+
+2. Availability
+2.1 The Supplier will use commercially reasonable efforts to keep the service available 99.5% of the time.
+2.2 Scheduled and emergency maintenance is excluded from the calculation of availability.
+
+3. Support
+3.1 The Supplier shall respond to serious faults promptly and shall restore the service as soon as practicable.
+
+4. Credits
+4.1 If availability falls below the target, the Supplier may grant a service credit at its sole discretion.
+4.2 Service credits are the sole and exclusive remedy of the Customer for any failure of the service.
+
+5. Security
+5.1 The Supplier shall protect the service according to industry standards.
+5.2 The Supplier shall inform the Customer of a personal data breach within 5 days after discovering it.
+
+6. Liability
+6.1 The Supplier shall not be liable for any loss of profit, data or business.

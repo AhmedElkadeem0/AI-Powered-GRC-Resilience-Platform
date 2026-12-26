@@ -20,8 +20,8 @@ from .team import now
 # Only rights that exist today. Later steps add theirs here.
 ROLES = {
     "admin": ("Administrator", "Keeps the asset inventory", {"edit_assets", "read_activity"}),
-    "analyst": ("GRC analyst", "Adds regulations, reviews mappings and keeps the risk register", {"add_documents", "review_mappings", "edit_risks"}),
-    "ciso": ("CISO", "Oversees risk, signs risk acceptances and exceptions, and decides conflicts between regulations", {"read_activity", "review_mappings", "decide_conflicts", "edit_risks", "choose_method", "sign_decisions"}),
+    "analyst": ("GRC analyst", "Adds regulations, reviews mappings, keeps the risk register and runs the response to incidents", {"add_documents", "review_mappings", "edit_risks", "edit_continuity"}),
+    "ciso": ("CISO", "Oversees risk, signs risk acceptances and exceptions, and decides conflicts between regulations", {"read_activity", "review_mappings", "decide_conflicts", "edit_risks", "choose_method", "sign_decisions", "edit_continuity"}),
     "auditor": ("Auditor", "Reads everything and changes nothing", {"read_activity"}),
 }
 NAME = re.compile(r"[^\W_][\w .'-]{0,59}")

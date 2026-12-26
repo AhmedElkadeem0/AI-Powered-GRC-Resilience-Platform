@@ -24,8 +24,10 @@
 | 4 Treatment | M11-01 four strategies | Done for every risk: mitigate, transfer, avoid, accept, with a due date and earlier plans kept |
 | | M11-02 budget optimizer | Done: tries every combination, counts overlap, follows the live register. Costs and effects are invented |
 | | M11-03 CISO sign-off | Done for risk acceptance and control exceptions: locked in PENDING_CISO_APPROVAL until a second person, a CISO, signs with a reason. The signature is a login plus a fingerprint, not a cryptographic key |
-| 5 Continuity | M12-01 recovery times | Part exists |
-| | M12-02 sites and SLA, M12-03 breach clock, M12-04 after-action reviews | Not started |
+| 5 Continuity | M12-01 recovery times | Done: RTO + WRT within MTD is refused otherwise, also by the database and when an asset is edited. Data loss is judged separately |
+| | M12-02 sites and SLA audit | Done: five kinds of site by time and budget, and a contract audit by fixed rules. On five published cloud contracts it read the promised availability correctly in two, wrongly in two and not at all in one, mostly because of credit tables |
+| | M12-03 breach clock and team roles | Done: GDPR and Egypt PDPL deadlines, team tasks, live countdown. Egyptian public holidays are not known to it |
+| | M12-04 after-action reviews | Done: measured times against targets, drafted recommendations, cause and lessons by a person, approval by a CISO |
 | 6 Policies | M08-03 policy tiers, M08-04 AI model register | Not started |
 | 7 Final proof | Full demo, report, video | Not started |
 

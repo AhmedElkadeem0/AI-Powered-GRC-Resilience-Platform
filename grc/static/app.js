@@ -13,7 +13,9 @@ const COVER = { covered: ["Claimed", ""], partial: ["Partly claimed", "warn"], m
 const FOUND = { both: ["Both readers", "good"], rules: ["Rules only, check", "warn"], ai: ["Qwen only, check", "warn"] };
 const SUPPORT = { both: ["Both readers", "good"], one: ["One reader, check", "warn"] };
 const TEXT = { official: ["Official text", "good"], summary: ["Own summary, not official", "warn"], uploaded: ["Uploaded", ""] };
-const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], treatment: ["Treatment", treatmentPage], budget: ["Budget", budgetPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
+const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], treatment: ["Treatment", treatmentPage], budget: ["Budget", budgetPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage],
+  findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], breaches: ["Data breaches", breachesPage], reviews: ["Reviews", reviewsPage], continuity: ["Recovery", continuityPage], contracts: ["Contracts", contractsPage], assets: ["Assets", assetsPage], activity: ["Activity", activityPage, "read_activity"] };
+const GROUPS = { Overview: ["overview"], Risk: ["risks", "treatment", "budget", "architecture"], Rules: ["regulations", "controls"], Incidents: ["findings", "incidents", "breaches", "reviews"], Continuity: ["continuity", "contracts"], Company: ["assets", "activity"] };
 let me = null, session = 0, drawing = 0, find = "", wanted = 100;
 
 // Show control and direction-changing characters instead of obeying them: they can disguise a text.
@@ -67,7 +69,6 @@ async function enter() {
     if (mine !== session) return;
     me = who; $("me").textContent = visible(`${me.name}, ${me.title}`);
     $("mode").textContent = me.mode === "standalone" ? "Standalone, sample data" : "Connected to Red and Blue";
-    $("menu").replaceChildren(...Object.entries(PAGES).filter(([, p]) => can(p[2])).map(([id, [name]]) => h("a", { href: `#${id}` }, name)));
     $("signin").hidden = true; $("page").hidden = $("menu").hidden = $("signout").hidden = false;
     problem(""); show();
   } catch (e) { problem(e.message); }
@@ -78,7 +79,8 @@ const can = right => !right || me.rights.includes(right);
 async function show() {
   if (!me) return;
   const [asked, ...rest] = location.hash.slice(1).split("/"), id = PAGES[asked] && can(PAGES[asked][2]) ? asked : "overview", mine = ++drawing;
-  for (const a of $("menu").children) a.hash === `#${id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  const group = Object.keys(GROUPS).find(g => GROUPS[g].includes(id)), link = (to, text, on) => h("a", { href: `#${to}`, ...(on && { "aria-current": on }) }, text);
+  $("menu").replaceChildren(h("div", null, Object.entries(GROUPS).map(([g, pages]) => link(pages[0], g, g === group && (pages.length > 1 ? "true" : "page")))), GROUPS[group].length > 1 ? h("div", { className: "sub" }, GROUPS[group].filter(p => can(PAGES[p][2])).map(p => link(p, PAGES[p][0], p === id && "page"))) : "");
   document.title = `${PAGES[id][0]} - GRC platform`;
   try {
     const body = await PAGES[id][1](id === asked ? decodeURIComponent(rest.join("/")) : "");
@@ -88,7 +90,7 @@ async function show() {
 
 const uncontained = x => x.incident.containment_status !== "contained";
 async function overview() {
-  const [t, v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/treatments"), call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
+  const [b, t, v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/breaches"), call("/api/v1/treatments"), call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
   const tile = (to, name, n, note) => h("a", { className: "tile", href: `#${to}` }, h("span", null, name), h("b", null, String(n)), h("span", { className: "soft" }, note));
   const open = incidents.filter(uncontained).length, top = assets.filter(a => a.criticality_tier === 1);
   return [
@@ -96,6 +98,7 @@ async function overview() {
     h("div", { className: "tiles" },
       tile("risks", "High risks now", v.risks.filter(r => r.scores[v.method.method].residual.level >= 4).length, `Of ${v.risks.length}, scored with ${v.methods[v.method.method].name}`),
       tile("treatment", "Waiting for the CISO", t.waiting, `${plural(t.risks.filter(r => !r.plan).length, "risk")} without a decision`),
+      tile("breaches", "Legal deadlines running", b.breaches.flatMap(x => x.closed ? [] : x.steps).filter(s => s.kind === "law" && ["open", "late"].includes(s.state)).length, b.ask.length ? `${plural(b.ask.length, "incident")} still to be judged` : "No incident waits to be judged"),
       tile("assets", "Assets", assets.length, `${top.length} in tier 1, the most critical`),
       tile("findings", "Verified Red findings", findings.length, findings.length ? `On ${plural(new Set(findings.map(f => f.finding.target_asset)).size, "asset")}` : "None received yet"),
       tile("incidents", "Blue incidents", incidents.length, !incidents.length ? "None received yet" : open ? `${open} not contained` : "All contained")),
@@ -449,16 +452,116 @@ let money = 60000;
 async function budgetPage() {
   const [p, v] = await Promise.all([call(`/api/v1/portfolio?budget=${money}`), call("/api/v1/treatments")]), risk = id => v.risks.find(r => r.risk_id === id);
   const planned = id => { const x = risk(id)?.plan; return x && x.kind === "mitigate" ? PLAN[x.state][0] : null; };
-  const list = (head, rows) => h("div", { className: "scroll" }, h("table", null, h("thead", null, h("tr", null, head.map(t => h("th", { scope: "col" }, t)))), h("tbody", null, rows.map(r => h("tr", null, r.map(c => h("td", null, c)))))));
-  const input = h("input", { id: "money", type: "number", min: 0, max: 1e9, step: 1000, value: String(money) });
   return [h("h2", null, "Budget"), soft("Which safeguards lower the risks most for the money. This is advice: it changes no plan and no score."),
-    h("section", null, h("form", { className: "ask", onsubmit: e => { e.preventDefault(); const n = Number(input.value); if (!input.value || !Number.isInteger(n) || n < 0 || n > 1e9) return problem("Write the budget as a whole number of euros."); money = n; show(); } }, h("label", { htmlFor: "money" }, "Budget for one year, in euros"), h("div", { className: "badges" }, input, h("button", { className: "primary" }, "Find the best choice")))),
+    h("section", null, asked("money", "Budget for one year, in euros", money, "Find the best choice", n => { money = n; show(); })),
     h("div", { className: "tiles" }, [["Costs", euro(p.cost), `${euro(p.left)} left of ${euro(p.budget)}`], ["Risk falls by", `${p.gain} points`, `From ${p.now} to ${(p.now - p.gain).toFixed(1)}, all risks together`], ["For each €1,000", p.per_thousand == null ? "–" : `${p.per_thousand} points`, "Average of this choice"]].map(([t, n, s]) => h("div", { className: "tile" }, h("span", null, t), h("b", null, n), h("span", { className: "soft" }, s)))),
-    h("section", null, h("h3", null, "Best choice"), p.chosen.length ? list(["Safeguard", "Cost", "Helps with"], p.chosen.map(s => [h("strong", null, `${s.id} ${s.name}`), euro(s.cost), s.risks.map(id => h("div", { className: "badges" }, id, planned(id) ? badge([`Plan: ${planned(id)}`, ""]) : null, can("edit_risks") && risk(id) && !planned(id) ? h("button", { type: "button", "aria-label": `Plan ${s.id} for ${id}`, onclick: () => planDialog(v, risk(id), { safeguards: p.chosen.filter(c => c.risks.includes(id)).map(c => c.id) }) }, "Plan") : null))])) : soft("Nothing useful fits this budget."),
+    h("section", null, h("h3", null, "Best choice"), p.chosen.length ? table(["Safeguard", "Cost", "Helps with"], p.chosen.map(s => [h("strong", null, `${s.id} ${s.name}`), euro(s.cost), s.risks.map(id => h("div", { className: "badges" }, id, planned(id) ? badge([`Plan: ${planned(id)}`, ""]) : null, can("edit_risks") && risk(id) && !planned(id) ? h("button", { type: "button", "aria-label": `Plan ${s.id} for ${id}`, onclick: () => planDialog(v, risk(id), { safeguards: p.chosen.filter(c => c.risks.includes(id)).map(c => c.id) }) }, "Plan") : null))])) : soft("Nothing useful fits this budget."),
       p.next ? soft(`The next better choice needs ${euro(p.next.budget)} and lowers the risk by ${p.next.gain} points.`) : soft("More money would not lower the risks further.")),
-    p.risks.length ? h("section", null, h("h3", null, "What it does to each risk"), list(["Risk", "Points now", "Points after", "Through"], p.risks.map(r => [h("strong", null, `${r.risk_id}: ${r.scenario}`), String(r.before), String(r.after), r.by.join(", ")]))) : null,
-    p.not_chosen.length || p.have.length ? h("section", null, h("h3", null, "Not chosen"), p.not_chosen.length ? list(["Safeguard", "Cost"], p.not_chosen.map(s => [`${s.id} ${s.name}`, euro(s.cost)])) : null, p.have.length ? soft(`Already carried out: ${p.have.join(", ")}`) : null) : null,
+    p.risks.length ? h("section", null, h("h3", null, "What it does to each risk"), table(["Risk", "Points now", "Points after", "Through"], p.risks.map(r => [h("strong", null, `${r.risk_id}: ${r.scenario}`), String(r.before), String(r.after), r.by.join(", ")]))) : null,
+    p.not_chosen.length || p.have.length ? h("section", null, h("h3", null, "Not chosen"), p.not_chosen.length ? table(["Safeguard", "Cost"], p.not_chosen.map(s => [`${s.id} ${s.name}`, euro(s.cost)])) : null, p.have.length ? soft(`Already carried out: ${p.have.join(", ")}`) : null) : null,
     h("section", null, h("h3", null, "How this is worked out"), h("ul", null, p.about.map(t => h("li", null, t))))].filter(Boolean);
+}
+
+// Recovery targets, recovery sites and supplier contracts.
+const table = (head, rows) => h("div", { className: "scroll" }, h("table", null, h("thead", null, h("tr", null, head.map(t => h("th", { scope: "col" }, t)))), h("tbody", null, rows.map(r => h("tr", null, r.map(c => h("td", null, c)))))));
+const asked = (id, title, value, action, send) => { const input = h("input", { id, type: "number", min: 0, max: 1e9, step: 1000, value: value == null ? "" : String(value) });
+  return h("form", { className: "ask", onsubmit: e => { e.preventDefault(); const n = Number(input.value); if (input.value === "" && id === "sites") return send(null); if (!input.value || !Number.isInteger(n) || n < 0 || n > 1e9) return problem("Write the budget as a whole number of euros."); send(n); } }, h("label", { htmlFor: id }, title), h("div", { className: "badges" }, input, h("button", { className: "primary" }, action))); };
+let siteMoney = null;
+async function continuityPage() {
+  const v = await call(`/api/v1/continuity${siteMoney == null ? "" : `?budget=${siteMoney}`}`), may = can("edit_continuity"), unset = v.assets.filter(a => !a.targets).length, failing = v.assets.filter(a => a.result && !a.result.passed).length;
+  return [h("h2", null, "Recovery"), soft("How fast each system must be back, and how much data it may lose. The platform refuses targets that take longer than the longest downtime the business can bear."),
+    h("div", { className: "tiles" }, [["Data loss too high", failing, "Backups lose more than the business can bear"], ["Without targets", unset, `Of ${plural(v.assets.length, "asset")}`], ["Sites cost", euro(v.needed), "Per year, the cheapest that are fast enough"]].map(([t, n, s]) => h("div", { className: "tile" }, h("span", null, t), h("b", null, String(n)), h("span", { className: "soft" }, s)))),
+    h("section", null, h("h3", null, "Recovery targets"), table(["Asset", "Running again (RTO)", "Work caught up (WRT)", "Longest downtime (MTD)", "Data the backups lose", "Most data loss (RPO)", ...(may ? ["Change"] : [])], v.assets.map(a => [
+      [h("strong", null, a.name), tier(a.criticality_tier), a.waits_for.map(w => h("div", { className: "warn soft" }, `Needs ${w.name}, which may take ${minutes(w.minutes)}`))],
+      ...(a.targets ? [minutes(a.targets.rto_minutes), minutes(a.targets.wrt_minutes)] : ["Not set", "Not set"]), minutes(a.mtd_minutes), a.targets ? [minutes(a.targets.data_loss_minutes), h("div", null, badge(a.result.recovery_point.passed ? ["Within limit", "good"] : ["Too much", "bad"]))] : "Not set", minutes(a.rpo_minutes),
+      ...(may ? [h("button", { type: "button", "aria-label": `Edit the recovery targets of ${a.name}`, onclick: () => recoveryDialog(a) }, a.targets ? "Edit" : "Set")] : [])])),
+      soft("The rule: RTO + WRT must fit into the MTD. Data loss is checked separately, because a system can be back in time and still have lost too much.")),
+    h("section", null, h("h3", null, "Where to resume work"), asked("sites", "Budget for one year, in euros. Empty means no limit", siteMoney, "Recommend", n => { siteMoney = n; show(); }),
+      v.budget != null ? soft(`${euro(v.spent)} of ${euro(v.budget)} is used, for the most critical systems first. All of them would need ${euro(v.needed)}.`) : null,
+      table(["Asset", "Ready within", "Recommended site", "Why not a cheaper one"], v.assets.map(a => [h("strong", null, a.name), minutes(a.left), a.site ? [h("strong", null, `${a.site.name}, ${euro(a.site.cost)}`), h("span", { className: "soft" }, a.site.about), a.paid ? null : h("div", { className: "bad" }, "Beyond the budget. Accept the risk, or change the limits")] : "No site is fast enough", h("details", null, h("summary", null, plural(a.passed_over.length, "reason")), h("ul", null, a.passed_over.map(t => h("li", null, t))))])),
+      h("details", { className: "group" }, h("summary", null, "The five kinds of site"), table(["Site", "Ready after", "Cost per year"], v.sites.map(s => [[h("strong", null, s.name), h("span", { className: "soft" }, s.about)], minutes(s.ready_minutes), euro(s.cost)])), soft("Times and costs are invented. Real offers must replace them. One site may serve several systems, which costs less than this sum.")))];
+}
+function recoveryDialog(a) {
+  const box = (id, title, hint, v) => field(id, title, hint, h("input", { inputMode: "numeric", autocomplete: "off", value: v == null ? "" : String(v) }));
+  dialog(`Recovery targets of ${a.name}`, [soft(`The business can bear ${a.mtd_minutes} minutes of downtime and ${a.rpo_minutes} minutes of lost data.`), box("v-rto", "Until the system runs again", "In minutes (RTO)", a.targets?.rto_minutes), box("v-wrt", "Until the work is caught up", "In minutes (WRT)", a.targets?.wrt_minutes), box("v-loss", "Data the backups can lose today", "In minutes. Describe what is, not what you wish", a.targets?.data_loss_minutes), ...reasonBox("Kept in the activity log")], "Save targets", async () => {
+    const n = id => { const t = $(id).value.trim(); if (!/^\d{1,7}$/.test(t)) { $(id).focus(); throw new Error("Write whole numbers of minutes."); } return Number(t); };
+    await call(`/api/v1/continuity/${a.asset_id}`, { rto_minutes: n("v-rto"), wrt_minutes: n("v-wrt"), data_loss_minutes: n("v-loss"), version: a.targets?.version || 0, reason: reason() }); return `The targets of ${a.name} were saved.`; });
+}
+const REMARK = { unenforceable: ["Cannot be enforced", "bad"], vague: ["Vague", "warn"], too_weak: ["Too weak for us", "bad"], missing: ["Missing", "warn"], fits: ["Fits", "good"] };
+async function contractsPage() {
+  const rows = await call("/api/v1/contracts");
+  return [h("div", { className: "top" }, h("h2", null, "Contracts"), can("edit_continuity") ? h("button", { type: "button", className: "primary", onclick: contractDialog }, "Add contract") : null),
+    soft("Fixed rules look for promises that nobody could enforce, and compare the numbers with what the asset can bear. They miss unusual wording, and tables can confuse them. Each remark is a question for a lawyer, not a verdict."),
+    ...rows.map(c => { const bad = c.findings.filter(f => f.kind !== "fits").length; return h("section", null, h("div", { className: "badges" }, h("h3", null, c.name), badge(bad ? [plural(bad, "remark"), "warn"] : ["No remark", "good"]), h("span", { className: "soft" }, `For ${c.asset}. Added by ${c.who}, ${plural(c.parts, "part")}`)),
+      h("details", { className: "group", open: c === rows[0] }, h("summary", null, "What the rules found"), c.findings.map(f => h("div", { className: "proof" }, h("div", { className: "badges" }, badge(REMARK[f.kind]), f.clause ? h("strong", null, /^\d/.test(f.clause) ? `Clause ${f.clause}` : f.clause) : null), f.quote ? h("blockquote", null, f.quote) : null, h("p", null, f.why), f.better ? soft(`Better: ${f.better}`) : null)))); })];
+}
+async function contractDialog() {
+  const assets = await call("/api/v1/assets");
+  dialog("Add contract", [soft("A PDF with real text, or a plain text file, in English, up to 10 MB. Use only published or invented contracts. The file is read on this server and sent nowhere else."), field("c-file", "File", "", h("input", { type: "file", accept: ".pdf,.txt" })), field("c-name", "Supplier", "", h("input", { autocomplete: "off", maxLength: 160 })), field("c-asset", "Asset it serves", "", pick("", assets.map(a => [a.asset_id, a.name])))], "Add and check", async () => {
+    const file = $("c-file").files[0], name = $("c-name").value.trim(); if (!file) throw new Error("Choose a file."); if (name.length < 3) throw new Error("Name the supplier.");
+    const got = await call(`/api/v1/contracts?name=${encodeURIComponent(name)}&asset_id=${encodeURIComponent($("c-asset").value)}`, new Blob([file]), { method: "POST" }); return `The contract was read: ${plural(got.parts, "part")}.`; });
+}
+
+// Data breaches: the clocks run on this page, corrected by the server's time.
+const DUE = { done: ["Done in time", "good"], done_late: ["Done late", "bad"], open: ["Open", "warn"], late: ["Late", "bad"], waiting: ["Waits for the step before", ""], not_needed: ["Not needed", ""] };
+const PEOPLE = { unknown: "Not judged yet", unlikely: "Unlikely", risk: "Some risk", high: "High risk" };
+let skew = 0;
+const span = ms => { const s = Math.floor(Math.abs(ms) / 1000), d = Math.floor(s / 86400), two = n => String(n).padStart(2, "0"); return `${d ? `${plural(d, "day")} ` : ""}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; };
+const ticking = due => { const el = h("span", { className: "clock" }); el.dataset.due = due; tick(el); return el; };
+function tick(el) { const left = Date.parse(el.dataset.due) - Date.now() - skew; el.textContent = left >= 0 ? `${span(left)} left` : `${span(left)} late`; el.classList.toggle("bad", left < 0); }
+setInterval(() => document.querySelectorAll(".clock").forEach(tick), 500);
+async function breachesPage() {
+  const v = await call("/api/v1/breaches"), may = can("edit_continuity"); skew = Date.parse(v.now) - Date.now();
+  const row = (b, s) => [[h("strong", null, s.name), h("span", { className: "soft" }, [s.source, s.note].filter(Boolean).join(". "))], [s.by.join(" and "), h("div", { className: "soft" }, `${s.answers} answers for it`)],
+    [badge(DUE[s.state]), s.due ? h("div", null, s.at_once ? "At once" : when(s.due)) : null, ["open", "late"].includes(s.state) ? ticking(s.due) : null], [s.record ? [h("div", null, `${when(s.record.done_at)}, ${s.record.who}`), h("div", { className: "soft" }, s.record.note)] : null, may && !b.closed && (s.state !== "not_needed" || s.record) ? h("button", { type: "button", "aria-label": `${s.record ? "Correct" : "Done"}: ${s.name}`, onclick: () => stepDialog(b, s) }, s.record ? "Correct" : "Done") : null]];
+  return [h("div", { className: "top" }, h("h2", null, "Data breaches"), may ? h("button", { type: "button", onclick: () => breachDialog(v) }, "Open a case") : null), soft("Legal clocks start when the company knows that personal data may be affected. A person decides that. The platform counts, and keeps who did what."),
+    ...v.ask.map(i => h("section", null, h("div", { className: "badges" }, badge(["To be judged", "warn"]), h("h3", null, `${i.summary} on ${i.asset}`)), h("p", null, `Was personal data affected? This asset falls under ${i.laws.map(l => v.laws[l]).join(" and ")}.`), soft(`Blue detected it at ${when(i.detected_at)}. If personal data was affected, the legal clock may already be running.`), may ? h("button", { type: "button", className: "primary", "aria-label": `Decide about ${i.summary}`, onclick: () => breachDialog(v, i) }, "Decide") : null)),
+    ...v.breaches.map(b => h("section", { id: b.breach_id }, h("div", { className: "top" }, h("div", { className: "badges" }, h("h3", null, `${b.breach_id}: ${b.asset}`), badge(!b.personal_data ? ["No personal data", ""] : b.closed ? ["Closed", "good"] : ["Open", "warn"])), may ? h("button", { type: "button", "aria-label": `Change ${b.breach_id}`, onclick: () => breachDialog(v, null, b) }, "Change") : null),
+      h("p", null, b.summary), facts([["The company knew", when(b.aware_at)], ["Laws", b.laws.map(l => v.laws[l]).join(", ") || "None"], ["Risk to people", PEOPLE[b.risk]], ["National security", b.national_security ? "Involved" : "Not involved"]]),
+      b.steps.length ? [h("h3", null, "Legal reports"), table(["What", "Who", "When", "Record"], b.steps.filter(s => s.kind === "law").map(s => row(b, s))), h("h3", null, "Incident team"), table(["What", "Who", "When", "Record"], b.steps.filter(s => s.kind === "task").map(s => row(b, s)))] : null,
+      h("details", { className: "group" }, h("summary", null, "Versions of this case"), h("ol", { className: "log" }, b.history.map(x => h("li", null, h("span", { className: "soft" }, when(x.at)), h("div", null, h("strong", null, x.who), `: ${x.reason}`))))))),
+    v.ask.length || v.breaches.length ? null : h("section", null, h("p", null, "No case is open.")),
+    h("section", null, h("h3", null, "Who does what"), table(["Task", ...Object.values(v.roles)], v.tasks.map(t => [h("strong", null, t.name), ...Object.keys(v.roles).map(r => t.raci[r] || "")])), soft("R does it, A answers for it, C is asked, I is told."))].filter(Boolean);
+}
+const local = iso => { const d = iso ? new Date(iso) : new Date(Date.now() + skew); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+const moment = id => { const t = $(id).value; if (!t) { $(id).focus(); throw new Error("Choose a date and time."); } return new Date(t).toISOString().slice(0, 19) + "Z"; };
+async function breachDialog(v, i, b) {
+  const assets = b || i ? [] : await call("/api/v1/assets"), radio = (name, title, options, chosen) => h("fieldset", null, h("legend", null, title), Object.entries(options).map(([k, t]) => h("label", { className: "choice" }, h("input", { type: "radio", name, value: k, checked: k === chosen }), t))), got = name => document.querySelector(`input[name="${name}"]:checked`)?.value;
+  dialog(b ? `Change ${b.breach_id}` : "A possible data breach", [i ? h("p", null, i.summary) : null, i || b ? null : field("b-asset", "Asset", "", pick("", assets.map(a => [a.asset_id, a.name]))),
+    radio("personal", "Is personal data affected, or could it be?", { yes: "Yes, or it cannot be excluded", no: "No" }, b ? (b.personal_data ? "yes" : "no") : null), field("b-aware", "When did the company know?", "Your local time. The law counts from here", h("input", { type: "datetime-local", value: local(b?.aware_at || i?.detected_at) })),
+    ticks("Laws that apply", v.laws, b?.laws || i?.laws || []), radio("people", "Risk to the people affected", PEOPLE, b?.risk || "unknown"), h("label", { className: "choice" }, h("input", { type: "checkbox", id: "b-national", checked: !!b?.national_security }), "National security is involved"),
+    long("b-summary", "What happened"), b ? h("label", { className: "choice" }, h("input", { type: "checkbox", id: "b-closed", checked: b.closed }), "The case is finished") : null, ...reasonBox("Why you decide this. Kept with your name")].filter(Boolean), b ? "Save changes" : "Save", async () => {
+    if (!got("personal")) throw new Error("Say whether personal data is affected."); const personal = got("personal") === "yes";
+    const r = await call(`/api/v1/breaches${b ? `/${b.breach_id}` : ""}`, { asset_id: b?.asset_id || i?.asset_id || $("b-asset").value, incident_id: b ? b.incident_id : i?.incident_id || null, aware_at: moment("b-aware"), laws: ticked("Laws that apply"), risk: got("people"), national_security: $("b-national").checked, personal_data: personal, summary: written("b-summary", "What happened"), closed: !!$("b-closed")?.checked, version: b?.version || 0, reason: reason() }, { method: b ? "PUT" : "POST" });
+    return personal ? `${r.breach_id} was saved. The clocks are running.` : `${r.breach_id} was saved as no breach of personal data.`; });
+  if (b) $("b-summary").value = b.summary;
+}
+function stepDialog(b, s) {
+  dialog(s.name, [soft(s.note), field("s-at", "Done at", "Your local time", h("input", { type: "datetime-local", value: local(s.record?.done_at) })), s.record ? h("label", { className: "choice" }, h("input", { type: "checkbox", id: "s-undo" }), "This was recorded by mistake and is not done") : null, ...reasonBox("What was done, such as the number of the report")].filter(Boolean), "Save", async () => {
+    await call(`/api/v1/breaches/${b.breach_id}/steps`, { step: s.id, done_at: $("s-undo")?.checked ? null : moment("s-at"), note: reason(), seen: s.seen }); return "The step was recorded."; });
+}
+
+async function reviewsPage() {
+  const rows = await call("/api/v1/reviews"), may = can("edit_continuity"), signs = can("sign_decisions");
+  const met = m => badge(m.met == null ? ["Not measured", "warn"] : m.met ? ["Met", "good"] : ["Missed", "bad"]);
+  const save = async x => { try { const blob = await call(`/api/v1/reviews/${x.incident_id}/report`, null, { as: "blob" }), a = h("a", { href: URL.createObjectURL(blob), download: `review-${x.incident_id.slice(-4)}.html` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch (e) { problem(e.message); } };
+  return [h("h2", null, "After-action reviews"), soft("The platform drafts the facts and what should change. A person adds the cause and the lessons, and a CISO approves."),
+    ...(rows.length ? rows.map(x => { const r = x.review, f = x.facts, yes = new Set(r?.accepted); return h("section", { id: `r-${x.incident_id}` }, h("div", { className: "top" }, h("div", { className: "badges" }, h("h3", null, `${f.summary} on ${f.asset}`), badge(!r ? ["Draft", "warn"] : r.approval ? ["Approved", "good"] : ["Waits for the CISO", "warn"]), x.outdated ? badge(["Facts changed since", "bad"]) : null),
+      h("div", { className: "buttons flat" }, h("button", { type: "button", onclick: () => save(x) }, "Download"), may ? h("button", { type: "button", onclick: () => reviewDialog(x) }, r ? "Write again" : "Write review") : null, signs && r && !r.approval && r.who !== me.name ? h("button", { type: "button", className: "primary", onclick: () => approveDialog(x) }, "Approve") : null)),
+      table(["Measure", "Took", "Allowed", "Result"], f.measures.map(m => [h("strong", null, m.name), seconds(m.seconds), [minutes(m.limit), h("div", { className: "soft" }, m.source)], met(m)])),
+      r ? [h("h3", null, "Cause"), h("p", null, r.cause), h("h3", null, "Lessons"), h("p", null, r.lessons), soft(`Written by ${r.who}, ${when(r.at)}.${r.approval ? ` Approved by ${r.approval.who}: ${r.approval.reason}` : ""}${x.earlier ? ` ${plural(x.earlier, "earlier version")} kept.` : ""}`)] : null,
+      h("h3", null, "What should change"), f.advice.length ? h("ul", null, f.advice.map(a => h("li", null, a.text, r ? badge(yes.has(a.id) ? ["Accepted", "good"] : ["Not accepted", ""]) : null, h("div", { className: "soft" }, `${a.why} Owner: ${a.owner}`)))) : h("p", null, "Nothing."),
+      h("details", { className: "group" }, h("summary", null, "Timeline"), h("ol", { className: "log" }, f.timeline.map(t => h("li", null, h("span", { className: "soft" }, when(t.at)), h("div", null, t.what)))))); }) : [none("incidents")])];
+}
+function reviewDialog(x) {
+  const f = x.facts, r = x.review;
+  dialog(`Review: ${f.summary}`, [long("w-cause", "Cause", "Why it could happen"), long("w-lessons", "Lessons", "What went well and what did not"), f.advice.length ? h("fieldset", null, h("legend", null, "Recommendations to accept"), f.advice.map(a => h("label", { className: "choice" }, h("input", { type: "checkbox", name: "advice", value: a.id, checked: !r || r.accepted.includes(a.id) }), h("span", null, a.text, h("span", { className: "soft block" }, a.why))))) : null].filter(Boolean), "Save for approval", async () => {
+    await call(`/api/v1/reviews/${x.incident_id}`, { cause: written("w-cause", "The cause"), lessons: written("w-lessons", "The lessons"), accepted: ticked("advice"), basis: x.basis, seen: r?.n || 0 }); return "The review waits for the CISO."; });
+  if (r) { $("w-cause").value = r.cause; $("w-lessons").value = r.lessons; }
+}
+function approveDialog(x) {
+  dialog("Approve this review", [h("p", null, `Written by ${x.review.who}.`), h("blockquote", null, `Cause: ${x.review.cause}\n\nLessons: ${x.review.lessons}`), x.outdated ? h("p", { className: "warn" }, "The facts have changed since it was written. You may prefer a new version.") : null, ...reasonBox("Kept with your name")].filter(Boolean), "Approve with my name", async () => {
+    await call(`/api/v1/reviews/${x.incident_id}/approval`, { reason: reason(), mark: x.review.mark }); return "The review was approved."; });
 }
 
 async function architecturePage() {

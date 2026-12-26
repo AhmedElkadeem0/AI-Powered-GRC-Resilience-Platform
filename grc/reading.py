@@ -1,7 +1,7 @@
 """Turns an uploaded PDF or text file into requirements with page numbers. Nothing leaves this machine.
 
 It runs as its own process with little memory and time, because an uploaded file can be built to hang or crash a reader:
-  python3 -m grc.reading FILE        prints JSON
+  python3 -m grc.reading FILE [every]    prints JSON. "every" also keeps sentences without a duty, for contracts
 """
 import json
 import re
@@ -128,14 +128,14 @@ def by_letter(lines):
     return parts if len(parts) >= 3 else []
 
 
-def by_sentence(lines):
-    """For a text without numbers: every sentence that states a duty."""
+def by_sentence(lines, every=False):
+    """For a text without numbers: every sentence that states a duty, or every sentence."""
     parts, text, starts = [], "", []
     for page, line in lines:
         starts.append((len(text), page))
         text = f"{text}{line} "
     for m in re.finditer(r"\S.*?(?:[.;](?=\s)|$)", text):
-        if DUTY.search(m[0]):
+        if every or DUTY.search(m[0]):
             pages = sorted({p for at, p in starts if m.start() <= at < m.end()} | {[p for at, p in starts if at <= m.start()][-1]})
             parts.append({"number": f"Sentence {len(parts) + 1}", "title": "", "lines": [(p, m[0] if n == 0 else "") for n, p in enumerate(pages)]})
     return parts
@@ -165,7 +165,7 @@ def paragraphs(part):
     return out if last >= 2 else [part]
 
 
-def read(path):
+def read(path, every=False):
     pages = pages_of(path)
     if len(pages) > MOST_PAGES:
         raise Unreadable(f"it has {len(pages)} pages, and the limit is {MOST_PAGES}")
@@ -181,7 +181,7 @@ def read(path):
     elif parts := by_letter(lines):
         how = "letters"
     else:
-        parts, how = by_sentence(lines), "sentences"
+        parts, how = by_sentence(lines, every), "sentences"
     out = []
     for p in parts:
         text = team.join([line for _, line in p["lines"] if line])
@@ -194,10 +194,10 @@ def read(path):
     return {"pages": len(pages), "how": how, "parts": out}
 
 
-def read_safely(path):
+def read_safely(path, every=False):
     """read() in a separate process that is stopped when it takes too long."""
     try:
-        done = subprocess.run([sys.executable, "-m", "grc.reading", str(path)], cwd=ROOT, capture_output=True, timeout=SECONDS + 5)
+        done = subprocess.run([sys.executable, "-m", "grc.reading", str(path), *(["every"] if every else [])], cwd=ROOT, capture_output=True, timeout=SECONDS + 5)
     except subprocess.TimeoutExpired:
         raise Unreadable("reading it took too long") from None
     try:
@@ -213,7 +213,7 @@ if __name__ == "__main__":
     resource.setrlimit(resource.RLIMIT_AS, (1_500_000_000,) * 2)
     resource.setrlimit(resource.RLIMIT_CPU, (SECONDS,) * 2)
     try:
-        result = read(sys.argv[1])
+        result = read(sys.argv[1], sys.argv[2:] == ["every"])
     except Unreadable as problem:
         result = {"error": str(problem)}
     print(json.dumps(result))

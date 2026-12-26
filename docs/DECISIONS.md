@@ -45,6 +45,16 @@
 
 **The budget search tries everything.** The team's optimizer adds benefits up, which counts twice when two safeguards do the same job. With 12 safeguards there are 4,096 combinations, so each one is scored as a whole. The tests compare it with the team's optimizer where nothing overlaps, and with brute force where it does. Benefits are counted in ISO/IEC 27005 points, because the other methods have too few steps.
 
+**RTO + WRT <= MTD is refused, data loss is shown.** Targets are a promise, so a promise that breaks the limit is not saved. How much data the backups lose is a fact, so it is saved and marked as failed. The team's validator judges both, unchanged, and the database refuses the first one again.
+
+**Recovery sites.** The five kinds follow NIST SP 800-34 Rev. 1, section 3.4.3, which gives no hours or prices. Ours are invented. The cheapest site that is ready within MTD minus WRT is recommended. A shared site is not offered for tiers 1 and 2. A budget is spent on the most critical systems first.
+
+**Contracts are read by fixed rules.** Each remark quotes the clause, so a person can judge it. The rules were corrected after a first trial on published contracts, so the numbers in STATUS.md are not from unseen texts.
+
+**A person starts the legal clock.** Blue's incident format does not say whether personal data is involved, and the law counts from the moment the company knows. GDPR Art. 33(1): 72 hours. Egypt's Law 151 of 2020, Art. 7: 72 hours, at once for national security, then three working days for the people affected ([English translation](https://eg.andersen.com/wp-content/uploads/2026/02/Law-No.-151-of-2020.pdf), not the official Arabic text). GDPR Art. 34 names no hours, so the platform shows "at once" and does not invent a number. This is not legal advice.
+
+**Reviews are drafted, not decided.** Rules compute the facts and recommendations, and each one names its reason. A time that Blue did not measure is never called met. A review keeps the facts its author saw, and says so when they have changed.
+
 **Activity log.** A change to an asset or login and its entry are saved in one transaction. Each entry carries the hash of the one before it, and the database refuses to change or delete entries.
 
 **Assets.** An editor must send the version they saw, so two people cannot silently overwrite each other. Every change needs a reason. Two assets cannot share an address, because Blue identifies machines by address. Owners are roles, not people. Owner and purpose are not published to Red and Blue, because the contract does not list them.

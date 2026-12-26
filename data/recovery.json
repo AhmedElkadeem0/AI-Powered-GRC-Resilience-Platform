@@ -1,0 +1,21 @@
+{
+ "notice": "Recovery targets of the invented company, drafted for the team to check. rto: until the system runs again. wrt: until its work is caught up. data_loss: how much data the present backups can lose. The staff wiki has none yet, on purpose.",
+ "assets": {
+  "pay-api": {"rto_minutes": 15, "wrt_minutes": 10, "data_loss_minutes": 5},
+  "dc01": {"rto_minutes": 30, "wrt_minutes": 15, "data_loss_minutes": 15},
+  "edge-fw": {"rto_minutes": 20, "wrt_minutes": 10, "data_loss_minutes": 1440},
+  "merchant-portal": {"rto_minutes": 60, "wrt_minutes": 30, "data_loss_minutes": 15},
+  "recon-db": {"rto_minutes": 120, "wrt_minutes": 60, "data_loss_minutes": 1440},
+  "backup01": {"rto_minutes": 240, "wrt_minutes": 60, "data_loss_minutes": 1440},
+  "support-assistant": {"rto_minutes": 120, "wrt_minutes": 60, "data_loss_minutes": 60},
+  "onboarding-web": {"rto_minutes": 480, "wrt_minutes": 120, "data_loss_minutes": 240},
+  "build01": {"rto_minutes": 480, "wrt_minutes": 240, "data_loss_minutes": 1440}
+ },
+ "sites": [
+  {"id": "cold", "name": "Cold site", "ready_minutes": 4320, "cost": 6000, "about": "An empty room with power. Machines and lines come later."},
+  {"id": "shared", "name": "Shared site", "ready_minutes": 720, "cost": 12000, "about": "A partner company lends its room, and the other way round. Both may need it on the same day."},
+  {"id": "warm", "name": "Warm site", "ready_minutes": 240, "cost": 25000, "about": "Part of the machines and lines are ready."},
+  {"id": "hot", "name": "Hot site", "ready_minutes": 30, "cost": 70000, "about": "Machines and lines are ready and only the latest data is missing."},
+  {"id": "mirrored", "name": "Mirrored site", "ready_minutes": 1, "cost": 140000, "about": "A full copy that always runs along with the original."}
+ ]
+}

@@ -12,9 +12,9 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 h1 { font-size: 17px; } h2 { font-size: 20px; line-height: 1.3; } h3 { font-size: 15px; margin-bottom: 8px; }
 h2, h3, p, dd, li { overflow-wrap: anywhere; } td { overflow-wrap: break-word; }
 header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
-#menu { display: flex; flex-wrap: wrap; gap: 4px; }
+#menu > div { display: flex; flex-wrap: wrap; gap: 4px; } #menu .sub { margin-top: 4px; font-size: 14px; }
 #menu a { padding: 6px 9px; border-radius: 6px; color: var(--text); text-decoration: none; }
-#menu a:hover { background: var(--bg); } #menu a[aria-current=page] { background: var(--bg); color: var(--accent); font-weight: 600; }
+#menu a:hover { background: var(--bg); } #menu a[aria-current] { background: var(--bg); color: var(--accent); font-weight: 600; }
 #mode { margin-left: auto; }
 .soft { color: var(--soft); font-size: 13px; } .bad { color: var(--bad); } .warn { color: var(--warn); } .good { color: var(--good); }
 #problem, #done { padding: 10px 20px; background: var(--panel); border-bottom: 1px solid currentColor; }
@@ -72,6 +72,8 @@ fieldset { margin: 12px 0 0; padding: 0; border: 0; } legend { font-weight: 600;
   .log li, .fields { grid-template-columns: minmax(0, 1fr); }
   #page { padding: 16px 16px 40px; }
 }
-#menu { order: 1; width: 100%; } #menu a:first-child { margin-left: -9px; }
+#menu { order: 1; width: 100%; } #menu div > a:first-child { margin-left: -9px; }
 .proof button { margin-top: 8px; } dl + p { margin-top: 12px; }
 .ask label { margin: 0 0 4px; } .ask input { width: 180px; }
+.clock { font-variant-numeric: tabular-nums; font-weight: 600; } .clock.bad { color: var(--bad); }
+li > .badge { margin-left: 8px; }

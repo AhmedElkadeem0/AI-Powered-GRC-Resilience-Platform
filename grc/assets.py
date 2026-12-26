@@ -83,6 +83,8 @@ def edit(asset_id, change, who):
         changed = {key: {"from": before[key] if before else None, "to": value} for key, value in asset.items()
                    if not before or before[key] != value}
         invalid(changed, "nothing_changed", "Nothing was changed")
+        goal = db.execute("SELECT rto_minutes + wrt_minutes FROM recovery WHERE asset_id = ?", (asset_id,)).fetchone()
+        invalid(not goal or goal[0] <= asset["mtd_minutes"], "too_slow", f"The recovery plan needs {goal and goal[0]} minutes, more than this longest downtime. Change the recovery targets first")
         save(db, asset_id, asset, change.version + 1, who)
         data.note(db, who, "asset changed" if before else "asset added", asset_id, reason=change.reason, changes=changed)
         return load(db.execute("SELECT * FROM assets WHERE asset_id = ?", (asset_id,)).fetchone())

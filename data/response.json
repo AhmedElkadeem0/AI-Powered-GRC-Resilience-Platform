@@ -1,0 +1,27 @@
+{
+ "notice": "Who does what in an incident, and how fast. Roles, times and targets are invented and must be checked by the team. In the matrix, R does it, A answers for it, C is asked, I is told.",
+ "targets": {
+  "1": {"detect": 5, "contain": 15},
+  "2": {"detect": 15, "contain": 60},
+  "3": {"detect": 60, "contain": 240},
+  "4": {"detect": 240, "contain": 1440}
+ },
+ "roles": {
+  "lead": "Incident lead",
+  "soc": "Security operations",
+  "it": "IT operations",
+  "dpo": "Data protection officer",
+  "legal": "Legal",
+  "comms": "Communications",
+  "ciso": "CISO",
+  "md": "Managing director"
+ },
+ "tasks": [
+  {"id": "open", "name": "Open the incident room and name the lead", "minutes": [15, 30, 60, 240], "raci": {"lead": "R", "ciso": "A", "soc": "C", "it": "I", "dpo": "I"}},
+  {"id": "evidence", "name": "Save logs and proof before anything is rebuilt", "minutes": [60, 120, 240, 1440], "raci": {"soc": "R", "lead": "A", "it": "C", "legal": "I"}},
+  {"id": "stopped", "name": "Confirm that the attack is stopped", "minutes": [60, 120, 480, 1440], "raci": {"soc": "R", "lead": "A", "it": "R", "ciso": "I"}},
+  {"id": "management", "name": "Tell the management", "minutes": [60, 240, 1440, 2880], "raci": {"ciso": "R", "md": "A", "lead": "C", "comms": "I"}},
+  {"id": "judge", "name": "Decide whether personal data is affected, and how serious it is", "minutes": [240, 480, 1440, 1440], "raci": {"dpo": "R", "ciso": "A", "legal": "C", "soc": "C", "md": "I"}},
+  {"id": "statement", "name": "Prepare one statement for customers and staff", "minutes": [480, 1440, 2880, 2880], "raci": {"comms": "R", "md": "A", "legal": "C", "dpo": "C", "lead": "I"}}
+ ]
+}

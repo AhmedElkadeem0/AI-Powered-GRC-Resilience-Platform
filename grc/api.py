@@ -11,7 +11,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import architecture, assets, budget, intake, people, regulations, report as reports, risks, second_reader, treatment
+from . import (architecture, assets, breach, budget, continuity, contracts, intake, people, regulations, report as reports, reviews, risks, second_reader,
+               treatment)
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -36,6 +37,10 @@ async def start(app):
     regulations.prepare()
     risks.prepare()
     treatment.prepare()
+    continuity.prepare()
+    contracts.prepare()
+    breach.prepare()
+    reviews.prepare()
     state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
     yield
 
@@ -145,6 +150,15 @@ def incidents(who: Person):
         return intake.incidents(db)
 
 
+async def whole(request):
+    """An uploaded file, refused as soon as it is too large."""
+    body = bytearray()
+    async for part in request.stream():
+        body += part
+        require(len(body) <= regulations.MOST_BYTES, HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "too_large", "The limit is 10 MB")
+    return bytes(body)
+
+
 @app.get("/api/v1/documents")
 def documents(who: Person):
     with data.reading() as db:
@@ -154,11 +168,7 @@ def documents(who: Person):
 @app.post("/api/v1/documents", status_code=201)
 async def upload(request: Request, who: allowed("add_documents"), document_id: str = Query(max_length=40), name: str = Query(max_length=300)):
     """The file itself is the body. It is read in a separate, limited process."""
-    body = bytearray()
-    async for part in request.stream():
-        body += part
-        require(len(body) <= regulations.MOST_BYTES, HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "too_large", "The limit is 10 MB")
-    return await run_in_threadpool(regulations.upload, bytes(body), document_id, name, who["name"])
+    return await run_in_threadpool(regulations.upload, await whole(request), document_id, name, who["name"])
 
 
 @app.get("/api/v1/documents/{document_id}")
@@ -269,6 +279,71 @@ def portfolio(who: Person, limit: int = Query(alias="budget", ge=0, le=1_000_000
     with data.reading() as db:
         plans, known = treatment.everything(db)
         return budget.best(list(known.values()), limit, sorted({s for p in plans if p["state"] == "DONE" for s in p["safeguards"]}))
+
+
+@app.get("/api/v1/continuity")
+def recovery(who: Person, limit: int | None = Query(None, alias="budget", ge=0, le=1_000_000_000)):
+    with data.reading() as db:
+        return continuity.view(db, limit)
+
+
+@app.put("/api/v1/continuity/{asset_id}")
+def recovery_targets(asset_id: str, change: continuity.Targets, who: allowed("edit_continuity")):
+    return continuity.change(asset_id, change, who["name"])
+
+
+@app.get("/api/v1/contracts")
+def supplier_contracts(who: Person):
+    with data.reading() as db:
+        return contracts.view(db)
+
+
+@app.post("/api/v1/contracts", status_code=201)
+async def add_contract(request: Request, who: allowed("edit_continuity"), name: str = Query(max_length=300), asset_id: str = Query(max_length=60)):
+    return await run_in_threadpool(contracts.upload, await whole(request), name, asset_id, who["name"])
+
+
+@app.get("/api/v1/breaches")
+def breaches(who: Person):
+    with data.reading() as db:
+        return breach.view(db)
+
+
+@app.post("/api/v1/breaches", status_code=201)
+def open_breach(change: breach.Breach, who: allowed("edit_continuity")):
+    return breach.record(None, change, who["name"])
+
+
+@app.put("/api/v1/breaches/{breach_id}")
+def change_breach(breach_id: str, change: breach.Breach, who: allowed("edit_continuity")):
+    return breach.record(breach_id, change, who["name"])
+
+
+@app.put("/api/v1/breaches/{breach_id}/steps")
+def breach_step(breach_id: str, change: breach.Step, who: allowed("edit_continuity")):
+    return breach.step(breach_id, change, who["name"])
+
+
+@app.get("/api/v1/reviews")
+def after_action(who: Person):
+    with data.reading() as db:
+        return reviews.view(db)
+
+
+@app.put("/api/v1/reviews/{incident_id}")
+def write_review(incident_id: str, change: reviews.Review, who: allowed("edit_continuity")):
+    return reviews.write(incident_id, change, who["name"])
+
+
+@app.put("/api/v1/reviews/{incident_id}/approval")
+def approve_review(incident_id: str, change: reviews.Approval, who: allowed("sign_decisions")):
+    return reviews.approve(incident_id, change, who["name"])
+
+
+@app.get("/api/v1/reviews/{incident_id}/report")
+def review_report(incident_id: str, who: Person):
+    with data.reading() as db:
+        return HTMLResponse(reviews.document(reviews.one(db, incident_id), who["name"]))
 
 
 @app.get("/api/v1/architecture")
