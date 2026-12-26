@@ -1,0 +1,1418 @@
+{
+"notice":"Which NIST SP 800-53 Rev. 5 controls help against which ATT&CK technique. Changed from the original: only the technique, its name and the control numbers are kept.",
+"source":"https://github.com/center-for-threat-informed-defense/mappings-explorer",
+"commit":"c533ebed8f31549b1016c8f7de55e3051b70c7f5",
+"attack_version":"16.1",
+"licence":"© 2024 MITRE. Apache-2.0, see attack-controls.LICENSE.txt",
+"techniques":{
+"T1001":[
+"Data Obfuscation",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1001.001":[
+"Junk Data",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1001.002":[
+"Steganography",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1001.003":[
+"Protocol or Service Impersonation",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1003":[
+"OS Credential Dumping",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","CA-7","CM-2","CM-5","CM-6","CM-7","CP-9","IA-2","IA-4","IA-5","SC-28","SC-39","SI-2","SI-3","SI-4","SI-7","SI-12"]],
+"T1003.001":[
+"LSASS Memory",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-5","SC-3","SC-28","SC-39","SI-2","SI-3","SI-4","SI-16"]],
+"T1003.002":[
+"Security Account Manager",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-5","SC-28","SC-39","SI-3","SI-4"]],
+"T1003.003":[
+"NTDS",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CA-7","CM-2","CM-5","CM-6","CP-9","IA-2","IA-5","SC-28","SC-39","SI-3","SI-4","SI-7","SI-12"]],
+"T1003.004":[
+"LSA Secrets",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","SC-28","SC-39","SI-3","SI-4"]],
+"T1003.005":[
+"Cached Domain Credentials",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-4","IA-5","SC-28","SC-39","SI-3","SI-4"]],
+"T1003.006":[
+"DCSync",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","IA-2","IA-4","IA-5","SC-28","SC-39","SI-3","SI-4"]],
+"T1003.007":[
+"Proc Filesystem",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","SC-28","SC-39","SI-3","SI-4"]],
+"T1003.008":[
+"/etc/passwd and /etc/shadow",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","SC-28","SC-39","SI-3","SI-4"]],
+"T1005":[
+"Data from Local System",
+["AC-2","AC-3","AC-6","AC-16","AC-23","CM-12","CP-9","SA-8","SC-13","SC-28","SC-38","SI-3","SI-4"]],
+"T1008":[
+"Fallback Channels",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1011":[
+"Exfiltration Over Other Network Medium",
+["AC-18","CM-6","CM-7","SC-43","SI-4"]],
+"T1011.001":[
+"Exfiltration Over Bluetooth",
+["AC-18","CM-2","CM-6","CM-7","CM-8","RA-5","SI-3","SI-4"]],
+"T1020.001":[
+"Traffic Duplication",
+["AC-2","AC-3","AC-4","AC-6","AC-16","AC-17","AC-18","AC-19","AC-20","CA-3","CM-2","CM-5","CM-6","CM-7","CM-8","SC-4","SC-7","SC-8","SI-4","SI-7","SI-12"]],
+"T1021":[
+"Remote Services",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-17","AC-20","CM-2","CM-5","CM-6","CM-7","IA-2","IA-5","SI-4"]],
+"T1021.001":[
+"Remote Desktop Protocol",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-7","AC-11","AC-12","AC-17","AC-20","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","IA-5","IA-6","RA-5","SC-7","SC-46","SI-4"]],
+"T1021.002":[
+"SMB/Windows Admin Shares",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-17","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","SC-7","SI-4","SI-10","SI-15"]],
+"T1021.003":[
+"Distributed Component Object Model",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-17","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","RA-5","SC-3","SC-7","SC-18","SC-46","SI-3","SI-4"]],
+"T1021.004":[
+"SSH",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-17","AC-20","CM-2","CM-5","CM-6","CM-8","IA-2","IA-5","RA-5","SI-4"]],
+"T1021.005":[
+"VNC",
+["AC-2","AC-3","AC-4","AC-6","AC-17","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","CM-11","IA-2","IA-4","IA-6","RA-5","SC-7","SI-3","SI-4","SI-10","SI-15"]],
+"T1021.006":[
+"Windows Remote Management",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-17","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","RA-5","SC-7","SC-46","SI-4"]],
+"T1021.007":[
+"Cloud Services",
+["AC-2","AC-3","AC-5","AC-6","AC-20","IA-2","IA-5"]],
+"T1021.008":[
+"Direct Cloud VM Connections",
+["AC-2","AC-3","AC-6","AC-17","AC-20","CM-5","CM-6","CM-7","IA-2","IA-5","SI-4"]],
+"T1025":[
+"Data from Removable Media",
+["AC-2","AC-3","AC-6","AC-16","AC-23","CM-12","CP-9","MP-7","SA-8","SC-13","SC-28","SC-38","SC-41","SI-3","SI-4"]],
+"T1027":[
+"Obfuscated Files or Information",
+["AC-3","CM-2","CM-6","CM-7","SI-2","SI-3","SI-4","SI-7"]],
+"T1027.002":[
+"Software Packing",
+["SI-2","SI-3","SI-4","SI-7"]],
+"T1027.007":[
+"Dynamic API Resolution",
+["SI-2","SI-3","SI-4","SI-7"]],
+"T1027.008":[
+"Stripped Payloads",
+["SI-2","SI-3","SI-4","SI-7"]],
+"T1027.009":[
+"Embedded Payloads",
+["SI-2","SI-3","SI-4","SI-7"]],
+"T1027.010":[
+"Command Obfuscation",
+["CM-6","SI-3","SI-4","SI-10"]],
+"T1027.011":[
+"Fileless Storage",
+["SI-4"]],
+"T1027.012":[
+"LNK Icon Smuggling",
+["SI-3","SI-4"]],
+"T1027.013":[
+"Encrypted/Encoded File",
+["SI-3"]],
+"T1027.014":[
+"Polymorphic Code",
+["SI-3"]],
+"T1029":[
+"Scheduled Transfer",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1030":[
+"Data Transfer Size Limits",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1036":[
+"Masquerading",
+["AC-2","AC-3","AC-6","CA-7","CM-2","CM-6","CM-7","IA-9","SI-3","SI-4","SI-7","SI-10"]],
+"T1036.001":[
+"Invalid Code Signature",
+["CM-2","CM-6","IA-9","SI-4","SI-7"]],
+"T1036.003":[
+"Rename System Utilities",
+["AC-2","AC-3","AC-6","CA-7","CM-2","CM-6","SI-3","SI-4"]],
+"T1036.005":[
+"Match Legitimate Name or Location",
+["AC-2","AC-3","AC-6","CA-7","CM-2","CM-6","CM-7","IA-9","SI-3","SI-4","SI-7","SI-10"]],
+"T1036.007":[
+"Double File Extension",
+["CA-7","CM-2","CM-6","CM-7","IA-2","SI-4"]],
+"T1036.008":[
+"Masquerade File Type",
+["CM-7","SC-7","SI-3","SI-4","SI-10"]],
+"T1036.010":[
+"Masquerade Account Name",
+["AC-2","AC-3","CM-6","IA-2","SI-4"]],
+"T1037":[
+"Boot or Logon Initialization Scripts",
+["AC-3","AC-17","CA-7","CM-2","CM-6","CM-7","SI-3","SI-4","SI-7"]],
+"T1037.001":[
+"Logon Script (Windows)",
+["AC-17","CM-7"]],
+"T1037.002":[
+"Login Hook",
+["AC-3","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1037.003":[
+"Network Logon Script",
+["AC-3","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1037.004":[
+"RC Scripts",
+["AC-3","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1037.005":[
+"Startup Items",
+["AC-3","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1040":[
+"Network Sniffing",
+["AC-16","AC-17","AC-18","AC-19","CM-7","IA-2","IA-5","SC-4","SC-8","SI-4","SI-7","SI-12"]],
+"T1041":[
+"Exfiltration Over C2 Channel",
+["AC-2","AC-3","AC-4","AC-6","AC-16","AC-20","AC-23","CA-3","CA-7","SA-8","SA-9","SC-7","SC-13","SC-28","SC-31","SI-3","SI-4","SR-4"]],
+"T1046":[
+"Network Service Discovery",
+["AC-4","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SC-7","SC-46","SI-3","SI-4"]],
+"T1047":[
+"Windows Management Instrumentation",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CM-2","CM-5","CM-6","CM-7","IA-2","RA-5","SC-3","SI-2","SI-3","SI-4","SI-7","SI-16"]],
+"T1048":[
+"Exfiltration Over Alternative Protocol",
+["AC-2","AC-3","AC-4","AC-6","AC-16","AC-20","AC-23","CA-3","CA-7","CM-2","CM-6","CM-7","SA-8","SA-9","SC-7","SC-28","SC-31","SC-46","SI-3","SI-4","SI-10","SI-15","SR-4"]],
+"T1048.001":[
+"Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-46","SI-3","SI-4","SI-10","SI-15"]],
+"T1048.002":[
+"Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+["AC-2","AC-3","AC-4","AC-6","AC-16","AC-20","AC-23","CA-3","CA-7","CM-2","CM-6","CM-7","SA-8","SA-9","SC-7","SC-28","SC-31","SC-46","SI-3","SI-4","SI-10","SI-15","SR-4"]],
+"T1048.003":[
+"Exfiltration Over Unencrypted Non-C2 Protocol",
+["AC-2","AC-3","AC-4","AC-6","AC-16","AC-20","AC-23","CA-3","CA-7","CM-2","CM-6","CM-7","SA-8","SA-9","SC-7","SC-13","SC-28","SC-31","SI-3","SI-4","SI-10","SI-15","SR-4"]],
+"T1052":[
+"Exfiltration Over Physical Medium",
+["AC-2","AC-3","AC-6","AC-16","AC-20","AC-23","CA-7","CM-2","CM-6","CM-7","CM-8","MP-7","RA-5","SA-8","SC-28","SC-41","SI-3","SI-4","SR-4"]],
+"T1052.001":[
+"Exfiltration over USB",
+["AC-2","AC-3","AC-6","AC-16","AC-20","AC-23","CA-7","CM-2","CM-6","CM-7","CM-8","MP-7","RA-5","SA-8","SC-28","SC-41","SI-3","SI-4","SR-4"]],
+"T1053":[
+"Scheduled Task/Job",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","IA-8","RA-5","SI-4"]],
+"T1053.002":[
+"At",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","RA-5","SI-4"]],
+"T1053.003":[
+"Cron",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","IA-2","RA-5","SI-4"]],
+"T1053.005":[
+"Scheduled Task",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","RA-5","SI-4"]],
+"T1053.006":[
+"Systemd Timers",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-5","CM-6","IA-2","SI-4","SI-7"]],
+"T1053.007":[
+"Container Orchestration Job",
+["AC-2","AC-3","AC-5","AC-6","CM-5","IA-2","IA-8"]],
+"T1055":[
+"Process Injection",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.001":[
+"Dynamic-link Library Injection",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.002":[
+"Portable Executable Injection",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.003":[
+"Thread Execution Hijacking",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.004":[
+"Asynchronous Procedure Call",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.005":[
+"Thread Local Storage",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.008":[
+"Ptrace System Calls",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.009":[
+"Proc Memory",
+["AC-3","AC-6","CA-7","SC-7","SC-18","SI-2","SI-3","SI-4","SI-16"]],
+"T1055.011":[
+"Extra Window Memory Injection",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.012":[
+"Process Hollowing",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.013":[
+"Process Doppelgänging",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.014":[
+"VDSO Hijacking",
+["AC-6","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1055.015":[
+"ListPlanting",
+["SI-3"]],
+"T1056.002":[
+"GUI Input Capture",
+["CA-7","SI-3","SI-4","SI-7"]],
+"T1056.003":[
+"Web Portal Capture",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2"]],
+"T1059":[
+"Command and Scripting Interpreter",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","CM-11","IA-2","IA-8","IA-9","RA-5","SC-18","SI-2","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.001":[
+"PowerShell",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CM-2","CM-5","CM-6","CM-8","IA-2","IA-8","IA-9","RA-5","SI-2","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.002":[
+"AppleScript",
+["AC-2","AC-3","AC-6","AC-17","CM-2","CM-6","IA-9","SI-3","SI-4","SI-7","SI-10","SI-16","SR-4","SR-5","SR-11"]],
+"T1059.003":[
+"Windows Command Shell",
+["AC-2","AC-3","AC-6","AC-17","CM-2","CM-6","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.004":[
+"Unix Shell",
+["AC-2","AC-3","AC-6","AC-17","CM-2","CM-6","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.005":[
+"Visual Basic",
+["AC-2","AC-3","AC-6","AC-17","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SC-18","SI-2","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.006":[
+"Python",
+["AC-2","AC-3","AC-6","AC-17","CM-2","CM-3","CM-5","CM-6","CM-11","SI-2","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.007":[
+"JavaScript",
+["AC-2","AC-3","AC-6","AC-17","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SC-18","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.008":[
+"Network Device CLI",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CM-2","CM-5","CM-6","IA-2","IA-8","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1059.009":[
+"Cloud API",
+["AC-2","AC-3","AC-6","CM-7","IA-2","SI-4"]],
+"T1059.010":[
+"AutoHotKey & AutoIT",
+["AC-2","AC-3","AC-6","CA-7","CM-2","CM-6","CM-7","CM-8","SI-3","SI-4","SI-7"]],
+"T1059.011":[
+"Lua",
+["AC-2","AC-3","AC-6","CM-2","CM-6","SI-3","SI-4","SI-7","SI-16"]],
+"T1068":[
+"Exploitation for Privilege Escalation",
+["AC-2","AC-4","AC-6","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","RA-10","SC-2","SC-3","SC-7","SC-18","SC-30","SC-39","SI-2","SI-3","SI-4","SI-5","SI-7"]],
+"T1070":[
+"Indicator Removal",
+["AC-2","AC-3","AC-5","AC-6","AC-16","AC-17","AC-18","CA-7","CM-2","CM-6","CP-6","CP-7","CP-9","SC-4","SC-36","SI-3","SI-4","SI-7","SI-12","SI-23"]],
+"T1070.001":[
+"Clear Windows Event Logs",
+["AC-2","AC-3","AC-5","AC-6","AC-16","AC-17","AC-18","AC-19","CA-7","CM-2","CM-6","CP-6","CP-7","CP-9","SC-4","SC-36","SI-3","SI-4","SI-7","SI-12","SI-23"]],
+"T1070.002":[
+"Clear Linux or Mac System Logs",
+["AC-2","AC-3","AC-5","AC-6","AC-16","AC-17","AC-18","AC-19","CA-7","CM-2","CM-6","CP-6","CP-7","CP-9","SC-4","SC-36","SI-3","SI-4","SI-7","SI-12","SI-23"]],
+"T1070.003":[
+"Clear Command History",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1070.007":[
+"Clear Network Connection History and Configurations",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1070.008":[
+"Clear Mailbox Data",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CP-6","CP-7","CP-9","SC-4","SC-36","SI-3","SI-4","SI-7","SI-12"]],
+"T1070.009":[
+"Clear Persistence",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1070.010":[
+"Relocate Malware",
+["SI-3","SI-4","SI-7"]],
+"T1071":[
+"Application Layer Protocol",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-10","SC-20","SC-21","SC-22","SC-23","SC-31","SC-37","SI-3","SI-4"]],
+"T1071.001":[
+"Web Protocols",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-10","SC-20","SC-21","SC-22","SC-23","SC-31","SC-37","SI-3","SI-4"]],
+"T1071.002":[
+"File Transfer Protocols",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-10","SC-20","SC-21","SC-22","SC-23","SC-31","SC-37","SI-3","SI-4"]],
+"T1071.003":[
+"Mail Protocols",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-10","SC-20","SC-21","SC-22","SC-23","SC-31","SC-37","SI-3","SI-4"]],
+"T1071.004":[
+"DNS",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-10","SC-20","SC-21","SC-22","SC-23","SC-31","SC-37","SI-3","SI-4","SI-10","SI-15"]],
+"T1071.005":[
+"Publish/Subscribe Protocols",
+["AC-4","SC-7","SC-31","SI-4"]],
+"T1072":[
+"Software Deployment Tools",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-12","AC-20","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","CM-11","IA-2","IA-5","SA-9","SA-10","SC-7","SC-12","SC-17","SC-46","SI-2","SI-3","SI-4","SI-7","SI-23"]],
+"T1078":[
+"Valid Accounts",
+["AC-2","AC-3","AC-5","AC-6","CA-3","CA-7","CM-5","CM-6","CM-7","IA-2","IA-5","IA-12","IA-13","RA-5","SA-3","SA-4","SA-8","SA-10","SA-11","SA-15","SA-17","SC-7","SC-28","SC-43","SI-4"]],
+"T1078.001":[
+"Default Accounts",
+["AC-2","AC-5","AC-6","CA-7","SA-3","SA-4","SA-8","SA-10","SA-11","SA-15","SA-16","SA-17","SC-28","SI-4"]],
+"T1078.002":[
+"Domain Accounts",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CM-5","CM-6","IA-2","IA-5","IA-12","IA-13","SI-4"]],
+"T1078.003":[
+"Local Accounts",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-5","CM-6","IA-2","IA-12","SA-3","SA-4","SA-8","SA-10","SA-11","SA-15","SA-16","SA-17","SC-28","SI-4"]],
+"T1078.004":[
+"Cloud Accounts",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-5","CM-6","CM-7","IA-2","IA-5","IA-12","IA-13","SA-3","SA-4","SA-8","SA-10","SA-11","SA-15","SA-17","SC-28","SC-43","SI-4"]],
+"T1080":[
+"Taint Shared Content",
+["AC-3","CA-7","CM-2","CM-7","SC-4","SC-7","SI-3","SI-4","SI-7","SI-10"]],
+"T1087":[
+"Account Discovery",
+["AC-2","CM-6","CM-7","SI-4"]],
+"T1087.001":[
+"Local Account",
+["CM-6","CM-7","SI-4"]],
+"T1087.002":[
+"Domain Account",
+["CM-6","CM-7","SI-4"]],
+"T1087.004":[
+"Cloud Account",
+["AC-2","AC-3","AC-5","AC-6","IA-2","IA-8"]],
+"T1090":[
+"Proxy",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-8","SI-3","SI-4","SI-10","SI-15"]],
+"T1090.001":[
+"Internal Proxy",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1090.002":[
+"External Proxy",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1090.003":[
+"Multi-hop Proxy",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-10","SI-15"]],
+"T1090.004":[
+"Domain Fronting",
+["SC-8"]],
+"T1091":[
+"Replication Through Removable Media",
+["AC-3","AC-6","CM-2","CM-6","CM-8","MP-7","RA-5","SC-41","SI-3","SI-4"]],
+"T1092":[
+"Communication Through Removable Media",
+["CM-2","CM-6","CM-7","CM-8","MP-7","RA-5","SI-3","SI-4"]],
+"T1095":[
+"Non-Application Layer Protocol",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4","SI-10","SI-15"]],
+"T1098":[
+"Account Manipulation",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-5","CM-6","CM-7","IA-2","SC-7","SI-4"]],
+"T1098.001":[
+"Additional Cloud Credentials",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-20","CM-5","CM-6","CM-7","IA-2","IA-5","SC-7","SC-46","SI-4","SI-7"]],
+"T1098.002":[
+"Additional Email Delegate Permissions",
+["AC-2","AC-3","AC-5","AC-6","AC-20","CM-5","CM-6","IA-2","IA-5","SI-4","SI-7"]],
+"T1098.003":[
+"Additional Cloud Roles",
+["AC-2","AC-3","AC-5","AC-6","AC-20","CM-5","CM-6","IA-2","IA-5","SI-4","SI-7"]],
+"T1098.004":[
+"SSH Authorized Keys",
+["AC-3","AC-5","AC-6","AC-20","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-5","RA-5","SC-12","SI-3","SI-4"]],
+"T1098.005":[
+"Device Registration",
+["AC-2","AC-3","AC-5","AC-6","AC-20","CM-5","CM-6"]],
+"T1098.006":[
+"Additional Container Cluster Roles",
+["AC-2","AC-3","AC-6","IA-5"]],
+"T1098.007":[
+"Additional Local or Domain Groups",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-5","CM-6","CM-7","IA-2","IA-4","SI-4"]],
+"T1102":[
+"Web Service",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1102.001":[
+"Dead Drop Resolver",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1102.002":[
+"Bidirectional Communication",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1102.003":[
+"One-Way Communication",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1104":[
+"Multi-Stage Channels",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1105":[
+"Ingress Tool Transfer",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1106":[
+"Native API",
+["AC-6","CM-2","CM-6","CM-7","SI-2","SI-3","SI-4"]],
+"T1110":[
+"Brute Force",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-2","CM-6","IA-2","IA-4","IA-5","IA-11","SI-4"]],
+"T1110.001":[
+"Password Guessing",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-2","CM-6","IA-2","IA-4","IA-5","IA-11","SI-4"]],
+"T1110.002":[
+"Password Cracking",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-2","CM-6","IA-2","IA-4","IA-5","IA-11","SI-4"]],
+"T1110.003":[
+"Password Spraying",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-2","CM-6","IA-2","IA-4","IA-5","IA-11","SI-4"]],
+"T1110.004":[
+"Credential Stuffing",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-2","CM-6","IA-2","IA-4","IA-5","IA-11","SI-4"]],
+"T1111":[
+"Multi-Factor Authentication Interception",
+["AC-20","CA-7","CM-2","CM-6","IA-2","IA-5","IA-13","SI-3","SI-4"]],
+"T1112":[
+"Modify Registry",
+["AC-6","CM-7","SI-7"]],
+"T1114":[
+"Email Collection",
+["AC-3","AC-4","AC-16","AC-17","AC-19","AC-20","CM-2","CM-6","IA-2","IA-5","SC-7","SC-37","SI-4","SI-7","SI-12"]],
+"T1114.001":[
+"Local Email Collection",
+["AC-4","AC-16","AC-17","AC-19","AC-20","SC-37","SI-4","SI-7","SI-12"]],
+"T1114.002":[
+"Remote Email Collection",
+["AC-3","AC-4","AC-16","AC-17","AC-19","AC-20","CM-2","CM-6","IA-2","IA-5","SC-37","SI-4","SI-7","SI-12"]],
+"T1114.003":[
+"Email Forwarding Rule",
+["AC-4","AC-16","AC-17","AC-19","AC-20","CM-6","SC-7","SC-37","SC-43","SI-4","SI-7","SI-12"]],
+"T1119":[
+"Automated Collection",
+["AC-16","AC-17","AC-18","AC-19","AC-20","CM-2","CM-6","CM-8","CP-6","CP-7","CP-9","SC-4","SC-36","SI-4","SI-7","SI-12","SI-23"]],
+"T1127":[
+"Trusted Developer Utilities Proxy Execution",
+["CM-2","CM-6","CM-7","CM-8","RA-5","SI-4","SI-7","SI-10"]],
+"T1127.001":[
+"MSBuild",
+["CM-2","CM-6","CM-8","RA-5","SI-4"]],
+"T1127.002":[
+"ClickOnce",
+["AC-17","CM-2","CM-6","CM-7","CM-8","RA-5","SC-18","SI-4","SI-7","SI-10"]],
+"T1129":[
+"Shared Modules",
+["CM-2","CM-7","SI-3","SI-4","SI-7","SI-10"]],
+"T1132":[
+"Data Encoding",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1132.001":[
+"Standard Encoding",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1132.002":[
+"Non-Standard Encoding",
+["AC-4","CA-7","CM-2","CM-6","SC-7","SI-3","SI-4"]],
+"T1133":[
+"External Remote Services",
+["AC-3","AC-4","AC-6","AC-7","AC-17","AC-20","CM-2","CM-6","CM-7","CM-8","IA-2","IA-5","RA-5","SC-7","SC-46","SI-4","SI-7"]],
+"T1134":[
+"Access Token Manipulation",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2","IA-13"]],
+"T1134.001":[
+"Token Impersonation/Theft",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2","IA-13"]],
+"T1134.002":[
+"Create Process with Token",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2"]],
+"T1134.003":[
+"Make and Impersonate Token",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2","IA-13"]],
+"T1134.005":[
+"SID-History Injection",
+["AC-3","AC-4","AC-5","AC-6","AC-20","CM-2","CM-6","IA-13","SA-4","SA-8","SA-11","SA-17","SC-3"]],
+"T1135":[
+"Network Share Discovery",
+["CM-6","CM-7","SI-4"]],
+"T1136":[
+"Create Account",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-20","CM-5","CM-6","CM-7","IA-2","IA-5","SC-7","SC-46","SI-4","SI-7"]],
+"T1136.001":[
+"Local Account",
+["AC-2","AC-3","AC-5","AC-6","AC-20","CM-5","CM-6","IA-2","IA-5","SI-4","SI-7"]],
+"T1136.002":[
+"Domain Account",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-20","CM-5","CM-6","CM-7","IA-2","IA-5","SC-7","SC-46","SI-4","SI-7"]],
+"T1136.003":[
+"Cloud Account",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-20","CM-5","CM-6","CM-7","IA-2","IA-5","SC-7","SI-4","SI-7"]],
+"T1137":[
+"Office Application Startup",
+["AC-6","AC-10","AC-17","CM-2","CM-6","CM-8","RA-5","SC-18","SC-44","SI-2","SI-3","SI-4","SI-8"]],
+"T1137.001":[
+"Office Template Macros",
+["AC-6","CM-2","CM-6","CM-8","RA-5","SC-18","SC-44","SI-3","SI-4","SI-8"]],
+"T1137.002":[
+"Office Test",
+["AC-6","AC-10","AC-14","AC-17","CM-2","CM-5","CM-6","SC-18","SC-44","SI-8"]],
+"T1137.003":[
+"Outlook Forms",
+["AC-6","CM-2","CM-6","SC-18","SC-44","SI-2","SI-8"]],
+"T1137.004":[
+"Outlook Home Page",
+["AC-6","CM-2","CM-6","SC-18","SC-44","SI-2","SI-8"]],
+"T1137.005":[
+"Outlook Rules",
+["AC-6","CM-2","CM-6","SC-18","SC-44","SI-2","SI-8"]],
+"T1137.006":[
+"Add-ins",
+["AC-6","CM-2","CM-6","SC-18","SC-44","SI-8"]],
+"T1176":[
+"Browser Extensions",
+["AC-6","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-11","RA-5","SC-7","SI-3","SI-4","SI-7","SI-10"]],
+"T1185":[
+"Browser Session Hijacking",
+["AC-2","AC-3","AC-5","AC-6","AC-10","AC-12","CA-7","CM-2","CM-5","IA-2","SC-23","SI-3","SI-4","SI-7"]],
+"T1187":[
+"Forced Authentication",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-4","SI-10","SI-15"]],
+"T1189":[
+"Drive-by Compromise",
+["AC-4","AC-6","CA-7","CM-2","CM-6","CM-8","SA-22","SC-2","SC-3","SC-7","SC-18","SC-29","SC-30","SC-39","SI-2","SI-3","SI-4","SI-7"]],
+"T1190":[
+"Exploit Public-Facing Application",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-2","CA-7","CM-5","CM-6","CM-7","CM-8","IA-2","IA-8","RA-5","RA-10","SA-8","SC-2","SC-3","SC-7","SC-18","SC-29","SC-30","SC-39","SC-46","SI-2","SI-3","SI-4","SI-7","SI-10"]],
+"T1195":[
+"Supply Chain Compromise",
+["AC-2","AC-3","AC-6","CA-2","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","CM-11","RA-5","RA-10","SA-22","SI-2","SI-3","SI-4","SI-7","SR-4","SR-5","SR-11"]],
+"T1195.001":[
+"Compromise Software Dependencies and Development Tools",
+["CA-2","CA-7","CM-5","CM-6","CM-7","CM-11","RA-5","RA-10","SA-10","SA-11","SA-15","SA-22","SI-2","SI-4","SI-7","SR-4","SR-5","SR-11"]],
+"T1195.002":[
+"Compromise Software Supply Chain",
+["CA-2","CA-7","CM-7","CM-11","RA-5","RA-10","SA-22","SI-2","SR-4","SR-5","SR-11"]],
+"T1195.003":[
+"Compromise Hardware Supply Chain",
+["CM-2","CM-3","CM-5","CM-8","IA-7","RA-9","SA-10","SA-11","SC-34","SI-2","SI-7","SR-4","SR-5","SR-11"]],
+"T1197":[
+"BITS Jobs",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-5","CM-6","CM-7","IA-2","SC-7","SI-4","SI-10","SI-15"]],
+"T1199":[
+"Trusted Relationship",
+["AC-3","AC-4","AC-6","AC-8","CM-6","CM-7","SC-7","SC-46"]],
+"T1200":[
+"Hardware Additions",
+["AC-3","AC-6","AC-20","MP-7","SC-41"]],
+"T1201":[
+"Password Policy Discovery",
+["CA-7","CM-2","CM-6","SI-3","SI-4"]],
+"T1203":[
+"Exploitation for Client Execution",
+["AC-4","AC-6","CA-7","CM-8","SC-2","SC-3","SC-7","SC-18","SC-29","SC-30","SC-39","SC-44","SI-2","SI-3","SI-4","SI-7"]],
+"T1204":[
+"User Execution",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-44","SI-2","SI-3","SI-4","SI-7","SI-8","SI-10"]],
+"T1204.001":[
+"Malicious Link",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-44","SI-2","SI-3","SI-4","SI-8"]],
+"T1204.002":[
+"Malicious File",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-44","SI-3","SI-4","SI-7","SI-8","SI-10"]],
+"T1204.003":[
+"Malicious Image",
+["AC-4","CA-7","CM-2","CM-6","CM-7","RA-5","SC-7","SC-44","SI-2","SI-3","SI-4","SI-7","SI-8","SR-4","SR-5","SR-11"]],
+"T1205":[
+"Traffic Signaling",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-4","SI-15"]],
+"T1205.001":[
+"Port Knocking",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-4","SI-15"]],
+"T1205.002":[
+"Socket Filters",
+["AC-4","SI-4"]],
+"T1210":[
+"Exploitation of Remote Services",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-2","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-8","RA-5","RA-10","SC-2","SC-3","SC-7","SC-18","SC-26","SC-29","SC-30","SC-35","SC-39","SC-46","SI-2","SI-3","SI-4","SI-5","SI-7"]],
+"T1211":[
+"Exploitation for Defense Evasion",
+["AC-4","AC-6","CA-7","CM-2","CM-6","CM-8","RA-5","RA-10","SC-2","SC-3","SC-7","SC-18","SC-26","SC-29","SC-30","SC-35","SC-39","SI-2","SI-3","SI-4","SI-5","SI-7"]],
+"T1212":[
+"Exploitation for Credential Access",
+["AC-2","AC-4","AC-6","CA-7","CM-2","CM-6","CM-8","IA-2","IA-5","RA-5","RA-10","SC-2","SC-3","SC-7","SC-18","SC-26","SC-30","SC-35","SC-39","SI-2","SI-3","SI-4","SI-5","SI-7"]],
+"T1213":[
+"Data from Information Repositories",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","AC-17","AC-21","AC-23","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","IA-8","RA-5","SC-28","SC-37","SI-4","SI-7"]],
+"T1213.001":[
+"Confluence",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","AC-17","AC-21","AC-23","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","IA-8","RA-5","SC-28","SI-4","SI-7"]],
+"T1213.002":[
+"Sharepoint",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","AC-17","AC-21","AC-23","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","IA-8","RA-5","SC-28","SI-4","SI-7"]],
+"T1213.003":[
+"Code Repositories",
+["AC-2","AC-3","AC-5","AC-6","CA-7","IA-2","IA-9","RA-5","SA-3","SA-8","SA-10","SA-11","SA-15","SI-2"]],
+"T1213.004":[
+"Customer Relationship Management Software",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","AC-21","AC-23","CA-7","CM-6","CM-7","IA-2","IA-4","IA-8","SC-28","SI-4","SI-7","SI-12"]],
+"T1213.005":[
+"Messaging Applications",
+["AC-2","AC-3","AC-4","AC-6","AC-16","AC-17","AC-21","AC-23","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","IA-8","RA-5","SC-28","SC-37","SI-2","SI-4","SI-7"]],
+"T1216":[
+"System Script Proxy Execution",
+["CM-2","CM-6","CM-7","SI-4","SI-7","SI-10"]],
+"T1216.001":[
+"PubPrn",
+["CM-2","CM-6","CM-7","SI-4","SI-7","SI-10"]],
+"T1216.002":[
+"SyncAppvPublishingServer",
+["CM-2","CM-6","CM-7","SI-7"]],
+"T1218":[
+"System Binary Proxy Execution",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","CM-11","IA-2","RA-5","SC-7","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.001":[
+"Compiled HTML File",
+["CM-2","CM-6","CM-7","CM-11","SC-18","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.002":[
+"Control Panel",
+["AC-3","CA-7","CM-2","CM-6","CM-7","CM-11","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.003":[
+"CMSTP",
+["CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.004":[
+"InstallUtil",
+["CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.005":[
+"Mshta",
+["CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.007":[
+"Msiexec",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-6","CM-7","IA-2"]],
+"T1218.008":[
+"Odbcconf",
+["CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.009":[
+"Regsvcs/Regasm",
+["CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.010":[
+"Regsvr32",
+["CA-7","SI-4","SI-7","SI-10"]],
+"T1218.011":[
+"Rundll32",
+["CA-7","SI-4","SI-7","SI-10"]],
+"T1218.012":[
+"Verclsid",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SC-7","SI-3","SI-4","SI-7","SI-10","SI-15","SI-16"]],
+"T1218.013":[
+"Mavinject",
+["CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.014":[
+"MMC",
+["CM-2","CM-6","CM-7","CM-8","CM-11","RA-5","SI-3","SI-4","SI-7","SI-10","SI-16"]],
+"T1218.015":[
+"Electron Applications",
+["AC-2","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","RA-5","SC-7","SC-18","SC-34","SI-3","SI-4","SI-7","SI-10","SI-15","SI-16"]],
+"T1219":[
+"Remote Access Software",
+["AC-3","AC-4","AC-17","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4","SI-7","SI-10","SI-15"]],
+"T1220":[
+"XSL Script Processing",
+["CM-2","CM-6","CM-7","SI-4","SI-7","SI-10"]],
+"T1221":[
+"Template Injection",
+["CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SC-7","SC-44","SI-2","SI-3","SI-4","SI-7","SI-8","SI-10"]],
+"T1222":[
+"File and Directory Permissions Modification",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CA-7","CM-5","CM-6","IA-2","SI-4","SI-7"]],
+"T1222.001":[
+"Windows File and Directory Permissions Modification",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CA-7","CM-5","CM-6","IA-2","SI-4","SI-7"]],
+"T1222.002":[
+"Linux and Mac File and Directory Permissions Modification",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CA-7","CM-5","CM-6","IA-2","SI-4","SI-7"]],
+"T1482":[
+"Domain Trust Discovery",
+["AC-4","CM-2","CM-6","CM-7","RA-5","SA-8","SA-17","SC-7","SC-46"]],
+"T1484":[
+"Domain or Tenant Policy Modification",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-5","CM-6","CM-7","IA-2","RA-5","SI-4"]],
+"T1485":[
+"Data Destruction",
+["AC-3","AC-6","CM-2","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1485.001":[
+"Lifecycle-Triggered Deletion",
+["AC-2","AC-3","AC-6","CP-9","CP-10","SI-7"]],
+"T1486":[
+"Data Encrypted for Impact",
+["AC-3","AC-6","CM-2","CP-2","CP-6","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1489":[
+"Service Stop",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-5","CM-6","CM-7","IA-2","SC-7","SC-37","SC-46","SI-4"]],
+"T1490":[
+"Inhibit System Recovery",
+["AC-2","AC-3","AC-6","CM-2","CM-6","CM-7","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1491":[
+"Defacement",
+["AC-3","AC-6","CM-2","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1491.001":[
+"Internal Defacement",
+["AC-3","AC-6","CM-2","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1491.002":[
+"External Defacement",
+["AC-3","AC-6","CM-2","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1495":[
+"Firmware Corruption",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-3","CM-5","CM-6","CM-8","IA-2","IA-7","RA-9","SA-10","SA-11","SI-2","SI-7"]],
+"T1496.003":[
+"SMS Pumping",
+["SC-5"]],
+"T1498":[
+"Network Denial of Service",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-10","SI-15"]],
+"T1498.001":[
+"Direct Network Flood",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-10","SI-15"]],
+"T1498.002":[
+"Reflection Amplification",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-10","SI-15"]],
+"T1499":[
+"Endpoint Denial of Service",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-4","SI-10","SI-15"]],
+"T1499.001":[
+"OS Exhaustion Flood",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-4","SI-10","SI-15"]],
+"T1499.002":[
+"Service Exhaustion Flood",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-4","SI-10","SI-15"]],
+"T1499.003":[
+"Application Exhaustion Flood",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-4","SI-10","SI-15"]],
+"T1499.004":[
+"Application or System Exploitation",
+["AC-3","AC-4","CA-7","CM-6","CM-7","SC-7","SI-4","SI-10","SI-15"]],
+"T1505":[
+"Server Software Component",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CM-2","CM-5","CM-6","CM-8","CM-11","IA-2","RA-5","SA-10","SA-11","SC-16","SI-4","SI-7","SI-14","SR-4","SR-5","SR-11"]],
+"T1505.001":[
+"SQL Stored Procedures",
+["CM-2","CM-6","CM-8","CM-11","RA-5","SA-10","SA-11","SI-7","SI-14","SR-4","SR-5","SR-11"]],
+"T1505.002":[
+"Transport Agent",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CM-2","CM-5","CM-6","CM-8","CM-11","IA-2","RA-5","SA-10","SA-11","SC-16","SI-4","SI-7","SI-14","SR-4","SR-5","SR-11"]],
+"T1505.003":[
+"Web Shell",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-6","RA-5","SI-4"]],
+"T1505.004":[
+"IIS Components",
+["AC-3","AC-4","AC-6","AC-17","CM-2","CM-6","CM-7","CM-8","CM-11","IA-2","RA-5","SA-10","SA-11","SC-7","SI-3","SI-4","SI-7","SI-14","SI-16","SR-4","SR-5","SR-11"]],
+"T1505.005":[
+"Terminal Services DLL",
+["AC-2","AC-3","AC-5","AC-6","AC-12","AC-17","AC-20","CM-2","CM-6","RA-5","SI-4"]],
+"T1521.003":[
+"SSL Pinning",
+["SC-12"]],
+"T1525":[
+"Implant Internal Image",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-6","CM-7","IA-2","IA-9","RA-5","SI-2","SI-3","SI-4","SI-7"]],
+"T1528":[
+"Steal Application Access Token",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-10","CA-7","CM-2","CM-5","CM-6","IA-2","IA-4","IA-5","IA-8","IA-13","RA-5","SA-11","SA-15","SI-4"]],
+"T1530":[
+"Data from Cloud Storage",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-7","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-3","IA-4","IA-5","IA-6","IA-8","RA-5","SC-4","SC-7","SC-28","SI-4","SI-7","SI-10","SI-12","SI-15"]],
+"T1535":[
+"Unused/Unsupported Cloud Regions",
+["SC-23"]],
+"T1537":[
+"Transfer Data to Cloud Account",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","AC-17","AC-20","CA-7","CM-5","CM-6","CM-7","IA-2","IA-3","IA-4","IA-8","SC-7","SI-4","SI-10","SI-15"]],
+"T1538":[
+"Cloud Service Dashboard",
+["AC-2","AC-3","AC-5","AC-6","IA-2","IA-8"]],
+"T1539":[
+"Steal Web Session Cookie",
+["AC-3","AC-6","AC-20","CA-7","CM-2","CM-6","IA-2","IA-5","SI-3","SI-4"]],
+"T1542":[
+"Pre-OS Boot",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-3","CM-5","CM-6","CM-8","IA-2","IA-7","IA-8","RA-9","SA-10","SA-11","SC-7","SC-34","SI-2","SI-7"]],
+"T1542.001":[
+"System Firmware",
+["AC-2","AC-3","AC-5","AC-6","CM-3","CM-5","CM-6","CM-8","IA-2","IA-7","IA-8","RA-9","SA-10","SA-11","SC-34","SI-2","SI-7"]],
+"T1542.003":[
+"Bootkit",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-3","CM-5","CM-6","CM-8","IA-2","IA-7","IA-8","RA-9","SA-10","SA-11","SC-34","SI-2","SI-7"]],
+"T1542.004":[
+"ROMMONkit",
+["AC-3","AC-6","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-7","RA-5","RA-9","SA-10","SA-11","SC-7","SC-34","SI-2","SI-4","SI-7"]],
+"T1542.005":[
+"TFTP Boot",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-7","IA-8","RA-5","RA-9","SA-10","SA-11","SC-7","SC-34","SI-2","SI-4","SI-7"]],
+"T1543":[
+"Create or Modify System Process",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-11","IA-2","IA-4","RA-5","SA-22","SI-3","SI-4","SI-7","SI-16"]],
+"T1543.001":[
+"Launch Agent",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-11","IA-2"]],
+"T1543.002":[
+"Systemd Service",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-3","CM-5","CM-6","CM-11","IA-2","SA-22","SI-3","SI-4","SI-7","SI-16"]],
+"T1543.003":[
+"Windows Service",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-11","IA-2"]],
+"T1543.004":[
+"Launch Daemon",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-11","IA-2"]],
+"T1543.005":[
+"Container Service",
+["AC-2","AC-3","AC-5","AC-6","IA-2"]],
+"T1546":[
+"Event Triggered Execution",
+["AC-2","AC-3","AC-6","CM-2","CM-3","CM-6","IA-9","SI-2","SI-7"]],
+"T1546.002":[
+"Screensaver",
+["CM-2","CM-6","CM-7","CM-8","RA-5","SI-3","SI-4","SI-7","SI-10"]],
+"T1546.003":[
+"Windows Management Instrumentation Event Subscription",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","IA-2","SI-3","SI-4","SI-14"]],
+"T1546.004":[
+"Unix Shell Configuration Modification",
+["AC-3","AC-6","CA-7","CM-2","CM-6","SI-3","SI-4","SI-7"]],
+"T1546.006":[
+"LC_LOAD_DYLIB Addition",
+["CM-2","CM-6","CM-7","CM-8","IA-9","SI-2","SI-3","SI-4","SI-7","SI-10","SR-4","SR-5","SR-11"]],
+"T1546.008":[
+"Accessibility Features",
+["CM-6","CM-7","CM-10","SI-4","SI-7","SI-10"]],
+"T1546.009":[
+"AppCert DLLs",
+["CM-7","SI-7","SI-10"]],
+"T1546.010":[
+"AppInit DLLs",
+["CM-2","CM-7","SI-2","SI-7","SI-10"]],
+"T1546.011":[
+"Application Shimming",
+["AC-6","SI-2"]],
+"T1546.013":[
+"PowerShell Profile",
+["AC-3","AC-6","CA-7","CM-2","CM-6","CM-10","IA-9","SI-3","SI-4","SI-7"]],
+"T1546.014":[
+"Emond",
+["CM-2","CM-6","CM-8","RA-5","SI-3","SI-4"]],
+"T1546.016":[
+"Installer Packages",
+["AC-6","CA-7","CM-5","CM-6","SI-2","SI-3","SI-4"]],
+"T1547.002":[
+"Authentication Package",
+["CM-6","SC-39","SI-3","SI-4","SI-7"]],
+"T1547.003":[
+"Time Providers",
+["AC-3","AC-4","AC-6","AC-17","CA-7","CM-2","CM-5","CM-6","SI-4","SI-7"]],
+"T1547.004":[
+"Winlogon Helper DLL",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CM-5","CM-7","IA-2","SI-4","SI-7","SI-10","SI-14","SI-16"]],
+"T1547.005":[
+"Security Support Provider",
+["CM-6","SC-39","SI-3","SI-4","SI-7"]],
+"T1547.006":[
+"Kernel Modules and Extensions",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","CM-7","IA-2","IA-4","IA-8","RA-5","SI-2","SI-3","SI-4","SI-7","SI-10","SI-14","SI-16"]],
+"T1547.007":[
+"Re-opened Applications",
+["AC-3","AC-16","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","RA-5","SI-3","SI-4"]],
+"T1547.008":[
+"LSASS Driver",
+["CM-2","CM-6","RA-5","SC-39","SI-3","SI-4","SI-7"]],
+"T1547.009":[
+"Shortcut Modification",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CM-5","CM-6","CM-7","IA-2","SI-3","SI-4"]],
+"T1547.012":[
+"Print Processors",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CM-5","IA-2","SI-4"]],
+"T1547.013":[
+"XDG Autostart Entries",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CA-7","CM-2","CM-3","CM-5","CM-6","CM-11","IA-2","SI-3","SI-4","SI-7"]],
+"T1548":[
+"Abuse Elevation Control Mechanism",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","RA-5","SC-18","SC-34","SI-2","SI-3","SI-4","SI-7","SI-12","SI-16"]],
+"T1548.001":[
+"Setuid and Setgid",
+["CM-6","CM-7","SI-4"]],
+"T1548.002":[
+"Bypass User Account Control",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-6","IA-2","RA-5","SI-2","SI-4"]],
+"T1548.003":[
+"Sudo and Sudo Caching",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","RA-5","SI-4"]],
+"T1548.004":[
+"Elevated Execution with Prompt",
+["CM-2","CM-6","CM-7","CM-8","SC-18","SC-34","SI-3","SI-4","SI-7","SI-12","SI-16"]],
+"T1548.005":[
+"Temporary Elevated Cloud Access",
+["AC-2","AC-3","AC-6","CM-5"]],
+"T1548.006":[
+"TCC Manipulation",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","RA-5","SI-2","SI-3","SI-4","SI-7","SI-10"]],
+"T1550":[
+"Use Alternate Authentication Material",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2"]],
+"T1550.001":[
+"Application Access Token",
+["AC-16","AC-17","AC-19","AC-20","CM-2","CM-6","CM-10","CM-11","IA-2","IA-4","SC-8","SC-28","SI-4","SI-7","SI-12"]],
+"T1550.002":[
+"Pass the Hash",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","IA-2","SI-2"]],
+"T1550.003":[
+"Pass the Ticket",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","SI-4"]],
+"T1550.004":[
+"Web Session Cookie",
+["SC-8","SC-23","SI-7"]],
+"T1552":[
+"Unsecured Credentials",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-3","IA-4","IA-5","RA-5","SA-11","SA-15","SC-4","SC-7","SC-12","SC-28","SI-2","SI-4","SI-7","SI-10","SI-12","SI-15"]],
+"T1552.001":[
+"Credentials In Files",
+["AC-2","AC-4","AC-5","AC-6","CA-7","CM-2","CM-6","IA-2","IA-5","RA-5","SA-11","SA-15","SC-4","SC-7","SC-12","SC-28","SI-4"]],
+"T1552.002":[
+"Credentials in Registry",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","RA-5","SA-11","SA-15","SC-4","SC-12","SC-28","SI-4"]],
+"T1552.003":[
+"Bash History",
+["CM-6","CM-7","SC-28","SI-4"]],
+"T1552.004":[
+"Private Keys",
+["AC-2","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","IA-2","IA-5","RA-5","SA-11","SA-15","SC-4","SC-7","SC-12","SC-28","SI-4","SI-7","SI-12"]],
+"T1552.005":[
+"Cloud Instance Metadata API",
+["AC-3","AC-4","AC-16","AC-17","AC-20","CA-7","CM-6","CM-7","IA-3","IA-4","SC-7","SI-4","SI-10","SI-15"]],
+"T1552.006":[
+"Group Policy Preferences",
+["AC-2","AC-5","AC-6","CM-2","CM-6","IA-2","IA-5","RA-5","SA-11","SA-15","SI-2","SI-4"]],
+"T1552.007":[
+"Container API",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-17","AC-23","CM-5","CM-6","CM-7","IA-2","SC-7","SC-8","SC-46"]],
+"T1552.008":[
+"Chat Messages",
+["AC-4","SI-4"]],
+"T1553":[
+"Subvert Trust Controls",
+["AC-2","AC-3","AC-6","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","CM-10","IA-7","IA-9","RA-9","SA-10","SA-11","SC-34","SI-2","SI-4","SI-7","SI-10"]],
+"T1553.001":[
+"Gatekeeper Bypass",
+["CM-2","CM-6","CM-7","SI-4","SI-7","SI-10"]],
+"T1553.003":[
+"SIP and Trust Provider Hijacking",
+["AC-3","AC-6","CA-7","CM-2","CM-6","CM-7","SI-3","SI-4","SI-7","SI-10"]],
+"T1553.004":[
+"Install Root Certificate",
+["CM-6","CM-7","CM-10","IA-9","SC-20","SI-4"]],
+"T1553.005":[
+"Mark-of-the-Web Bypass",
+["CM-2","CM-6","CM-7","SI-4","SI-7","SI-10"]],
+"T1553.006":[
+"Code Signing Policy Modification",
+["AC-6","CM-2","CM-3","CM-5","CM-7","CM-8","IA-7","RA-9","SA-10","SA-11","SC-34","SI-2","SI-7"]],
+"T1554":[
+"Compromise Host Software Binary",
+["CM-2","CM-5","CM-6","IA-9","SI-3","SI-7","SR-4","SR-5","SR-11"]],
+"T1555":[
+"Credentials from Password Stores",
+["AC-3","AC-6","AC-20","CA-7","CM-3","IA-5","SI-2","SI-4"]],
+"T1555.001":[
+"Keychain",
+["CA-7","IA-5","SI-4"]],
+"T1555.002":[
+"Securityd Memory",
+["AC-3","AC-6","CA-7","IA-5","SI-4"]],
+"T1555.004":[
+"Windows Credential Manager",
+["CM-2","CM-6","CM-7","IA-5","SI-4"]],
+"T1555.005":[
+"Password Managers",
+["AC-2","AC-3","CM-2","CM-6","IA-2","IA-5","SI-2","SI-4"]],
+"T1555.006":[
+"Cloud Secrets Management Stores",
+["AC-2","AC-3","AC-6","CM-7"]],
+"T1556":[
+"Modify Authentication Process",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-5","IA-13","SC-39","SI-4","SI-7"]],
+"T1556.001":[
+"Domain Controller Authentication",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CA-7","CM-5","CM-6","IA-2","IA-5","SC-39","SI-4","SI-7"]],
+"T1556.002":[
+"Password Filter DLL",
+["CM-6","CM-7","SI-4"]],
+"T1556.003":[
+"Pluggable Authentication Modules",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CM-5","CM-6","IA-2","IA-5","SI-4","SI-7"]],
+"T1556.004":[
+"Network Device Authentication",
+["AC-2","AC-3","AC-5","AC-6","AC-7","AC-20","CM-2","CM-5","CM-6","IA-2","IA-5","SI-4","SI-7"]],
+"T1556.005":[
+"Reversible Encryption",
+["AC-2","AC-5","AC-6","IA-5"]],
+"T1556.006":[
+"Multi-Factor Authentication",
+["AC-2","AC-3","AC-6","IA-2","IA-11","IA-13"]],
+"T1556.007":[
+"Hybrid Identity",
+["AC-2","AC-3","AC-6","IA-2","IA-11","IA-13"]],
+"T1556.008":[
+"Network Provider DLL",
+["AC-3","AC-6","CM-2","CM-3","CM-5","CM-6","CM-7","SI-4","SI-7"]],
+"T1556.009":[
+"Conditional Access Policies",
+["AC-2","AC-3","AC-5","AC-6","AC-16","CM-5","CM-6","CM-7","CM-8","IA-2","IA-5","IA-13","SI-4","SI-7"]],
+"T1557":[
+"Adversary-in-the-Middle",
+["AC-3","AC-4","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SC-4","SC-7","SC-8","SC-23","SC-46","SI-3","SI-4","SI-7","SI-10","SI-12","SI-15"]],
+"T1557.001":[
+"LLMNR/NBT-NS Poisoning and SMB Relay",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","CM-8","SC-7","SC-8","SC-23","SC-46","SI-3","SI-4","SI-10","SI-15"]],
+"T1557.002":[
+"ARP Cache Poisoning",
+["AC-3","AC-4","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CM-7","CM-8","SC-4","SC-7","SC-8","SC-23","SI-3","SI-4","SI-7","SI-10","SI-12","SI-15"]],
+"T1557.003":[
+"DHCP Spoofing",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","CM-8","SC-7","SC-8","SC-23","SC-46","SI-3","SI-4","SI-10","SI-15"]],
+"T1557.004":[
+"Evil Twin",
+["AC-3","AC-4","AC-18","AC-19","CA-7","CM-2","CM-6","SC-7","SC-8","SC-13","SC-23","SC-40","SC-46","SI-4","SI-7","SI-12"]],
+"T1558":[
+"Steal or Forge Kerberos Tickets",
+["AC-2","AC-3","AC-5","AC-6","AC-16","AC-17","AC-18","AC-19","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","SC-4","SI-3","SI-4","SI-7","SI-12"]],
+"T1558.001":[
+"Golden Ticket",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","CM-6","IA-2","IA-5"]],
+"T1558.002":[
+"Silver Ticket",
+["AC-2","AC-3","AC-5","AC-6","AC-16","AC-17","AC-18","AC-19","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","SC-4","SI-3","SI-4","SI-7","SI-12"]],
+"T1558.003":[
+"Kerberoasting",
+["AC-2","AC-3","AC-5","AC-6","AC-16","AC-17","AC-18","AC-19","CA-7","CM-2","CM-5","CM-6","IA-2","IA-5","SC-4","SI-3","SI-4","SI-7","SI-12"]],
+"T1558.004":["AS-REP Roasting",
+["AC-2","AC-3","AC-16","AC-17","AC-18","AC-19","CA-7","CM-2","CM-6","IA-2","IA-5","RA-5","SA-11","SA-15","SC-4","SI-3","SI-4","SI-7","SI-12"]],
+"T1558.005":[
+"Ccache Files",
+["AC-2","AC-3","AC-6","CA-7","IA-2","IA-5","SC-4","SI-4","SI-7","SI-12"]],
+"T1559":[
+"Inter-Process Communication",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-5","CM-6","CM-7","CM-8","CM-10","IA-2","RA-5","SC-3","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1559.001":[
+"Component Object Model",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-5","CM-6","IA-2","SC-3","SC-7","SC-18","SI-3"]],
+"T1559.002":[
+"Dynamic Data Exchange",
+["AC-4","AC-6","CM-2","CM-6","CM-7","CM-8","CM-10","RA-5","SC-3","SC-7","SC-18","SI-2","SI-3","SI-4"]],
+"T1559.003":[
+"XPC Services",
+["CM-5","CM-6","CM-7","SA-8","SA-10","SA-11","SI-4"]],
+"T1560":[
+"Archive Collected Data",
+["CM-2","RA-5","SC-7","SI-3","SI-4"]],
+"T1560.001":[
+"Archive via Utility",
+["CM-2","RA-5","SC-7","SI-3","SI-4"]],
+"T1561":[
+"Disk Wipe",
+["AC-3","AC-6","CM-2","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1561.001":[
+"Disk Content Wipe",
+["AC-3","AC-6","CM-2","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1561.002":[
+"Disk Structure Wipe",
+["AC-3","AC-6","CM-2","CP-2","CP-7","CP-9","CP-10","SI-3","SI-4","SI-7"]],
+"T1562":[
+"Impair Defenses",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-4","RA-5","SC-8","SI-3","SI-4","SI-7"]],
+"T1562.001":[
+"Disable or Modify Tools",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","SI-3","SI-4","SI-7"]],
+"T1562.002":[
+"Disable Windows Event Logging",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","SI-3","SI-4","SI-7"]],
+"T1562.003":[
+"Impair Command History Logging",
+["CM-2","CM-6","CM-7","SI-4"]],
+"T1562.004":[
+"Disable or Modify System Firewall",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","SI-3","SI-4","SI-7"]],
+"T1562.006":[
+"Indicator Blocking",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","CM-10","IA-2","IA-9","SC-8","SC-23","SI-3","SI-4","SI-7"]],
+"T1562.007":[
+"Disable or Modify Cloud Firewall",
+["AC-2","AC-3","AC-5","AC-6","CM-5","IA-2"]],
+"T1562.008":[
+"Disable or Modify Cloud Logs",
+["AC-2","AC-3","AC-5","AC-6","CM-3","CM-5","IA-2"]],
+"T1562.009":[
+"Safe Mode Boot",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-6","CM-7","CM-10","IA-2","IA-9","SC-8","SC-23","SI-7"]],
+"T1562.010":[
+"Downgrade Attack",
+["CM-2","CM-6","CM-7","RA-5","SC-8","SI-4","SI-7"]],
+"T1562.011":[
+"Spoof Security Alerting",
+["CM-5","CM-6","SI-3","SI-4","SI-7"]],
+"T1562.012":[
+"Disable or Modify Linux Audit System",
+["AC-2","AC-3","AC-6","CM-3","CM-5","CM-6","SI-4","SI-7"]],
+"T1563":[
+"Remote Service Session Hijacking",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-12","AC-17","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-4","IA-6","RA-5","SC-7","SC-46","SI-4"]],
+"T1563.001":[
+"SSH Hijacking",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","IA-5","RA-5","SC-12","SC-23","SI-4"]],
+"T1563.002":[
+"RDP Hijacking",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-11","AC-12","AC-17","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","RA-5","SC-7","SC-46","SI-4"]],
+"T1564.002":[
+"Hidden Users",
+["CM-6","CM-7","SI-4"]],
+"T1564.003":[
+"Hidden Window",
+["CM-7","SI-7","SI-10"]],
+"T1564.004":[
+"NTFS File Attributes",
+["AC-3","AC-16","CA-7","SI-3","SI-4","SI-7"]],
+"T1564.006":[
+"Run Virtual Instance",
+["CM-2","CM-6","CM-7","CM-8","SI-4","SI-7","SI-10"]],
+"T1564.007":[
+"VBA Stomping",
+["CM-2","CM-6","CM-8","SI-4"]],
+"T1564.008":[
+"Email Hiding Rules",
+["AC-4","CM-3","CM-5","CM-7","SI-3","SI-4","SI-7"]],
+"T1564.009":[
+"Resource Forking",
+["CM-2","CM-6","CM-7","CM-11","SA-10","SC-4","SC-6","SC-44","SI-3","SI-4","SI-7","SI-10","SI-15"]],
+"T1564.010":[
+"Process Argument Spoofing",
+["CA-7","SI-4","SI-7"]],
+"T1564.012":[
+"File/Path Exclusions",
+["SI-3"]],
+"T1565":[
+"Data Manipulation",
+["AC-3","AC-4","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CM-7","CM-8","CP-6","CP-7","CP-9","CP-10","SC-4","SC-7","SC-28","SC-36","SC-46","SI-4","SI-7","SI-12","SI-16","SI-23"]],
+"T1565.001":[
+"Stored Data Manipulation",
+["AC-3","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CM-8","CP-6","CP-7","CP-9","CP-10","SC-4","SC-7","SC-28","SC-36","SI-4","SI-7","SI-12","SI-16","SI-23"]],
+"T1565.002":[
+"Transmitted Data Manipulation",
+["AC-16","AC-17","AC-18","AC-19","AC-20","CM-2","CM-6","CM-8","SC-4","SI-4","SI-7","SI-12"]],
+"T1565.003":[
+"Runtime Data Manipulation",
+["AC-3","AC-4","CA-7","CM-6","CM-7","CP-9","SC-4","SC-7","SC-28","SC-46","SI-4","SI-7","SI-16"]],
+"T1566":[
+"Phishing",
+["AC-4","CA-7","CM-2","CM-6","IA-9","RA-5","SC-7","SC-20","SC-44","SI-2","SI-3","SI-4","SI-8"]],
+"T1566.001":[
+"Spearphishing Attachment",
+["AC-4","CA-7","CM-2","CM-6","IA-9","SC-7","SC-20","SC-44","SI-2","SI-3","SI-4","SI-8"]],
+"T1566.002":[
+"Spearphishing Link",
+["AC-4","CA-7","CM-2","CM-6","IA-9","SC-7","SC-20","SC-44","SI-3","SI-4","SI-8"]],
+"T1566.003":[
+"Spearphishing via Service",
+["AC-2","AC-4","AC-6","CA-7","SC-7","SC-44","SI-2","SI-3","SI-4","SI-8"]],
+"T1567":[
+"Exfiltration Over Web Service",
+["AC-2","AC-3","AC-4","AC-6","AC-16","AC-20","AC-23","CA-3","CA-7","SA-8","SA-9","SC-7","SC-28","SC-31","SI-3","SI-4","SR-4"]],
+"T1567.001":[
+"Exfiltration to Code Repository",
+["AC-4","AC-20","SC-7"]],
+"T1567.002":[
+"Exfiltration to Cloud Storage",
+["AC-4","AC-20","SC-7"]],
+"T1567.003":[
+"Exfiltration to Text Storage Sites",
+["AC-4","AC-17","SC-7"]],
+"T1567.004":[
+"Exfiltration Over Webhook",
+["AC-4","AC-17","SC-7"]],
+"T1568":[
+"Dynamic Resolution",
+["AC-4","CA-7","SC-7","SC-20","SC-21","SC-22","SI-3","SI-4"]],
+"T1568.002":[
+"Domain Generation Algorithms",
+["AC-4","CA-7","SC-7","SC-20","SC-21","SC-22","SI-3","SI-4"]],
+"T1569":[
+"System Services",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","CM-11","IA-2","SI-3","SI-4","SI-7"]],
+"T1569.001":[
+"Launchctl",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-11","IA-2"]],
+"T1569.002":[
+"Service Execution",
+["AC-2","AC-3","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","SI-3","SI-4","SI-7"]],
+"T1570":[
+"Lateral Tool Transfer",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4","SI-10","SI-15"]],
+"T1571":[
+"Non-Standard Port",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4"]],
+"T1572":[
+"Protocol Tunneling",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SI-3","SI-4","SI-10","SI-15"]],
+"T1573":[
+"Encrypted Channel",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-12","SC-16","SC-23","SI-3","SI-4"]],
+"T1573.001":[
+"Symmetric Cryptography",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-12","SC-16","SC-23","SI-3","SI-4"]],
+"T1573.002":[
+"Asymmetric Cryptography",
+["AC-4","CA-7","CM-2","CM-6","CM-7","SC-7","SC-12","SC-16","SC-23","SI-3","SI-4"]],
+"T1574":[
+"Hijack Execution Flow",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","CM-8","IA-2","RA-5","SI-2","SI-3","SI-4","SI-7","SI-10"]],
+"T1574.001":[
+"DLL Search Order Hijacking",
+["CM-2","CM-6","CM-7","RA-5","SI-3","SI-4","SI-7","SI-10"]],
+"T1574.002":[
+"DLL Side-Loading",
+["SA-3","SA-4","SA-8","SA-10","SA-11","SA-15","SA-16","SA-17","SI-2"]],
+"T1574.004":[
+"Dylib Hijacking",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-6","CM-8","RA-5","SI-3","SI-4","SI-7"]],
+"T1574.005":[
+"Executable Installer File Permissions Weakness",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-5","CM-6","IA-2","RA-5","SI-4"]],
+"T1574.006":[
+"Dynamic Linker Hijacking",
+["CM-6","CM-7","SI-7","SI-10"]],
+"T1574.007":[
+"Path Interception by PATH Environment Variable",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SI-3","SI-4","SI-7","SI-10"]],
+"T1574.008":[
+"Path Interception by Search Order Hijacking",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SI-3","SI-4","SI-7","SI-10"]],
+"T1574.009":[
+"Path Interception by Unquoted Path",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-6","CM-7","CM-8","RA-5","SI-3","SI-4","SI-7","SI-10"]],
+"T1574.010":[
+"Services File Permissions Weakness",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-5","CM-6","IA-2","RA-5","SI-4"]],
+"T1574.011":[
+"Services Registry Permissions Weakness",
+["AC-6","CM-5"]],
+"T1574.012":[
+"COR_PROFILER",
+["AC-2","AC-3","AC-5","AC-6","CM-5","CM-7","IA-2","SI-7","SI-10"]],
+"T1574.013":[
+"KernelCallbackTable",
+["CA-7","CM-2","SI-2","SI-3","SI-4","SI-7","SI-10"]],
+"T1574.014":[
+"AppDomainManager",
+["AC-3","AC-6","CA-7","CM-5","CM-6","CM-7","SI-3","SI-4","SI-7","SI-10"]],
+"T1578":[
+"Modify Cloud Compute Infrastructure",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","IA-2","IA-4","IA-6","RA-5","SI-4"]],
+"T1578.001":[
+"Create Snapshot",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","IA-2","IA-4","IA-6","RA-5","SI-4"]],
+"T1578.002":[
+"Create Cloud Instance",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","IA-2","IA-4","IA-6","RA-5","SI-4"]],
+"T1578.003":[
+"Delete Cloud Instance",
+["AC-2","AC-3","AC-5","AC-6","CM-2","CM-5","IA-2","IA-4","IA-6","RA-5","SI-4"]],
+"T1578.005":[
+"Modify Cloud Compute Configurations",
+["AC-2","AC-3","AC-6","AC-20","CM-3"]],
+"T1580":[
+"Cloud Infrastructure Discovery",
+["AC-2","AC-3","AC-5","AC-6","IA-2"]],
+"T1590.002":[
+"DNS",
+["AC-4","CM-6","CM-7","SC-7","SC-32"]],
+"T1593.003":[
+"Code Repositories",
+["CM-8"]],
+"T1595.003":[
+"Wordlist Scanning",
+["SC-4"]],
+"T1598":[
+"Phishing for Information",
+["AC-4","CA-7","CM-2","CM-6","IA-9","SC-7","SC-20","SC-44","SI-3","SI-4","SI-8"]],
+"T1598.001":[
+"Spearphishing Service",
+["AC-4","CA-7","SC-7","SC-44","SI-3","SI-4","SI-8"]],
+"T1598.002":[
+"Spearphishing Attachment",
+["AC-4","CA-7","CM-2","CM-6","IA-9","SC-7","SC-20","SC-44","SI-3","SI-4","SI-8"]],
+"T1598.003":[
+"Spearphishing Link",
+["AC-4","CA-7","CM-2","CM-6","IA-9","SC-7","SC-20","SC-44","SI-3","SI-4","SI-8"]],
+"T1599":[
+"Network Boundary Bridging",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-5","SC-7","SC-28","SI-4","SI-7","SI-10","SI-15"]],
+"T1599.001":[
+"Network Address Translation Traversal",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CA-7","CM-2","CM-5","CM-6","CM-7","IA-2","IA-5","SC-7","SC-28","SI-4","SI-7","SI-10","SI-15"]],
+"T1601":[
+"Modify System Image",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-5","IA-7","RA-9","SA-10","SA-11","SC-34","SI-2","SI-4","SI-7","SR-4","SR-5","SR-11"]],
+"T1601.001":[
+"Patch System Image",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-5","IA-7","RA-9","SA-10","SA-11","SC-34","SI-2","SI-4","SI-7","SR-4","SR-5","SR-11"]],
+"T1601.002":[
+"Downgrade System Image",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-2","CM-3","CM-5","CM-6","CM-7","CM-8","IA-2","IA-5","IA-7","RA-9","SA-10","SA-11","SC-34","SI-2","SI-4","SI-7","SR-4","SR-5","SR-11"]],
+"T1602":[
+"Data from Configuration Repository",
+["AC-3","AC-4","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CM-7","CM-8","IA-3","IA-4","SC-3","SC-4","SC-7","SC-8","SC-28","SI-3","SI-4","SI-7","SI-10","SI-12","SI-15"]],
+"T1602.001":[
+"SNMP (MIB Dump)",
+["AC-3","AC-4","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CM-7","CM-8","IA-3","IA-4","SC-3","SC-4","SC-7","SC-8","SC-28","SI-3","SI-4","SI-7","SI-10","SI-12","SI-15"]],
+"T1602.002":[
+"Network Device Configuration Dump",
+["AC-3","AC-4","AC-16","AC-17","AC-18","AC-19","AC-20","CA-7","CM-2","CM-6","CM-7","CM-8","IA-3","IA-4","SC-3","SC-4","SC-7","SC-8","SC-28","SI-3","SI-4","SI-7","SI-10","SI-12","SI-15"]],
+"T1606":[
+"Forge Web Credentials",
+["AC-2","AC-3","AC-5","AC-6","IA-13","SC-17","SI-2"]],
+"T1606.001":[
+"Web Cookies",
+["AC-2","AC-3","AC-6","SI-2"]],
+"T1606.002":[
+"SAML Tokens",
+["AC-2","AC-3","AC-6","IA-13"]],
+"T1609":[
+"Container Administration Command",
+["AC-2","AC-3","AC-4","AC-5","AC-6","AC-17","CM-6","CM-7","SC-7","SI-7","SI-10"]],
+"T1610":[
+"Deploy Container",
+["AC-2","AC-3","AC-6","AC-17","CM-6","CM-7","IA-2","SC-7","SI-4"]],
+"T1611":[
+"Escape to Host",
+["AC-2","AC-3","AC-4","AC-5","AC-6","CM-5","CM-6","CM-7","IA-2","SC-2","SC-3","SC-7","SC-34","SC-39","SI-2","SI-3","SI-4","SI-7","SI-16"]],
+"T1612":[
+"Build Image on Host",
+["AC-2","AC-3","AC-6","AC-17","CM-2","CM-6","CM-7","RA-5","SA-11","SC-7","SI-4"]],
+"T1613":[
+"Container and Resource Discovery",
+["AC-2","AC-3","AC-6","AC-17","CM-6","CM-7","IA-2","SC-7","SC-43","SI-4"]],
+"T1619":[
+"Cloud Storage Object Discovery",
+["AC-2","AC-3","AC-5","AC-6","AC-17","CM-5","IA-2"]],
+"T1621":[
+"Multi-Factor Authentication Request Generation",
+["AC-2","AC-6","CM-5","IA-2","IA-3","IA-5","IA-13"]],
+"T1622":[
+"Debugger Evasion",
+["AC-3","AC-4","CA-7","CM-2","CM-6","CM-7","CM-8","SC-7","SC-8","SC-23","SC-46","SI-3","SI-4","SI-10","SI-15"]],
+"T1647":[
+"Plist File Modification",
+["AC-3","AC-6","AC-16","AC-17","CA-7","CM-2","CM-3","CM-5","CM-6","CM-7","SA-8","SA-10","SA-11","SI-4","SI-7"]],
+"T1648":[
+"Serverless Execution",
+["AC-2","AC-3","AC-6","CM-6","CM-7","IA-2","SC-7","SI-4"]],
+"T1649":[
+"Steal or Forge Authentication Certificates",
+["IA-2","IA-5","IA-13"]],
+"T1651":[
+"Cloud Administration Command",
+["AC-2","AC-3","AC-6","AC-17","IA-2","SI-4"]],
+"T1653":[
+"Power Settings",
+["CM-2","CM-3","CM-7","SI-4"]],
+"T1654":[
+"Log Enumeration",
+["AC-2","AC-3","AC-4","AC-6"]],
+"T1657":[
+"Financial Theft",
+["AC-5","AC-6"]],
+"T1659":[
+"Content Injection",
+["AC-4","AC-17","SC-7"]],
+"T1666":[
+"Modify Cloud Resource Hierarchy",
+["CM-3"]]
+}
+}

@@ -11,7 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import (architecture, assets, breach, budget, continuity, contracts, intake, local_ai, models, people, policies, regulations, report as reports, reviews,
+from . import (architecture, assets, attack, backup, breach, budget, continuity, contracts, evidence, intake, local_ai, models, people, policies, refused, regulations, report as reports, reviews,
                risks, second_reader, treatment, work)
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
@@ -33,6 +33,9 @@ def service_tokens():
 async def start(app):
     second_reader.settings()        # a wrong setting should stop the start, not a later request
     data.prepare()
+    backup.daily()
+    refused.prepare()
+    evidence.prepare()
     assets.seed()
     regulations.prepare()
     architecture.prepare()
@@ -74,9 +77,12 @@ def bearer(authorization):
 
 
 def person(authorization: str = Header("")):
-    found = people.who(bearer(authorization))
+    token = bearer(authorization)
+    found, problem = people.who(token)
     if not found:
-        raise HTTPException(401, "wrong or missing token", {"WWW-Authenticate": "Bearer"})
+        if token:
+            refused.count(*problem)
+        raise HTTPException(401, "your token has expired. Ask whoever runs the platform for a new one" if problem[1] == "token has expired" else "wrong or missing token", {"WWW-Authenticate": "Bearer"})
     return found
 
 
@@ -107,7 +113,7 @@ def me(who: Person):
 @app.get("/api/v1/work")
 def waiting_work(who: Person):
     with data.reading() as db:
-        return work.view(db, who)
+        return work.view(db, who, state["mode"])
 
 
 @app.get("/api/v1/assets/profile")
@@ -133,11 +139,15 @@ async def report(request: Request, authorization: str = Header("")):
     """API-03 and API-04. The sender is checked before its message is read."""
     route, given = request.url.path, bearer(authorization).encode()
     owner = next((r for r, token in state["tokens"].items() if token and hmac.compare_digest(token.encode(), given)), None)
+    if owner != route:
+        await run_in_threadpool(refused.count, f"Somebody as {intake.SENDERS[route]}", "wrong route" if owner else "unknown token" if given else "no token")
     require(owner, HTTPStatus.UNAUTHORIZED, "unauthenticated", "Missing or invalid sender token")
     require(owner == route, HTTPStatus.FORBIDDEN, "forbidden", "This sender cannot use this route")
     body = bytearray()
     async for part in request.stream():
         body += part
+        if len(body) > MAX_BODY:
+            await run_in_threadpool(refused.count, intake.SENDERS[route], "message too large")
         require(len(body) <= MAX_BODY, HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "too_large", f"The limit is {MAX_BODY} bytes")
     media = request.headers.get("content-type", "").partition(";")[0].strip().lower()
     status, answer = await run_in_threadpool(state["receiver"].receive, route, media, bytes(body))
@@ -151,13 +161,13 @@ for path in TOKENS:
 @app.get(FINDING_ROUTE)
 def findings(who: Person):
     with data.reading() as db:
-        return intake.findings(db)
+        return [row | {"technique": attack.view(db, row["finding"]["mitre_technique_id"], row["finding"]["target_asset"])} for row in intake.findings(db)]
 
 
 @app.get(ROUTE)
 def incidents(who: Person):
     with data.reading() as db:
-        return intake.incidents(db)
+        return [row | {"technique": attack.view(db, row["incident"]["mitre_technique_id"], row["incident"]["target_asset"])} for row in intake.incidents(db)]
 
 
 async def whole(request):
@@ -436,7 +446,23 @@ def quality(who: Person):
 @app.get("/api/v1/activity")
 def activity(who: allowed("read_activity"), find: str = Query("", max_length=200), limit: int = Query(100, ge=1, le=1000)):
     with data.reading() as db:
-        return data.activity(db, find, limit)
+        return data.activity(db, find, limit) | {"refused": refused.view(db), "backup": backup.newest()}
+
+
+@app.get("/api/v1/evidence")
+def evidence_records(who: Person):
+    with data.reading() as db:
+        return evidence.view(db, state["mode"])
+
+
+@app.post("/api/v1/evidence", status_code=201)
+def add_evidence(entry: evidence.Entry, who: allowed("add_evidence")):
+    return evidence.add(entry, who["name"], state["receiver"])
+
+
+@app.put("/api/v1/evidence/{ref}/decision")
+def decide_evidence(ref: str, change: evidence.Verdict, who: allowed("sign_decisions")):
+    return evidence.decide(ref, change, who["name"], state["mode"])
 
 
 app.mount("/", Screen(directory=Path(__file__).parent / "static", html=True))

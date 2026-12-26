@@ -6,6 +6,16 @@
 
 **Standalone and integrated.** In standalone mode, sample evidence vouches for sample messages. In integrated mode it is switched off, so it can never support a real report. The samples travel through the same HTTP endpoints that Red and Blue will use.
 
+**Evidence needs two people.** A claim by Red or Blue rests on evidence records, by the team's unchanged rules. An analyst enters a record and a CISO confirms it. Records are never edited. A wrong one is withdrawn, but messages accepted earlier stay. For an independent check of a finding, the platform computes the fingerprints itself and refuses a record that could not support the message. Records entered in standalone mode never count in integrated mode.
+
+**Backups.** The copy is made with SQLite's own backup, so the platform can keep running, and it is checked before it counts: complete, ours, and with an intact log. A restore first saves what it replaces, then swaps the content in one step. Logins stay as they are today, because an old copy would let stopped people in again.
+
+**Tokens end after 90 days.** Older logins got 90 days from the update. Refused attempts are counted per hour, and only the first of each kind reaches the log, so nobody can fill it. The token that was tried is never stored.
+
+**Controls against a technique.** The links between ATT&CK techniques and NIST controls come from MITRE's [Mappings Explorer](https://github.com/center-for-threat-informed-defense/mappings-explorer) (© 2024 MITRE, Apache-2.0), reduced to numbers and names. They show what helps in general. The platform never concludes from them that a control failed.
+
+**An outside check of our links.** `grc/evaluate_against.py` compares our links with those of CISO Assistant at commit `d7aaaf1840a790ff628b23633b6c5740229d412e`. Its files are under AGPL-3.0, so they are not copied into this project. Download the three files named in the script from `backend/library/libraries/` to a folder elsewhere and run `python3 -m grc.evaluate_against FOLDER`.
+
 **Logins.** The name in the log comes from the token, never from the request. Only a fingerprint of the token is stored. A fast hash is enough because tokens are 32 random bytes. Names are never reused, so an old entry cannot point to a new person. Red and Blue have service tokens that work only on their own endpoint and open no screen.
 
 **Roles list only rights that exist.** Later steps add rights, such as signing a risk acceptance, together with the feature.

@@ -147,7 +147,7 @@ class Reports(Base):
         self.assertEqual(self.c.post(FINDING_ROUTE, content=b"{}", headers=sent | {"Content-Type": "text/plain"}).status_code, 415)
         self.assertEqual(self.post(ROUTE, "incident-r2.json", BLUE).json()["error"], "revision_gap")
         self.assertEqual((self.get("findings").json(), self.get("incidents").json()), ([], []))
-        self.assertEqual(self.get("activity?find=refused").json()["matching"], 8)      # all but the one that was too large to read
+        self.assertEqual(self.get("activity?find=refused").json()["matching"], 9)
 
     def test_an_asset_added_here_can_be_reported_on(self):
         self.put("web-shop", self.change(version=0, hostname="shop", ip_or_url="10.10.0.90"))

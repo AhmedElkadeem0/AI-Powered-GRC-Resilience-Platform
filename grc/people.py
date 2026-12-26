@@ -1,10 +1,11 @@
 """Who may sign in and what each role may do. The name in the activity log comes from the token and is never typed.
 
-  python3 -m grc.people add "Full Name" ciso     add someone and show their token once
-  python3 -m grc.people renew "Full Name"        replace a lost token
-  python3 -m grc.people disable "Full Name"      stop someone signing in
+  python3 -m grc.people add "Full Name" ciso [days]     add someone and show their token once
+  python3 -m grc.people renew "Full Name" [days]        replace a lost or expired token
+  python3 -m grc.people disable "Full Name"             stop someone signing in
   python3 -m grc.people list
 
+A token works for 90 days unless you give another number, at most 365.
 Roles: admin, analyst, ciso, auditor. Changes work at once, without a restart.
 Use invented names: this platform holds synthetic data only.
 """
@@ -20,7 +21,7 @@ from .team import now
 # Only rights that exist today. Later steps add theirs here.
 ROLES = {
     "admin": ("Administrator", "Keeps the asset inventory", {"edit_assets", "read_activity"}),
-    "analyst": ("GRC analyst", "Adds regulations, reviews mappings, keeps the risk register and runs the response to incidents", {"add_documents", "review_mappings", "edit_risks", "edit_continuity"}),
+    "analyst": ("GRC analyst", "Adds regulations, reviews mappings, keeps the risk register and runs the response to incidents", {"add_documents", "review_mappings", "edit_risks", "edit_continuity", "add_evidence"}),
     "ciso": ("CISO", "Oversees risk, signs risk acceptances and exceptions, and decides conflicts between regulations", {"read_activity", "review_mappings", "decide_conflicts", "edit_risks", "choose_method", "sign_decisions", "edit_continuity"}),
     "auditor": ("Auditor", "Reads everything and changes nothing", {"read_activity"}),
 }
@@ -47,15 +48,22 @@ def find(db, name):
     return next((row for row in db.execute("SELECT * FROM people") if row["name"].casefold() == clean(name).casefold()), None)
 
 
-def add(name, role):
+def length(days):
+    if not str(days).isdecimal() or not 1 <= int(days) <= 365:
+        raise ValueError("a token works for 1 to 365 days")
+    return data.soon(int(days))
+
+
+def add(name, role, days=data.DAYS):
+    until = length(days)
     name, token = clean(name), secrets.token_urlsafe(32)
     if role not in ROLES:
         raise ValueError(f"the role must be one of {', '.join(ROLES)}")
     with data.changing() as db:
         if find(db, name):
             raise ValueError(f"{name} already exists. Names are never reused, so that the log stays clear")
-        db.execute("INSERT INTO people VALUES (?, ?, ?, ?, NULL)", (name, role, digest(token), now()))
-        data.note(db, "Command line", "login added", name, role=role)
+        db.execute("INSERT INTO people (name, role, mark, added_at, expires_at) VALUES (?, ?, ?, ?, ?)", (name, role, digest(token), now(), until))
+        data.note(db, "Command line", "login added", name, role=role, until=until)
     return token
 
 
@@ -68,12 +76,12 @@ def existing(db, name):
     return row["name"]
 
 
-def renew(name):
-    token = secrets.token_urlsafe(32)
+def renew(name, days=data.DAYS):
+    until, token = length(days), secrets.token_urlsafe(32)
     with data.changing() as db:
         name = existing(db, name)
-        db.execute("UPDATE people SET mark = ? WHERE name = ?", (digest(token), name))
-        data.note(db, "Command line", "login token replaced", name)
+        db.execute("UPDATE people SET mark = ?, expires_at = ? WHERE name = ?", (digest(token), until, name))
+        data.note(db, "Command line", "login token replaced", name, until=until)
     return token
 
 
@@ -85,29 +93,34 @@ def disable(name):
 
 
 def who(token):
-    """The person this token belongs to, or None. The lookup uses a hash, so its timing reveals nothing useful."""
+    """The person this token belongs to, and otherwise whose it was and why it is refused. The lookup uses a hash, so its timing reveals nothing useful."""
     with data.reading() as db:
-        row = db.execute("SELECT name, role FROM people WHERE mark = ? AND disabled_at IS NULL", (digest(token),)).fetchone()
-    if row:
-        title, duty, rights = ROLES[row["role"]]
-        return {"name": row["name"], "role": row["role"], "title": title, "duty": duty, "rights": sorted(rights)}
+        row = db.execute("SELECT * FROM people WHERE mark = ?", (digest(token),)).fetchone()
+    if not row:
+        return None, ("Somebody", "unknown token")
+    if row["disabled_at"]:
+        return None, (row["name"], "login is disabled")
+    if (row["expires_at"] or "") <= now():
+        return None, (row["name"], "token has expired")
+    title, duty, rights = ROLES[row["role"]]
+    return {"name": row["name"], "role": row["role"], "title": title, "duty": duty, "rights": sorted(rights), "expires_at": row["expires_at"]}, None
 
 
 def main(args):
     data.prepare()
     try:
         match args:
-            case ["add", name, role]:
-                token = add(name, role)
-            case ["renew", name]:
-                token = renew(name)
+            case ["add", name, role, *days] if len(days) < 2:
+                token = add(name, role, *days)
+            case ["renew", name, *days] if len(days) < 2:
+                token = renew(name, *days)
             case ["disable", name]:
                 disable(name)
                 return print(f"{clean(name)} can no longer sign in.")
             case ["list"]:
                 with data.reading() as db:
                     for row in db.execute("SELECT * FROM people ORDER BY name"):
-                        print(f"{row['name']:<30} {row['role']:<8} {'disabled' if row['disabled_at'] else 'active'}")
+                        print(f"{row['name']:<30} {row['role']:<8} {'disabled' if row['disabled_at'] else 'expired' if (row['expires_at'] or '') <= now() else 'until ' + row['expires_at'][:10]}")
                 return
             case _:
                 raise SystemExit(__doc__)

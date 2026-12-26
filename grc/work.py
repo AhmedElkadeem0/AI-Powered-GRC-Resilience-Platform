@@ -1,8 +1,9 @@
 """What waits for the signed-in person (SRS M01-06): each role starts from its own list of work."""
-from . import architecture, breach, models, policies, regulations, reviews, risks, treatment
+from . import architecture, breach, evidence, models, policies, regulations, reviews, risks, treatment
+from .db import soon
 
 
-def view(db, me):
+def view(db, me, mode):
     can, name, out = set(me["rights"]).__contains__, me["name"].casefold(), []
 
     def add(rows, one, many, page):
@@ -12,7 +13,10 @@ def view(db, me):
     papers, ai, after = policies.view(db)["topics"], models.view(db)["models"], reviews.view(db)
     waiting = [p for p in plans if p["state"] == "PENDING_CISO_APPROVAL"]
     others = lambda rows: [x for x in rows if x["who"].casefold() != name]      # noqa: E731  (nobody signs their own work)
+    if me["expires_at"] < soon(14):
+        out.append({"text": f"Your token stops working on {me['expires_at'][:10]}. Ask whoever runs the platform for a new one", "to": "overview"})
     if can("sign_decisions"):
+        add(others(r for r in evidence.rows(db, mode) if r["state"] == "waiting"), "evidence record waits for your check", "evidence records wait for your check", "evidence")
         add(others(waiting), "proposal waits for your signature", "proposals wait for your signature", "treatment")
         add(others(p["version"] for p in papers if p["state"] == "WAITING" and not p["changed"]), "policy waits for your approval", "policies wait for your approval", "policies")
         add(others(x["review"] for x in after if x["review"] and not x["review"]["approval"]), "review waits for your approval", "reviews wait for your approval", "reviews")

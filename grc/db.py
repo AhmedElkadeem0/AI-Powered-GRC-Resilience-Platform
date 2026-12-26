@@ -4,17 +4,20 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 
 from .team import ROOT, TABLES, now
 
 START = "0" * 64
+DAYS = 90      # how long a login token works unless told otherwise
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS people (
     name TEXT PRIMARY KEY COLLATE NOCASE,
     role TEXT NOT NULL,
     mark TEXT NOT NULL UNIQUE,
     added_at TEXT NOT NULL,
-    disabled_at TEXT
+    disabled_at TEXT,
+    expires_at TEXT
 );
 CREATE TABLE IF NOT EXISTS assets (
     asset_id TEXT PRIMARY KEY,
@@ -77,10 +80,25 @@ def changing():
         db.execute("COMMIT")
 
 
+def soon(days):
+    return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+def shape(db):
+    """Create what is missing, and bring an older database up to date."""
+    db.executescript(SCHEMA + TABLES)
+    if "expires_at" not in {row["name"] for row in db.execute("PRAGMA table_info(people)")}:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("ALTER TABLE people ADD COLUMN expires_at TEXT")
+        db.execute("UPDATE people SET expires_at = ?", (soon(DAYS),))
+        note(db, "GRC", "older logins given an end date", "logins", days=DAYS)
+        db.execute("COMMIT")
+
+
 def prepare():
     os.makedirs(os.path.dirname(path()), exist_ok=True)
     with reading() as db:
-        db.executescript(SCHEMA + TABLES)
+        shape(db)
 
 
 def digest(entry):

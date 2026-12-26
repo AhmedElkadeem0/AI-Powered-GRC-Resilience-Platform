@@ -4,9 +4,9 @@
 |---|---|---|
 | 1 Base | M01-01 asset registry | Done: 10 invented assets, with owners and tiers 1 to 4 |
 | | M01-02 asset profiles (API-01) | Done |
-| | M01-04 findings (API-03) | Done with one sample finding, as JSON and SARIF |
-| | M01-05 incidents (API-04) | Done with one sample incident in two versions |
-| | M01-06 roles and log | Done for GRC: four roles with their own rights, their own list of waiting work on the first page, and a log. Red and Blue have their own screens. Owners of assets and risks are roles without a login |
+| | M01-04 findings (API-03) | Done with one sample finding, as JSON and SARIF. Shows which NIST controls help against its ATT&CK technique |
+| | M01-05 incidents (API-04) | Done with one sample incident in two versions. Evidence can be entered on the screen: an analyst writes it, a CISO checks it |
+| | M01-06 roles and log | Done for GRC: four roles with their own rights, their own list of waiting work on the first page, and a log. Logins end after 90 days, refused sign-ins are counted. Red and Blue have their own screens. Owners of assets and risks are roles without a login |
 | | M01-03 exercise tags (API-02) | Exercise IDs are stored and shown. GRC does not issue them |
 | 2 Regulations and mapping | M08-01 frameworks | Done with selected requirements: 97 from 7 frameworks. NIST and GDPR are exact text. ISO, PCI DSS and PDPL are own summaries that a person must check |
 | | M08-02 PDF upload | Done: articles, numbered and lettered paragraphs, with page numbers. Uploads are mapped at once and join the search. With the local AI on, the search works by meaning with a vector for each requirement. Without it, it compares words |
@@ -55,6 +55,25 @@ Run `python3 -m grc.evaluate_mapping`. Claude wrote the expected answers, so the
 | Marketplace notice, invented | Unseen at first | **First run: 3 of 38 links.** The word lists were then widened, so its present score is flattering |
 | Payment data regulation, invented | Used to build the rules | Flattering |
 
+## Our links between frameworks against an outside source
+
+[CISO Assistant](https://github.com/intuitem/ciso-assistant-community), an open-source GRC platform, publishes links between frameworks. This is the only check of our mapping whose expected answers were not written by Claude.
+
+| Frameworks | Possible pairs | Their links | Our links | In both |
+|---|---|---|---|---|
+| NIST SP 800-53 to ISO/IEC 27001 | 330 | 15 | 22 | 14 |
+| PCI DSS to ISO/IEC 27001 | 225 | 13 | 15 | 10 |
+
+- The first row is their direct list. Three of our 25 NIST controls are not in it and are left out.
+- The second row is weaker evidence. They have no direct list, so two requirements count as linked when both point to the same control of the Secure Controls Framework.
+- A link that only we have is not always wrong. IA-2 and A.8.5 are both about signing in, but their list sends IA-2 to A.5.16, which we do not hold. A person has to judge the 13 such links.
+- ISO and PCI DSS are our own summaries, written by Claude, so their wording can help or hurt the result.
+- Nothing was adjusted after this comparison.
+
+The command prints every difference. How to get their files is in [DECISIONS.md](DECISIONS.md).
+
+## The second reader on the FTC text
+
 The same FTC text with the hosted model Qwen3.8-27B as a second reader, recorded on 2026-12-26 in `data/second-reading.json`:
 
 | Reader | Duties found, of 31 | Suggestions right |
@@ -81,8 +100,8 @@ The rules' result on the marketplace notice shows their weakness: a duty in unfa
 - The gap check reads what a control says, not what it does. The controls beyond the first five are drafts.
 
 - **Blue's current message format is refused.** GRC expects the team's agreed format. A translator is needed when integration resumes.
-- **Proof comes from a file.** Claims such as "contained" need a reviewed evidence record. In standalone mode these are samples; there is no way yet to add evidence through the platform.
+- **Evidence is what people write.** Claims such as "contained" need a confirmed evidence record. The platform checks its form, its times and that two people agreed, not whether it is true. The samples rest on a file.
 - **The asset profile needs no login**, because the course contract names none. The service listens on this machine only. Do not open it to a network as it is.
-- **The activity log shows edits, but not everything.** Someone with the database file can remove the newest entries or rebuild the whole log. A report and its log entry are saved one after the other, so a crash between them can lose the entry, not the report. Failed sign-ins, messages without a valid token, and messages over 1 MB are not logged.
-- Assets cannot be deleted. Tokens do not expire. The database is not encrypted and has no backup.
+- **The activity log shows edits, but not everything.** Someone with the database file can remove the newest entries or rebuild the whole log. A report and its log entry are saved one after the other, so a crash between them can lose the entry, not the report. Refused sign-ins are logged once an hour for each reason, with a count beside the log. The number of tries is not limited.
+- Assets cannot be deleted. The database and its backups are not encrypted. The daily copy lies on the same disk and is made only when the platform starts, so copy some to another machine.
 - Findings and incidents pages show the newest 200.

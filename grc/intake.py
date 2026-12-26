@@ -2,11 +2,12 @@
 
 The checks and the storage are the team's receiver, unchanged. This file connects them to our database and registry.
 """
+import copy
 import json
 import os
 from http import HTTPStatus
 
-from . import assets, risks
+from . import assets, evidence as records, risks
 from . import db as data
 from .team import (FINDING_ROUTE, POLICY, ROUTES, SARIF, SCHEMA, FindingValidators, IncidentReports, IncidentServer, ROOT,
                    Rejection, check_record, make_validator, parse, read_findings, read_policy, require)
@@ -22,8 +23,8 @@ def mode():
     return value
 
 
-def evidence():
-    """What a claim may rest on. Sample evidence is trusted only in standalone mode, so it can never vouch for real reports."""
+def evidence_file():
+    """Reviewed evidence that comes as a file. Sample evidence is trusted only in standalone mode, so it can never vouch for real reports."""
     file = MOCK_EVIDENCE if mode() == "standalone" else os.getenv("GRC_EVIDENCE")
     if not file:
         return {}
@@ -39,18 +40,30 @@ class Receiver:
     def __init__(self):
         self.server, self.database = self, data.path()      # the borrowed methods look for these on their server
         self.validator, self.finding_validators, self.policy = make_validator(SCHEMA), FindingValidators(), read_policy(POLICY)
-        self.evidence = evidence()
+        self.from_file, self.mode, self.evidence = evidence_file(), mode(), {}
 
     @property
     def assets(self):
         with data.reading() as db:
             return assets.tiers(db)
 
+    def evidence_now(self, db):
+        """What a claim may rest on now: the file, and the records confirmed here. The file wins, so a record can never replace a part of it."""
+        return records.confirmed(db, self.mode) | self.from_file
+
+    def with_evidence(self):
+        """A receiver for one message, so that the evidence stays the same while it is judged."""
+        mine = copy.copy(self)
+        with data.reading() as db:
+            mine.server, mine.evidence = mine, self.evidence_now(db)
+        return mine
+
     def log_error(self, message, *values):      # a link mismatch; it is stored and shown with the incident
         pass
 
     def receive(self, route, media, body):
         """Check and store one message. Accepted and refused messages both reach the activity log; exact repeats do not."""
+        judge = self.with_evidence()
         producer, formats = ROUTES[route]
         finding = route == FINDING_ROUTE
         subject = "finding" if finding else "incident"
@@ -58,10 +71,10 @@ class Receiver:
             require(media in formats, HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "unsupported_media", f"Send {' or '.join(formats)}")
             record = parse(body)
             if finding:
-                status, answer = self.commit_findings(read_findings(record, media, self.finding_validators, self.assets), media, producer)
+                status, answer = judge.commit_findings(read_findings(record, media, self.finding_validators, self.assets), media, producer)
             else:
                 check_record(record, self.validator)
-                status, answer = self.commit(record, producer)
+                status, answer = judge.commit(record, producer)
         except Rejection as problem:
             with data.changing() as db:
                 data.note(db, SENDERS[route], f"{subject} refused", subject, status=int(problem.status), error=problem.error, detail=problem.detail)

@@ -89,14 +89,16 @@ risk        = likelihood × consequence                            (out of 25; H
 <h2>5. Measured results</h2>
 <div class="two"><div><h3>Finding duties in an unseen regulation</h3><table><tr><th>Reader</th><th class="n">Duties found</th><th class="n">Suggestions right</th></tr>{{MAPPING}}</table><p class="soft">FTC Safeguards Rule, 16 CFR 314.4: 56 parts, all split correctly.</p></div>
 <div><h3>Search with 16 everyday questions</h3><table><tr><th>Search</th><th class="n">Right one first</th><th class="n">In the first five</th></tr><tr><td>Shared words</td><td class="n">2</td><td class="n">6</td></tr><tr><td>By meaning</td><td class="n">10</td><td class="n">13</td></tr></table><p class="soft">16 other questions chose the settings.</p></div></div>
-<p>Claude, an AI assistant, wrote the expected answers for both tests. The team must check them before these figures count as final. Each test is small, so the figures show a direction and not a precise rate.</p>
+<p>Claude, an AI assistant, wrote the expected answers for these two tests. The team must check them before these figures count as final. Each test is small, so the figures show a direction and not a precise rate.</p>
+<p><b>An outside check.</b> We compared our links between frameworks with those of CISO Assistant, an open-source GRC platform. From NIST SP 800-53 to ISO/IEC 27001 our rules found 14 of its 15 links, and proposed 8 that it does not have. From PCI DSS to ISO/IEC 27001 they found 10 of 13 and proposed 5 more. The second list is indirect, through the Secure Controls Framework. Nothing was adjusted afterwards.</p>
 <p>The contract check read the promised availability correctly in two of five published cloud contracts, wrongly in two, and missed it in one. Its rules were adjusted after this trial.</p>
-<p>The test suite runs 543 tests: 111 of the platform, and 432 for the team parts that it reuses unchanged. The demo of this report is a script that plays 30 scenes in a real browser and stops if a result is wrong.</p>
+<p>The test suite runs 560 tests: 128 of the platform, and 432 for the team parts that it reuses unchanged. The demo of this report is a script that plays 30 scenes in a real browser and stops if a result is wrong.</p>
 
 <h2>6. Safety and privacy</h2>
 <ul><li><b>Invented data only.</b> No real company, person or contract is stored. The hosted model gets only public or invented texts, and only when a person asks.</li>
 <li><b>Separate duties.</b> Admin, analyst, CISO and auditor have different rights. Nobody approves their own acceptance, exception, review, policy or AI model.</li>
 <li><b>Records that only grow.</b> Decisions and scores cannot be changed or deleted through the platform. Each entry of the activity log seals the one before it.</li>
+<li><b>Evidence and recovery.</b> An analyst enters evidence and a CISO confirms it before a claim can rest on it. Login tokens end after 90 days. The database is copied when the platform starts, at most once a day, and before each restore, and every copy is checked.</li>
 <li><b>Untrusted input.</b> Text from files and messages is shown only as text, and the page may contact only its own server.</li></ul>
 
 <h2>7. Limits</h2>
@@ -104,7 +106,7 @@ risk        = likelihood × consequence                            (out of 25; H
 <li>Risk ratings, weights, safeguards, costs, recovery targets and policies are drafts by an AI assistant for an invented company. The team must check them.</li>
 <li>Four frameworks are present as own summaries, because their texts are protected or not officially available in English.</li>
 <li>Only English files with real text can be read. Scans and Arabic are refused, and Egyptian public holidays are not known to the breach clock.</li>
-<li>Someone with access to the database file could remove the newest log entries. The database is not encrypted and has no backup.</li>
+<li>Someone with access to the database file could remove the newest log entries. The database and its backups are not encrypted, and the daily copy lies on the same disk.</li>
 <li>The platform gives no legal advice.</li></ul>
 
 <h2>8. Deployment and user guide</h2>

@@ -10,13 +10,12 @@ import tempfile
 import threading
 from functools import lru_cache
 from http import HTTPStatus
-from typing import Annotated, Literal
-
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from typing import Literal
 
 from . import db as data
 from . import intake, risks, second_reader
 from .duties import DUTIES, LABEL, compare, conflict, gap, limits, quote, understand
+from .forms import Strict, Text
 from .reading import Unreadable, read_safely
 from .team import ROOT, now, require
 
@@ -78,12 +77,6 @@ BEGIN SELECT RAISE(ABORT, 'this record only grows'); END;
 reader = threading.BoundedSemaphore(2)
 understood = lru_cache(maxsize=20_000)(understand)
 CONTROLS = json.loads((ROOT / "data/controls.json").read_text(encoding="utf-8"))
-
-Text = lambda least, most: Annotated[str, StringConstraints(strip_whitespace=True, min_length=least, max_length=most, pattern=r"^[^\x00-\x08\x0b-\x1f\x7f]*$")]  # noqa: E731
-
-
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
 
 
 class Reading(Strict):

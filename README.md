@@ -57,11 +57,22 @@ docker compose exec grc python -m grc.load_mock
 
 Docker keeps its own data, so logins made without Docker do not work there.
 
+### Backups and logins
+
+```sh
+.venv/bin/python -m grc.backup make            # a copy now; the platform may keep running
+.venv/bin/python -m grc.backup list
+.venv/bin/python -m grc.backup restore FILE    # keeps what it replaces; restart afterwards
+.venv/bin/python -m grc.people renew "Dana Reed"   # a token ends after 90 days
+```
+
+The platform also makes a copy when it starts, at most once a day, in `out/backups/`. That is the same disk, so keep some copies elsewhere.
+
 | Role | May do now |
 |---|---|
 | `admin` | Read everything, change assets, read the activity log |
-| `analyst` | Read, add regulations, correct how they were read, review links, keep the risk register, plan treatments, propose exceptions, set recovery targets, add contracts, run breach cases, write reviews and policies, keep the AI register |
-| `ciso` | Read, review links, decide conflicts, keep the risk register, choose the scoring method, read the activity log, sign risk acceptances, exceptions, reviews, policies and AI models that someone else wrote, and everything about continuity that an analyst may do |
+| `analyst` | Read, add regulations, correct how they were read, review links, keep the risk register, plan treatments, propose exceptions, set recovery targets, add contracts, run breach cases, write reviews and policies, keep the AI register, enter evidence |
+| `ciso` | Read, check evidence, review links, decide conflicts, keep the risk register, choose the scoring method, read the activity log, sign risk acceptances, exceptions, reviews, policies and AI models that someone else wrote, and everything about continuity that an analyst may do |
 | `auditor` | Read everything, change nothing |
 
 ## Endpoints
@@ -94,7 +105,9 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | `GET /api/v1/policies`, `/policies/{topic}/report`, `/models` | Anyone signed in | Internal documents, one of them as an HTML file, and the AI register |
 | `PUT /api/v1/policies/{topic}`, `POST /models`, `PUT /models/{id}` | `analyst`, `ciso` | Write a document, add or change a model |
 | `PUT /api/v1/policies/{topic}/approval`, `/models/{id}/approval` | `ciso` | Approve what someone else wrote |
-| `GET /api/v1/activity` | `admin`, `ciso`, `auditor` | The activity log |
+| `GET /api/v1/evidence` | Anyone signed in | Evidence records, and messages refused for lack of proof |
+| `POST /api/v1/evidence`, `PUT /evidence/{ref}/decision` | Enter: `analyst`. Confirm, refuse, withdraw: `ciso` | Evidence that claims by Red and Blue rest on |
+| `GET /api/v1/activity` | `admin`, `ciso`, `auditor` | The activity log, refused access and the last backup |
 | `GET /health` | Anyone on this machine | Is it running |
 
 The exact message formats are in [team/shared/schemas/](team/shared/schemas/) and explained in [team/docs/integration-contracts.md](team/docs/integration-contracts.md).
