@@ -27,7 +27,7 @@
 | | M12-03 breach clock and team roles | Done: GDPR and Egypt PDPL deadlines, team tasks, live countdown. Egyptian public holidays are not known to it |
 | | M12-04 after-action reviews | Done: measured times against targets, drafted recommendations, cause and lessons by a person, approval by a CISO |
 | 6 Policies | M08-03 policy tiers | Done: nine topics, each with policy, standard and procedure. Drafted by fixed rules from prepared sentences, with the clauses behind them and the strictest time. A person rewords, a CISO approves for a year, and a changed requirement marks the document as outdated |
-| | M08-04 AI model register | Done: seven models of Blue, Red, GRC and the company, eleven questions each. What nobody has told us, such as everything about Red's model, is shown as not known |
+| | M08-04 AI model register | Done: eight models of Blue, Red, GRC and the company, eleven questions each. What nobody has told us, such as everything about Red's model, is shown as not known |
 | 7 Final proof | Full demo | Done: a script plays 30 scenes in a real browser on a fresh database and checks each result |
 | | Report | Draft. The team must fill in who did what, and check the figures and Claude's expected answers |
 | | Video | Done with captions, without a voice. The course asks for narration: a team member can read `demo/captions.srt` aloud |
