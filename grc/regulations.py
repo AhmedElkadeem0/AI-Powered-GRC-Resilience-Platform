@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from . import db as data
-from . import intake, second_reader
+from . import intake, risks, second_reader
 from .duties import DUTIES, LABEL, compare, conflict, gap, limits, quote, understand
 from .reading import Unreadable, read_safely
 from .team import ROOT, now, require
@@ -248,10 +248,11 @@ def brief(c):
 
 def controls(db):
     """Our controls, and the verified Red findings that contradict them (drift)."""
+    scenarios, linked = risks.names(db), {r["risk_id"]: r["controls"] for r in risks.register(db)}
     findings = [row["finding"] for row in intake.findings(db, 100_000)]
     return [c | {"broken_by": [{"finding_id": f["finding_id"], "cwe_id": f["cwe_id"], "asset": f["target_asset"], "verified_at": f["verified_poc"]["verified_at"]}
                                for f in findings if f["target_asset"] in c["assets"] and f["cwe_id"] in c["cwes"]],
-                 "duties": [LABEL[k] for k in understood(c["text"])["duties"]], "risk_names": {r: CONTROLS["risks"][r] for r in c["risks"]}} for c in CONTROLS["controls"]]
+                 "duties": [LABEL[k] for k in understood(c["text"])["duties"]], "risk_names": {r: s for r, s in scenarios.items() if c["id"] in linked[r]}} for c in CONTROLS["controls"]]
 
 
 def analyse(db, document_id):

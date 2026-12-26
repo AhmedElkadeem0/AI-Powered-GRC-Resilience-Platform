@@ -13,7 +13,7 @@ const COVER = { covered: ["Claimed", ""], partial: ["Partly claimed", "warn"], m
 const FOUND = { both: ["Both readers", "good"], rules: ["Rules only, check", "warn"], ai: ["Qwen only, check", "warn"] };
 const SUPPORT = { both: ["Both readers", "good"], one: ["One reader, check", "warn"] };
 const TEXT = { official: ["Official text", "good"], summary: ["Own summary, not official", "warn"], uploaded: ["Uploaded", ""] };
-const PAGES = { overview: ["Overview", overview], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
+const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
 let me = null, session = 0, drawing = 0, find = "", wanted = 100;
 
 // Show control and direction-changing characters instead of obeying them: they can disguise a text.
@@ -22,7 +22,7 @@ const visible = s => String(s).replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f
 function h(tag, props, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) k in el ? el[k] = v : el.setAttribute(k, v);
-  el.append(...children.flat().filter(c => c != null && c !== "").map(c => c instanceof Node ? c : visible(c)));
+  el.append(...children.flat(Infinity).filter(c => c != null && c !== "").map(c => c instanceof Node ? c : visible(c)));
   return el;
 }
 const badge = ([text, tone]) => h("span", { className: `badge ${tone}` }, text);
@@ -88,12 +88,13 @@ async function show() {
 
 const uncontained = x => x.incident.containment_status !== "contained";
 async function overview() {
-  const [assets, findings, incidents, log] = await Promise.all([call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
+  const [v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
   const tile = (to, name, n, note) => h("a", { className: "tile", href: `#${to}` }, h("span", null, name), h("b", null, String(n)), h("span", { className: "soft" }, note));
   const open = incidents.filter(uncontained).length, top = assets.filter(a => a.criticality_tier === 1);
   return [
     h("h2", null, `Hello, ${me.name}`), soft(`${me.title}: ${me.duty.toLowerCase()}.`),
     h("div", { className: "tiles" },
+      tile("risks", "High risks now", v.risks.filter(r => r.scores[v.method.method].residual.level >= 4).length, `Of ${v.risks.length}, scored with ${v.methods[v.method.method].name}`),
       tile("assets", "Assets", assets.length, `${top.length} in tier 1, the most critical`),
       tile("findings", "Verified Red findings", findings.length, findings.length ? `On ${plural(new Set(findings.map(f => f.finding.target_asset)).size, "asset")}` : "None received yet"),
       tile("incidents", "Blue incidents", incidents.length, !incidents.length ? "None received yet" : open ? `${open} not contained` : "All contained")),
@@ -324,6 +325,82 @@ async function controlsPage() {
   return [h("h2", null, "Controls"), soft("What the invented company says it does. A control is only a claim until evidence supports it. A verified Red finding on the same asset and weakness contradicts it."),
     ...rows.map(c => h("section", null, h("div", { className: "top" }, h("h3", null, `${c.id}: ${c.name}`), badge(c.broken_by.length ? ["Contradicted by Red", "bad"] : ["Not proven", "warn"])), h("p", null, c.text),
       facts([["Owner", c.owner], ["Assets", c.assets.join(", ")], ["Read as", c.duties.join("; ") || "No duty the rules recognise"], ["Weaknesses it should stop", c.cwes.join(", ") || "None listed"]]), chain(c)))];
+}
+
+// Risks: three scores per risk, the evidence behind them, and the dialogs in which a person changes something.
+const TONE = ["", "good", "good", "warn", "bad", "bad"], SCALE = ["1 Very low", "2 Low", "3 Moderate", "4 High", "5 Very high"];
+const STATE = { exposed: ["Still open", "bad"], contained: ["Contained for now", "warn"], fixed: ["Fixed and retested", "good"] };
+const STAGE = { before: "Before the attack", inherent: "Inherent, after Red's proof", residual: "Residual, now" };
+async function risksPage() {
+  const [v, assets] = await Promise.all([call("/api/v1/risks"), call("/api/v1/assets")]), m = v.method.method, name = id => assets.find(a => a.asset_id === id)?.name || id;
+  const level = (r, stage, method = m) => badge([v.levels[r.scores[method][stage].level - 1], TONE[r.scores[method][stage].level]]);
+  const count = stage => v.risks.filter(r => r.scores[m][stage].level >= 4).length;
+  return [
+    h("div", { className: "top" }, h("h2", null, "Risks"), h("div", { className: "buttons flat" }, can("choose_method") ? h("button", { type: "button", onclick: () => methodDialog(v) }, "Change method") : null, can("edit_risks") ? h("button", { type: "button", className: "primary", onclick: () => riskDialog(v, assets) }, "Add risk") : null)),
+    soft("When Red proves an attack, the score rises at once. It falls only when Blue confirms that the attack was stopped or the weakness fixed. A control that only exists on paper lowers nothing."),
+    h("div", { className: "tiles" }, Object.entries(STAGE).map(([k, title]) => h("div", { className: "tile" }, h("span", null, title), h("b", null, String(count(k))), h("span", { className: "soft" }, `of ${plural(v.risks.length, "risk")} are High or Very high`)))),
+    h("section", null, h("h3", null, `Scored with ${v.methods[m].name}`), h("p", null, v.methods[m].about), h("details", null, h("summary", null, "Weights and scales"), h("ul", null, v.methods[m].weights.map(t => h("li", null, t)))),
+      soft(`Chosen by ${v.method.who} on ${v.method.at.slice(0, 10)}: ${v.method.reason}`)),
+    ...v.risks.map(r => h("section", { id: r.risk_id },
+      h("div", { className: "top" }, h("h3", null, `${r.risk_id}: ${r.scenario}`), can("edit_risks") ? h("button", { type: "button", "aria-label": `Edit ${r.risk_id}`, onclick: () => riskDialog(v, assets, r) }, "Edit") : null),
+      h("p", null, r.consequence), h("div", { className: "stages" }, Object.entries(STAGE).map(([k, title]) => h("div", null, h("span", { className: "soft" }, title), level(r, k)))),
+      facts([["Asset", name(r.asset_id)], ["Owner", r.owner], ["Threat type (STRIDE)", r.stride.map(s => v.stride[s]).join(", ")], ["Controls on paper", Object.entries(r.control_names).map(([k, t]) => `${k} ${t}`).join(", ") || "None"]]),
+      r.evidence.length ? [h("h3", null, "Evidence"), r.evidence.map(e => h("div", { className: "proof" }, h("div", { className: "badges" }, badge(e.counts ? STATE[e.state] : ["Left out", ""]), h("strong", null, `Red proved ${e.cwe_id}`), h("span", { className: "soft" }, `${when(e.verified_at)}, finding ${e.finding_id.slice(-4)}`)),
+        h("ul", null, e.why.map(t => h("li", null, t))), e.decision ? soft(`${e.decision.who}, ${e.decision.at.slice(0, 10)}: ${e.decision.reason}`) : soft("Linked because the asset and the weakness type match. No person has checked the link."),
+        can("edit_risks") ? h("button", { type: "button", onclick: () => evidenceDialog(r, e) }, "Decide") : null))] : soft("No verified Red finding matches this risk."),
+      h("details", { className: "group" }, h("summary", null, "How the scores were worked out"), Object.entries(v.methods).map(([id, x]) => [h("h3", null, `${x.name}${id === m ? " (in use)" : ""}`), h("div", { className: "scroll" }, h("table", null, h("tbody", null, Object.entries(STAGE).map(([k, title]) =>
+        h("tr", null, h("td", null, h("strong", null, title), level(r, k, id)), h("td", null, r.scores[id][k].steps.map(t => h("div", null, t)))))))) ])),
+      h("details", { className: "group" }, h("summary", null, "History"), h("ol", { className: "log" }, r.history.filter(x => x.method === m).map(x => h("li", null, h("span", { className: "soft" }, when(x.at)), h("div", null, h("strong", null, x.cause), `: inherent ${v.levels[x.inherent.level - 1]} (${x.inherent.score}), residual ${v.levels[x.residual.level - 1]} (${x.residual.score})`))))))),
+  ];
+}
+const pick = (id, options, chosen) => h("select", { id }, options.map(([value, text]) => h("option", { value, selected: value === chosen }, text)));
+const ticks = (name, options, chosen) => h("fieldset", { className: "ticks" }, h("legend", null, name), Object.entries(options).map(([k, text]) => h("label", { className: "choice" }, h("input", { type: "checkbox", name, value: k, checked: chosen.includes(k) }), text)));
+const ticked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x => x.value);
+function riskDialog(v, assets, r, start = {}) {
+  const old = r || { scenario: "", consequence: "", owner: "", cwes: [], stride: [], controls: [], contained_by: [], tried: 3, succeeds: 3, impact: {}, ...start };
+  const box = (id, title, hint, area) => h("div", { className: area ? "wide" : "" }, h("label", { htmlFor: `r-${id}` }, title, hint ? h("span", { className: "soft" }, ` ${hint}`) : null), h(area ? "textarea" : "input", { id: `r-${id}`, value: [].concat(old[id]).join(", "), autocomplete: "off", ...(area && { rows: 2 }) }));
+  const scale = (id, title, value) => h("div", null, h("label", { htmlFor: `r-${id}` }, title), pick(`r-${id}`, SCALE.map((t, i) => [String(i + 1), t]), String(value || 3)));
+  dialog(r ? `Edit ${r.risk_id}` : "Add risk", [h("div", { className: "fields" },
+    h("div", null, h("label", { htmlFor: "r-asset" }, "Asset"), r ? h("p", null, assets.find(a => a.asset_id === r.asset_id)?.name || r.asset_id) : pick("r-asset", assets.map(a => [a.asset_id, a.name]), old.asset_id)), box("owner", "Owner", "A role, not a person's name"),
+    box("scenario", "What can happen", "", true), box("consequence", "What it does to the business", "", true),
+    scale("tried", "How likely someone tries", old.tried), scale("succeeds", "How likely it succeeds", old.succeeds), Object.entries(v.areas).map(([k, t]) => scale(k, `Impact: ${t.toLowerCase()}`, old.impact[k])),
+    box("cwes", "Weakness types", "Such as CWE-862. A verified Red finding of these types raises the risk", true)),
+    ticks("Threat type (STRIDE)", v.stride, old.stride), ticks("Blue actions that stop this attack", v.actions, old.contained_by), ticks("Controls on paper", Object.fromEntries(Object.entries(v.controls).map(([k, t]) => [k, `${k} ${t}`])), old.controls), ...reasonBox("Kept in the activity log")], r ? "Save changes" : "Add risk", async () => {
+    const text = id => $(`r-${id}`).value.trim(), body = { asset_id: r ? r.asset_id : $("r-asset").value, scenario: text("scenario"), consequence: text("consequence"), owner: text("owner"), cwes: text("cwes").split(/[\s,]+/).filter(Boolean).map(c => c.toUpperCase()),
+      tried: Number(text("tried")), succeeds: Number(text("succeeds")), impact: Object.fromEntries(Object.keys(v.areas).map(k => [k, Number(text(k))])), stride: ticked("Threat type (STRIDE)"), contained_by: ticked("Blue actions that stop this attack"), controls: ticked("Controls on paper") };
+    if (body.scenario.length < 10 || body.consequence.length < 10) throw new Error("Describe what can happen and what it does to the business.");
+    if (body.owner.length < 2) throw new Error("Name the owner's role.");
+    if (!body.stride.length) throw new Error("Choose at least one threat type.");
+    const bad = body.cwes.find(c => !/^CWE-[1-9]\d{0,5}$/.test(c)); if (bad) throw new Error(`${bad} is not a weakness type. Write it like CWE-862.`);
+    const got = await call(`/api/v1/risks${r ? `/${r.risk_id}` : ""}`, { ...body, version: r ? r.version : 0, reason: reason() }, { method: r ? "PUT" : "POST" });
+    if (!r) location.hash = "#risks"; return `${got.risk_id} was saved and scored.`;
+  });
+}
+function evidenceDialog(r, e) {
+  const choices = { counts: "It counts for this risk", does_not_count: "It does not belong to this risk", ...(e.fix_waiting && { fix_confirmed: "Someone other than the repairer retested the fix, and the attack no longer works" }) };
+  dialog(`What does this finding mean for ${r.risk_id}?`, [h("p", null, r.scenario), h("p", null, `Red proved ${e.cwe_id} on the same asset.`), h("ul", null, e.why.map(t => h("li", null, t))),
+    h("fieldset", null, h("legend", null, "Your decision"), Object.entries(choices).map(([k, t]) => h("label", { className: "choice" }, h("input", { type: "radio", name: "decided", value: k, checked: e.decision?.decided === k }), t))), ...reasonBox("Say what you checked. Kept with your name")], "Save decision", async () => {
+    const decided = document.querySelector("input[name=decided]:checked")?.value; if (!decided) throw new Error("Choose an answer.");
+    await call(`/api/v1/risks/${r.risk_id}/evidence`, { finding_id: e.finding_id, decided, reason: reason(), seen: e.decision?.n || 0 }); return `${r.risk_id} was scored again.`;
+  });
+}
+function methodDialog(v) {
+  dialog("Choose the scoring method", [soft("Every risk is always scored with every method. This decides which one the company uses."), h("fieldset", null, h("legend", null, "Method"), Object.entries(v.methods).map(([k, x]) => h("label", { className: "choice" }, h("input", { type: "radio", name: "method", value: k, checked: k === v.method.method }), h("span", null, h("strong", null, x.name), h("span", { className: "soft block" }, x.about))))), ...reasonBox("Kept with your name")], "Use this method", async () => {
+    await call("/api/v1/risk-method", { method: document.querySelector("input[name=method]:checked").value, reason: reason(), seen: v.method.n }); return "The method was changed.";
+  });
+}
+
+async function architecturePage() {
+  const [a, v, assets] = await Promise.all([call("/api/v1/architecture"), call("/api/v1/risks"), call("/api/v1/assets")]), name = id => a.names[id] || id, by = id => a.assets.find(x => x.asset_id === id);
+  const threat = (x, t) => h("tr", null, h("td", null, h("strong", null, a.stride[t.stride])), h("td", null, t.text), h("td", null, t.proven_by.length ? badge(["Proven by Red", "bad"]) : null, t.risks.length ? h("div", null, `In the register: ${t.risks.join(", ")}`) : h("div", { className: "warn" }, "No risk recorded"),
+    !t.risks.length && can("edit_risks") ? h("button", { type: "button", "aria-label": `Add risk: ${t.text}`, onclick: () => riskDialog(v, assets, null, { asset_id: x.asset_id, scenario: t.text, stride: [t.stride] }) }, "Add risk") : null));
+  return [h("h2", null, "Dependencies"), soft("Which systems need which, what stops when one fails, and what can go wrong with each. Fixed rules work this out from a list of dependencies that the team must check. No AI is used."),
+    h("section", null, h("h3", null, "Single points of failure"), h("div", { className: "scroll" }, h("table", null, h("thead", null, h("tr", null, ["If this stops", "These stop too", "Must be back within"].map(t => h("th", { scope: "col" }, t)))),
+      h("tbody", null, a.single_points.map(by).map(x => h("tr", null, h("td", null, h("strong", null, x.name), tier(x.tier)), h("td", null, x.stops.map(name).join(", ")), h("td", { className: "keep" }, minutes(x.tightest_mtd))))))),
+      soft("The time is the shortest allowed downtime among the systems that stop with it.")),
+    ...a.assets.map(x => h("section", null, h("div", { className: "badges" }, h("h3", null, x.name), tier(x.tier), x.outside ? badge(["Reached from outside", "warn"]) : null),
+      h("p", null, !x.recorded ? "Its dependencies are not recorded yet." : x.needs.length ? `Needs ${x.needs.map(g => g.map(name).join(" or ")).join(", and ")}.` : "Needs no other system."),
+      h("details", { className: "group" }, h("summary", null, `${plural(x.threats.length, "threat")}, ${x.threats.filter(t => !t.risks.length).length} without a recorded risk`), h("div", { className: "scroll" }, h("table", null, h("tbody", null, x.threats.map(t => threat(x, t))))))))];
 }
 
 async function findingsPage() {

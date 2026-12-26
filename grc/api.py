@@ -11,7 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import assets, intake, people, regulations, report as reports, second_reader
+from . import architecture, assets, intake, people, regulations, report as reports, risks, second_reader
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -34,6 +34,7 @@ async def start(app):
     data.prepare()
     assets.seed()
     regulations.prepare()
+    risks.prepare()
     state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
     yield
 
@@ -211,6 +212,38 @@ def duties(who: Person):
 def controls(who: Person):
     with data.reading() as db:
         return regulations.controls(db)
+
+
+@app.get("/api/v1/risks")
+def risk_register(who: Person):
+    with data.reading() as db:
+        return risks.view(db)
+
+
+@app.post("/api/v1/risks", status_code=201)
+def add_risk(change: risks.Edit, who: allowed("edit_risks")):
+    return risks.edit(None, change, who["name"])
+
+
+@app.put("/api/v1/risks/{risk_id}")
+def edit_risk(risk_id: str, change: risks.Edit, who: allowed("edit_risks")):
+    return risks.edit(risk_id, change, who["name"])
+
+
+@app.put("/api/v1/risks/{risk_id}/evidence")
+def risk_evidence(risk_id: str, change: risks.Evidence, who: allowed("edit_risks")):
+    return risks.decide(risk_id, change, who["name"])
+
+
+@app.put("/api/v1/risk-method")
+def risk_method(change: risks.Method, who: allowed("choose_method")):
+    return risks.choose(change, who["name"])
+
+
+@app.get("/api/v1/architecture")
+def dependencies(who: Person):
+    with data.reading() as db:
+        return architecture.view(db, risks.register(db), risks.all_findings(db))
 
 
 @app.get("/api/v1/quality")

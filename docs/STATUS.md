@@ -17,8 +17,10 @@
 | | M09-03 gaps and drift | Done: compared with 12 invented controls. A verified Red finding contradicts a control |
 | | M09-04 traceability | Partial: requirement, control, evidence, risk. Policies come in step 6. Evidence is only Red findings that contradict a control |
 | | E03-01 conflicts | Done: both citations side by side, exceptions in the same article, decided by the CISO |
-| 3 Risk | M10-01 methods, M10-02 STRIDE and single points of failure | Not started |
-| | M10-03, M10-04 live scores | Part exists: for one invented test risk |
+| 3 Risk | M10-01 methods | Partial: NIST SP 800-30 and ISO/IEC 27005. OCTAVE Allegro, CRAMM, MEHARI and EBIOS are missing |
+| | M10-02 STRIDE and single points of failure | Partial: done with fixed rules. The SRS asks for AI assistance. Dependencies come from a file and cannot be edited on the screen |
+| | M10-03 Red raises inherent risk | Done, at the moment the finding is accepted |
+| | M10-04 Blue lowers residual risk | Done, with before and after for each risk, and a history |
 | 4 Treatment | M11-01 four strategies, M11-03 CISO sign-off | Not started |
 | | M11-02 budget optimizer | Part exists |
 | 5 Continuity | M12-01 recovery times | Part exists |
@@ -55,6 +57,9 @@ The rules' result on the marketplace notice shows their weakness: a duty in unfa
 
 - **The AI is optional and hosted.** Qwen reads only when a person asks, and the text leaves this computer. A small local model (llama3.2, 3B) was tried and was too often wrong. The provider limits the request rate, so a long regulation takes minutes.
 - **A missed duty is not always visible.** A part is marked "not recognised" only if no duty at all was found in it.
+- **Every risk number is a draft.** The likelihoods, impacts, ISO 27005 weights and bands, and dependencies were chosen by Claude for the invented company. The team must check them.
+- **Findings are linked to risks by asset and weakness type.** That can link too much, so a person can leave a finding out. A finding that matches no risk raises none; the Dependencies page shows threats without a risk.
+- **"Independent retest" is a person's word.** The messages do not say who repaired and who retested, so the platform records who confirmed it.
 - **Only English text PDFs.** Scans and Arabic are refused. Tables, footnotes and unusual numbering may be split wrongly. The uploaded file is not kept, only its text and SHA-256.
 - The gap check reads what a control says, not what it does. The controls beyond the first five are drafts.
 

@@ -11,5 +11,5 @@ if [ ! -e .env ]; then
 fi
 [ "$1" = setup ] && exit
 set -a; . ./.env; set +a
-[ "$1" = samples ] && exec .venv/bin/python -m grc.load_mock
+[ "$1" = samples ] && { shift; exec .venv/bin/python -m grc.load_mock "$@"; }
 exec .venv/bin/uvicorn grc.api:app --host 127.0.0.1 --port 8419

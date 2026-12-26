@@ -6,7 +6,7 @@ import json
 import os
 from http import HTTPStatus
 
-from . import assets
+from . import assets, risks
 from . import db as data
 from .team import (FINDING_ROUTE, POLICY, ROUTES, SARIF, SCHEMA, FindingValidators, IncidentReports, IncidentServer, ROOT,
                    Rejection, check_record, make_validator, parse, read_findings, read_policy, require)
@@ -70,6 +70,7 @@ class Receiver:
             more = {"format": "SARIF" if media == SARIF else "JSON"} if finding else {"revision": record["revision"]}
             with data.changing() as db:
                 data.note(db, SENDERS[route], f"{subject} accepted", ", ".join(answer["record_ids"]), **more)
+                risks.refresh(db, "Red proved an attack" if finding else f"Blue reported incident {record['incident_id'][-4:]}, version {record['revision']}")
         return int(status), answer
 
 

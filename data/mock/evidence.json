@@ -82,5 +82,19 @@
     "claim_sha256": "f461436bb2daff11385fdeb27f2b552c502aba7c78a15fa0b9ab46b6d67cc403",
     "evidence_sha256": "9ad6dbea7863b555ee5b365af684a37607d2a77194b3d9d2147d1880f8d01e0d",
     "finding_id": "42000000-0000-4000-8000-000000000002"
+  },
+  "evidence:fixture-repair": {
+    "kind": "remediation",
+    "outcome": "confirmed",
+    "exercise_run_id": "42000000-0000-4000-8000-000000000001",
+    "target_asset": "merchant-portal",
+    "observed_at": "2026-12-23T13:00:00Z"
+  },
+  "evidence:fixture-retest": {
+    "kind": "remediation",
+    "outcome": "confirmed",
+    "exercise_run_id": "42000000-0000-4000-8000-000000000001",
+    "target_asset": "merchant-portal",
+    "observed_at": "2026-12-23T13:20:00Z"
   }
 }

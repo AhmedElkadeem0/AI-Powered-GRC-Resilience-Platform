@@ -1,0 +1,15 @@
+{
+ "notice": "How the invented company's systems depend on each other, drafted for the team to check. 'needs' lists what must work. A list with several names means that any one of them is enough.",
+ "assets": {
+  "edge-fw": {"outside": true, "needs": []},
+  "dc01": {"outside": false, "needs": []},
+  "recon-db": {"outside": false, "needs": [["dc01"]]},
+  "pay-api": {"outside": true, "needs": [["edge-fw"], ["recon-db"]]},
+  "merchant-portal": {"outside": true, "needs": [["edge-fw"], ["recon-db"]]},
+  "support-assistant": {"outside": true, "needs": [["edge-fw"], ["merchant-portal", "staff-wiki"]]},
+  "onboarding-web": {"outside": true, "needs": [["edge-fw"]]},
+  "backup01": {"outside": false, "needs": [["dc01"]]},
+  "build01": {"outside": false, "needs": [["dc01"]]},
+  "staff-wiki": {"outside": false, "needs": [["dc01"]]}
+ }
+}

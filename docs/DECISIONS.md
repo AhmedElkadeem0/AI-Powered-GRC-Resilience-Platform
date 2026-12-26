@@ -22,6 +22,12 @@
 
 **Uploaded files are untrusted.** They are read in a separate process with limits on memory and time, and nothing is sent outside.
 
+**Three scores per risk.** Before the attack, inherent (with what Red proved) and residual (after what Blue confirmed). A verified finding sets "how likely it succeeds" to the top, because it did succeed. Confirmed containment returns it to the starting value, and a confirmed fix puts it one step lower. The worst open finding decides.
+
+**Raising is automatic, lowering needs proof.** A control on paper lowers nothing. A containment counts only if its action is listed for that risk, was confirmed, and came after Red's proof. This keeps the team's rule that revoking one grant does not repair RISK-001. A fix also needs a person who confirms an independent retest.
+
+**Methods are plug-ins.** A method is one function that gets the same facts and returns a level with its steps in words. All methods are always calculated, so they can be compared. ISO/IEC 27005 prescribes no formula. Ours counts the worst impact area for half, because a plain average made "nobody can sign in" look moderate.
+
 **Activity log.** A change to an asset or login and its entry are saved in one transaction. Each entry carries the hash of the one before it, and the database refuses to change or delete entries.
 
 **Assets.** An editor must send the version they saw, so two people cannot silently overwrite each other. Every change needs a reason. Two assets cannot share an address, because Blue identifies machines by address. Owners are roles, not people. Owner and purpose are not published to Red and Blue, because the contract does not list them.

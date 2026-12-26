@@ -3,7 +3,7 @@
 Standalone platform for the CNC 419 capstone. It keeps the company's assets, receives reports from the Red and Blue teams, and records who did what.
 Every company, person and figure in it is invented. Never load real data.
 
-**Steps 1 and 2 of 7 are built:** the base, and regulations with mapping. Risk scores, treatment, continuity and policies are not built yet. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
+**Steps 1 to 3 of 7 are built:** the base, regulations with mapping, and live risk scores. Treatment, continuity and policies are not built yet. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
 
 ## Run
 
@@ -16,6 +16,14 @@ Every company, person and figure in it is invented. Never load real data.
 ```
 
 Try the main demo: sign in as an `analyst`, open Regulations, choose "Add regulation" and pick a file from `data/samples/`. Then sign in as a `ciso` to decide the conflicts.
+
+Try the risk demo step by step, with the Risks page open. Reload it after each command:
+
+```sh
+./run.sh samples attack        # Red proves an attack: RISK-001 and RISK-006 rise
+./run.sh samples containment   # Blue stops it: only RISK-006 falls, because revoking one grant does not repair the portal
+./run.sh samples fix           # Blue reports a repair: nothing falls until an analyst or the CISO confirms an independent retest
+```
 
 ### Optional: Qwen as a second reader
 
@@ -34,8 +42,8 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | Role | May do now |
 |---|---|
 | `admin` | Read everything, change assets, read the activity log |
-| `analyst` | Read, add regulations, correct how they were read, review links |
-| `ciso` | Read, review links, decide conflicts, read the activity log. Signing risk decisions comes in step 4 |
+| `analyst` | Read, add regulations, correct how they were read, review links, keep the risk register |
+| `ciso` | Read, review links, decide conflicts, keep the risk register, choose the scoring method, read the activity log. Signing risk decisions comes in step 4 |
 | `auditor` | Read everything, change nothing |
 
 ## Endpoints
@@ -53,6 +61,9 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | `PUT /api/v1/documents/{id}/reading` | `analyst`, `ciso` | Correct which duties a requirement has |
 | `PUT /api/v1/decisions` | `analyst`, `ciso`. Conflicts: `ciso` only | Confirm, change or reject a proposal |
 | `GET /api/v1/clauses?find=`, `/controls`, `/duties`, `/quality` | Anyone signed in | Search, our controls, the list of duties, measured quality |
+| `GET /api/v1/risks`, `/architecture` | Anyone signed in | The register with live scores, and dependencies with threats |
+| `POST /api/v1/risks`, `PUT /risks/{id}`, `PUT /risks/{id}/evidence` | `analyst`, `ciso` | Add or change a risk, decide what a finding means for it |
+| `PUT /api/v1/risk-method` | `ciso` | Choose the scoring method |
 | `GET /api/v1/activity` | `admin`, `ciso`, `auditor` | The activity log |
 | `GET /health` | Anyone on this machine | Is it running |
 
@@ -64,6 +75,6 @@ The exact message formats are in [team/shared/schemas/](team/shared/schemas/) an
 |---|---|
 | `grc/` | The platform: login, assets, intake of reports, activity log, screen |
 | `team/` | Tested parts copied unchanged from the team repository. See [team/SOURCE.md](team/SOURCE.md) |
-| `data/` | The invented company and its controls, seven frameworks, sample regulations and messages, and the expected answers for measuring |
+| `data/` | The invented company and its controls, risks and dependencies, seven frameworks, sample regulations and messages, and the expected answers for measuring |
 | `tests/` | Tests of the platform |
 | `docs/` | [Status](docs/STATUS.md) and [design decisions](docs/DECISIONS.md) |
