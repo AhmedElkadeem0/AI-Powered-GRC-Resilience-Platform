@@ -57,7 +57,7 @@ async function call(path, body, { method = body ? "PUT" : "GET", as = "json" } =
 }
 
 function signOut() {
-  session++; drawing++; me = null; spots = {}; built = ""; find = ""; wanted = 100;
+  session++; drawing++; me = null; spots = {}; built = ""; Object.keys(counted).forEach(k => delete counted[k]); find = ""; wanted = 100;
   store.clear(); only = "all"; $("editor").close(); $("asset").replaceChildren(); $("page").replaceChildren(); $("me").textContent = $("mode").textContent = ""; done("");
   $("page").hidden = $("menu").hidden = $("signout").hidden = true; $("signin").hidden = false; $("token").value = ""; $("token").focus();
 }
@@ -85,9 +85,28 @@ async function show() {
   document.title = `${PAGES[id][0]} - GRC platform`;
   try {
     const body = await PAGES[id][1](id === asked ? decodeURIComponent(rest.join("/")) : "");
-    if (mine === drawing) { $("page").replaceChildren(...body); $("page").dataset.page = id; built = print(body); settle(); problem(""); }
+    if (mine === drawing) { $("page").replaceChildren(...body); $("page").dataset.page = id; built = print(body); settle(); countUp($("page")); appear($("page")); problem(""); }
   } catch (e) { if (mine === drawing || !me) { if (me) $("page").replaceChildren(); problem(e.message); } }
 }
+
+// Numbers count up when they appear or change. The text that stays is always the exact number.
+const counted = {};
+function countUp(root) {
+  for (const b of root.querySelectorAll("[data-n]")) {
+    const n = Number(b.dataset.n), from = counted[b.dataset.k] ?? 0, start = performance.now();
+    counted[b.dataset.k] = n;
+    if (from === n || matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+    const step = now => { const t = Math.min(1, (now - start) / 900); b.textContent = String(Math.round(from + (n - from) * (1 - (1 - t) ** 3))); if (t < 1 && b.isConnected) requestAnimationFrame(step); else b.textContent = String(n); };
+    requestAnimationFrame(step);
+  }
+}
+const appear = el => { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); setTimeout(() => el.classList.remove("enter"), 1400); };
+const icon = name => h("i", { className: `ico i-${name}`, "aria-hidden": "true" });
+const figure = (key, v) => h("b", typeof v === "number" ? { "data-n": String(v), "data-k": key } : null, String(v));
+// A bar whose parts are as wide as their share. Parts with nothing in them are named but take no room.
+const spectrum = (title, parts) => { const all = parts.reduce((n, p) => n + p[1], 0);
+  return h("section", { className: "spectrum" }, h("h3", null, title), h("div", { className: "band", "aria-hidden": "true" }, all ? parts.filter(p => p[1]).map(([, n, look]) => h("i", { className: look, style: `flex-grow:${n}` })) : h("i", { className: "empty" })),
+    h("ul", null, parts.map(([name, n, look]) => h("li", { className: `${look}${n ? "" : " zero"}` }, h("strong", null, String(n)), h("span", null, name))))); };
 
 // ---- live view. The open page is asked for again every few seconds and redrawn only if something changed. ----
 let built = "", asking = false;
@@ -111,7 +130,7 @@ async function again() {
     if (old.length === body.length) body.forEach((x, n) => swap(old[n], x));
     else page.replaceChildren(...body);
     if (at != null && at >= 0) page.querySelectorAll("a, button")[at]?.focus({ preventScroll: true });
-    built = now; settle();
+    built = now; settle(); countUp(page);
   } catch { /* the next try tells the same story, and a page change reports it */ } finally { asking = false; }
 }
 setInterval(again, 4000);
@@ -143,11 +162,14 @@ function settle() {
 const uncontained = x => x.incident.containment_status !== "contained";
 async function overview() {
   const [work, b, t, v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/work"), call("/api/v1/breaches"), call("/api/v1/treatments"), call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
-  const tile = (to, name, n, note) => h("a", { className: "tile", href: `#${to}` }, h("span", null, name), h("b", null, String(n)), h("span", { className: "soft" }, note));
+  const LOOK = { risks: ["rich g1", "alert"], treatment: ["rich g2", "sign"], breaches: ["rich g3", "clock"], assets: ["c1", "box"], findings: ["c2", "bug"], incidents: ["c3", "shield"] };
+  const tile = (to, name, n, note) => h("a", { className: `tile ${LOOK[to][0]}`, href: `#${to}` }, icon(LOOK[to][1]), h("span", null, name), figure(to, n), h("span", { className: "soft" }, note));
+  const now = r => r.scores[v.method.method].residual.level, calm = v.risks.filter(r => now(r) < 4).length, share = v.risks.length ? Math.round(100 * calm / v.risks.length) : 100;
   const open = incidents.filter(uncontained).length, top = assets.filter(a => a.criticality_tier === 1);
   return [
-    h("h2", null, `Hello, ${me.name}`), soft(`${me.title}: ${me.duty.toLowerCase()}.`),
-    h("div", { className: "front" }, heatMap(v), h("section", { className: "mine" }, h("h3", null, me.role === "auditor" ? "Worth checking" : "Waiting for you"), work.length ? h("ul", { className: "work" }, work.map(w => h("li", null, h("a", { href: `#${w.to}` }, w.text)))) : soft("Nothing."))),
+    h("header", { className: "hero" }, h("div", null, h("p", { className: "live" }, me.title), h("h2", null, `Hello, ${me.name}`), h("p", null, `${me.duty}.`),
+      work.length ? h("a", { className: "go", href: `#${work[0].to}` }, work[0].text, icon("arrow")) : null),
+      h("div", { className: "ring", role: "img", "aria-label": `${calm} of ${v.risks.length} risks are below High`, style: `--share:${share}%` }, h("b", null, `${calm}/${v.risks.length}`), h("span", null, "risks below High"))),
     h("div", { className: "tiles" },
       tile("risks", "High risks now", v.risks.filter(r => r.scores[v.method.method].residual.level >= 4).length, `Of ${v.risks.length}, scored with ${v.methods[v.method.method].name}`),
       tile("treatment", "Waiting for the CISO", t.waiting, `${plural(t.risks.filter(r => !r.plan).length, "risk")} without a decision`),
@@ -155,6 +177,8 @@ async function overview() {
       tile("assets", "Assets", assets.length, `${top.length} in tier 1, the most critical`),
       tile("findings", "Verified Red findings", findings.length, findings.length ? `On ${plural(new Set(findings.map(f => f.finding.target_asset)).size, "asset")}` : "None received yet"),
       tile("incidents", "Blue incidents", incidents.length, !incidents.length ? "None received yet" : open ? `${open} not contained` : "All contained")),
+    spectrum("Risks by level, now", [["Very high", 5, "s5"], ["High", 4, "s4"], ["Moderate", 3, "s3"], ["Low", 2, "s2"], ["Very low", 1, "s1"]].map(([name, l, look]) => [name, v.risks.filter(r => now(r) === l).length, look])),
+    h("div", { className: "front" }, heatMap(v), h("section", { className: "mine" }, h("h3", null, me.role === "auditor" ? "Worth checking" : "Waiting for you"), work.length ? h("ul", { className: "work" }, work.map(w => h("li", null, h("a", { href: `#${w.to}` }, h("span", null, w.text), icon("arrow"))))) : soft("Nothing."))),
     h("section", null, h("h3", null, "Most critical assets"), h("div", { className: "scroll" }, h("table", null,
       h("thead", null, h("tr", null, ["Asset", "Owner", "Longest downtime", "Most data loss", "Findings", "Incidents"].map(t => h("th", { scope: "col" }, t)))),
       h("tbody", null, top.map(a => h("tr", null, h("td", null, h("strong", null, a.name)), h("td", null, a.business_owner), h("td", null, minutes(a.mtd_minutes)), h("td", null, minutes(a.rpo_minutes)),
