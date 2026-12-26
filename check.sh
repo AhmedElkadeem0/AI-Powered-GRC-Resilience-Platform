@@ -8,6 +8,7 @@ go base "$py" -W ignore -m unittest tests.test_base
 go regulations "$py" -W ignore -m unittest tests.test_regulations
 go second_reader "$py" -W ignore -m unittest tests.test_second_reader
 go risks "$py" -W ignore -m unittest tests.test_risks
+go treatment "$py" -W ignore -m unittest tests.test_treatment
 for t in team/tests/test_*.py; do go "team_$(basename "$t" .py)" "$py" "$t"; done
 go team_profiles "$py" team/handoff/check_profiles.py
 go team_unchanged sha256sum --quiet -c team/SHA256SUMS

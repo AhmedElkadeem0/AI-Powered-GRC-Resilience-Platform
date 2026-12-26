@@ -21,8 +21,9 @@
 | | M10-02 STRIDE and single points of failure | Partial: done with fixed rules. The SRS asks for AI assistance. Dependencies come from a file and cannot be edited on the screen |
 | | M10-03 Red raises inherent risk | Done, at the moment the finding is accepted |
 | | M10-04 Blue lowers residual risk | Done, with before and after for each risk, and a history |
-| 4 Treatment | M11-01 four strategies, M11-03 CISO sign-off | Not started |
-| | M11-02 budget optimizer | Part exists |
+| 4 Treatment | M11-01 four strategies | Done for every risk: mitigate, transfer, avoid, accept, with a due date and earlier plans kept |
+| | M11-02 budget optimizer | Done: tries every combination, counts overlap, follows the live register. Costs and effects are invented |
+| | M11-03 CISO sign-off | Done for risk acceptance and control exceptions: locked in PENDING_CISO_APPROVAL until a second person, a CISO, signs with a reason. The signature is a login plus a fingerprint, not a cryptographic key |
 | 5 Continuity | M12-01 recovery times | Part exists |
 | | M12-02 sites and SLA, M12-03 breach clock, M12-04 after-action reviews | Not started |
 | 6 Policies | M08-03 policy tiers, M08-04 AI model register | Not started |

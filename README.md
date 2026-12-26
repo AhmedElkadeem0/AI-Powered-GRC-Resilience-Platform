@@ -3,7 +3,7 @@
 Standalone platform for the CNC 419 capstone. It keeps the company's assets, receives reports from the Red and Blue teams, and records who did what.
 Every company, person and figure in it is invented. Never load real data.
 
-**Steps 1 to 3 of 7 are built:** the base, regulations with mapping, and live risk scores. Treatment, continuity and policies are not built yet. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
+**Steps 1 to 4 of 7 are built:** the base, regulations with mapping, live risk scores, and treatment with the CISO's signature. Continuity and policies are not built yet. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
 
 ## Run
 
@@ -42,8 +42,8 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | Role | May do now |
 |---|---|
 | `admin` | Read everything, change assets, read the activity log |
-| `analyst` | Read, add regulations, correct how they were read, review links, keep the risk register |
-| `ciso` | Read, review links, decide conflicts, keep the risk register, choose the scoring method, read the activity log. Signing risk decisions comes in step 4 |
+| `analyst` | Read, add regulations, correct how they were read, review links, keep the risk register, plan treatments, propose exceptions |
+| `ciso` | Read, review links, decide conflicts, keep the risk register, choose the scoring method, read the activity log, sign risk acceptances and exceptions that someone else proposed |
 | `auditor` | Read everything, change nothing |
 
 ## Endpoints
@@ -64,6 +64,9 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | `GET /api/v1/risks`, `/architecture` | Anyone signed in | The register with live scores, and dependencies with threats |
 | `POST /api/v1/risks`, `PUT /risks/{id}`, `PUT /risks/{id}/evidence` | `analyst`, `ciso` | Add or change a risk, decide what a finding means for it |
 | `PUT /api/v1/risk-method` | `ciso` | Choose the scoring method |
+| `GET /api/v1/treatments`, `/portfolio?budget=` | Anyone signed in | Plans, signatures and exceptions, and the best safeguards for a budget |
+| `POST /api/v1/risks/{id}/treatment`, `/exceptions` | `analyst`, `ciso` | Decide about a risk, propose an exception to a control |
+| `PUT /api/v1/proposals/{n}/decision` | Sign, reject, end: `ciso`. Carried out: `analyst`, `ciso` | Close a proposal |
 | `GET /api/v1/activity` | `admin`, `ciso`, `auditor` | The activity log |
 | `GET /health` | Anyone on this machine | Is it running |
 

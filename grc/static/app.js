@@ -13,7 +13,7 @@ const COVER = { covered: ["Claimed", ""], partial: ["Partly claimed", "warn"], m
 const FOUND = { both: ["Both readers", "good"], rules: ["Rules only, check", "warn"], ai: ["Qwen only, check", "warn"] };
 const SUPPORT = { both: ["Both readers", "good"], one: ["One reader, check", "warn"] };
 const TEXT = { official: ["Official text", "good"], summary: ["Own summary, not official", "warn"], uploaded: ["Uploaded", ""] };
-const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
+const PAGES = { overview: ["Overview", overview], risks: ["Risks", risksPage], treatment: ["Treatment", treatmentPage], budget: ["Budget", budgetPage], architecture: ["Dependencies", architecturePage], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
 let me = null, session = 0, drawing = 0, find = "", wanted = 100;
 
 // Show control and direction-changing characters instead of obeying them: they can disguise a text.
@@ -88,13 +88,14 @@ async function show() {
 
 const uncontained = x => x.incident.containment_status !== "contained";
 async function overview() {
-  const [v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
+  const [t, v, assets, findings, incidents, log] = await Promise.all([call("/api/v1/treatments"), call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/findings"), call("/api/v1/incidents"), can("read_activity") ? call("/api/v1/activity?limit=5") : null]);
   const tile = (to, name, n, note) => h("a", { className: "tile", href: `#${to}` }, h("span", null, name), h("b", null, String(n)), h("span", { className: "soft" }, note));
   const open = incidents.filter(uncontained).length, top = assets.filter(a => a.criticality_tier === 1);
   return [
     h("h2", null, `Hello, ${me.name}`), soft(`${me.title}: ${me.duty.toLowerCase()}.`),
     h("div", { className: "tiles" },
       tile("risks", "High risks now", v.risks.filter(r => r.scores[v.method.method].residual.level >= 4).length, `Of ${v.risks.length}, scored with ${v.methods[v.method.method].name}`),
+      tile("treatment", "Waiting for the CISO", t.waiting, `${plural(t.risks.filter(r => !r.plan).length, "risk")} without a decision`),
       tile("assets", "Assets", assets.length, `${top.length} in tier 1, the most critical`),
       tile("findings", "Verified Red findings", findings.length, findings.length ? `On ${plural(new Set(findings.map(f => f.finding.target_asset)).size, "asset")}` : "None received yet"),
       tile("incidents", "Blue incidents", incidents.length, !incidents.length ? "None received yet" : open ? `${open} not contained` : "All contained")),
@@ -321,10 +322,10 @@ function adder(self) {
 }
 
 async function controlsPage() {
-  const rows = await call("/api/v1/controls");
+  const [rows, t] = await Promise.all([call("/api/v1/controls"), call("/api/v1/treatments")]), allowed = id => t.exceptions.filter(x => x.control_id === id && x.state === "APPROVED").map(x => `${x.asset_id} until ${x.until}`).join(", ");
   return [h("h2", null, "Controls"), soft("What the invented company says it does. A control is only a claim until evidence supports it. A verified Red finding on the same asset and weakness contradicts it."),
     ...rows.map(c => h("section", null, h("div", { className: "top" }, h("h3", null, `${c.id}: ${c.name}`), badge(c.broken_by.length ? ["Contradicted by Red", "bad"] : ["Not proven", "warn"])), h("p", null, c.text),
-      facts([["Owner", c.owner], ["Assets", c.assets.join(", ")], ["Read as", c.duties.join("; ") || "No duty the rules recognise"], ["Weaknesses it should stop", c.cwes.join(", ") || "None listed"]]), chain(c)))];
+      facts([["Owner", c.owner], ["Assets", c.assets.join(", ")], ["Read as", c.duties.join("; ") || "No duty the rules recognise"], ["Weaknesses it should stop", c.cwes.join(", ") || "None listed"], ["Signed exceptions", allowed(c.id) || "None"]]), chain(c)))];
 }
 
 // Risks: three scores per risk, the evidence behind them, and the dialogs in which a person changes something.
@@ -332,7 +333,7 @@ const TONE = ["", "good", "good", "warn", "bad", "bad"], SCALE = ["1 Very low", 
 const STATE = { exposed: ["Still open", "bad"], contained: ["Contained for now", "warn"], fixed: ["Fixed and retested", "good"] };
 const STAGE = { before: "Before the attack", inherent: "Inherent, after Red's proof", residual: "Residual, now" };
 async function risksPage() {
-  const [v, assets] = await Promise.all([call("/api/v1/risks"), call("/api/v1/assets")]), m = v.method.method, name = id => assets.find(a => a.asset_id === id)?.name || id;
+  const [v, assets, t] = await Promise.all([call("/api/v1/risks"), call("/api/v1/assets"), call("/api/v1/treatments")]), m = v.method.method, plan = id => t.risks.find(x => x.risk_id === id)?.plan, name = id => assets.find(a => a.asset_id === id)?.name || id;
   const level = (r, stage, method = m) => badge([v.levels[r.scores[method][stage].level - 1], TONE[r.scores[method][stage].level]]);
   const count = stage => v.risks.filter(r => r.scores[m][stage].level >= 4).length;
   return [
@@ -344,7 +345,7 @@ async function risksPage() {
     ...v.risks.map(r => h("section", { id: r.risk_id },
       h("div", { className: "top" }, h("h3", null, `${r.risk_id}: ${r.scenario}`), can("edit_risks") ? h("button", { type: "button", "aria-label": `Edit ${r.risk_id}`, onclick: () => riskDialog(v, assets, r) }, "Edit") : null),
       h("p", null, r.consequence), h("div", { className: "stages" }, Object.entries(STAGE).map(([k, title]) => h("div", null, h("span", { className: "soft" }, title), level(r, k), h("span", { className: "soft block" }, `Likelihood: ${r.scores[m][k].likelihood}`)))),
-      facts([["Asset", name(r.asset_id)], ["Owner", r.owner], ["Threat type (STRIDE)", r.stride.map(s => v.stride[s]).join(", ")], ["Controls on paper", Object.entries(r.control_names).map(([k, t]) => `${k} ${t}`).join(", ") || "None"]]),
+      facts([["Asset", name(r.asset_id)], ["Owner", r.owner], ["Threat type (STRIDE)", r.stride.map(s => v.stride[s]).join(", ")], ["Controls on paper", Object.entries(r.control_names).map(([k, t]) => `${k} ${t}`).join(", ") || "None"], ["Treatment", plan(r.risk_id) ? h("a", { href: "#treatment" }, `${t.strategies[plan(r.risk_id).kind]}: ${PLAN[plan(r.risk_id).state][0]}`) : "Not decided"]]),
       r.evidence.length ? [h("h3", null, "Evidence"), r.evidence.map(e => h("div", { className: "proof" }, h("div", { className: "badges" }, badge(e.counts ? STATE[e.state] : ["Left out", ""]), h("strong", null, `Red proved ${e.cwe_id}`), h("span", { className: "soft" }, `${when(e.verified_at)}, finding ${e.finding_id.slice(-4)}`)),
         h("ul", null, e.why.map(t => h("li", null, t))), e.decision ? soft(`${e.decision.who}, ${e.decision.at.slice(0, 10)}: ${e.decision.reason}`) : soft("Linked because the asset and the weakness type match. No person has checked the link."),
         can("edit_risks") ? h("button", { type: "button", onclick: () => evidenceDialog(r, e) }, "Decide") : null))] : soft("No verified Red finding matches this risk."),
@@ -390,6 +391,74 @@ function methodDialog(v) {
   dialog("Choose the scoring method", [soft("Every risk is always scored with every method. This decides which one the company uses."), h("fieldset", null, h("legend", null, "Method"), Object.entries(v.methods).map(([k, x]) => h("label", { className: "choice" }, h("input", { type: "radio", name: "method", value: k, checked: k === v.method.method }), h("span", null, h("strong", null, x.name), h("span", { className: "soft block" }, x.about))))), ...reasonBox("Kept with your name")], "Use this method", async () => {
     await call("/api/v1/risk-method", { method: document.querySelector("input[name=method]:checked").value, reason: reason(), seen: v.method.n }); return "The method was changed.";
   });
+}
+
+// What is decided about each risk, exceptions to controls, and the CISO's signature. A plan lowers no score.
+const PLAN = { PENDING_CISO_APPROVAL: ["Waiting for the CISO", "warn"], APPROVED: ["Signed", "good"], REJECTED: ["Rejected", "bad"], EXPIRED: ["Expired", "bad"], LAPSED: ["Signature lapsed", "bad"], ENDED: ["Ended", ""], IN_PROGRESS: ["In progress", ""], OVERDUE: ["Overdue", "bad"], DONE: ["Carried out", "good"] };
+const STRATEGY = { mitigate: ["Make the attack harder or the damage smaller", "What will be done"], transfer: ["An insurer or a supplier carries part of it. Legal duties stay with the company", "Who takes which part, and what stays with us"], avoid: ["Stop the activity that causes it", "What will be stopped or changed"], accept: ["Live with it until a date. Locked until a CISO signs", "Why the company can bear this risk"] };
+const euro = n => `€${n.toLocaleString("en-US")}`;
+async function treatmentPage() {
+  const v = await call("/api/v1/treatments"), may = can("edit_risks"), signs = can("sign_decisions"), level = n => badge([v.levels[n - 1], TONE[n]]);
+  const past = p => p.decisions.map(d => h("li", null, `${d.who} ${({ approved: "signed", rejected: "rejected", ended: "ended", done: "reported as carried out" })[d.decided]} on ${when(d.at)}: ${d.reason}`, h("div", { className: "soft" }, `Fingerprint of what was shown: ${d.mark.slice(0, 16)}`)));
+  const act = (p, d, text, primary) => h("button", { type: "button", className: primary ? "primary" : "", "aria-label": `${text}: ${p.subject}`, onclick: () => verdictDialog(v, p, d) }, text);
+  const acts = p => { const b = [];
+    if (p.state === "PENDING_CISO_APPROVAL" && signs) { if (p.who === me.name) b.push(soft("You proposed this, so another CISO must decide.")); else b.push(act(p, "approved", "Sign", true), act(p, "rejected", "Reject")); }
+    if (["APPROVED", "LAPSED"].includes(p.state) && signs) b.push(act(p, "ended", "End it"));
+    if (["IN_PROGRESS", "OVERDUE"].includes(p.state) && may) b.push(act(p, "done", "Report as carried out"));
+    return b.length ? h("div", { className: "buttons" }, b) : null; };
+  const card = p => h("div", { className: "proof" }, h("div", { className: "badges" }, badge(PLAN[p.state]), h("strong", null, p.kind === "exception" ? "Exception" : v.strategies[p.kind]), h("span", { className: "soft" }, `Proposed by ${p.who}, ${when(p.at)}`)),
+    h("p", null, p.how), p.instead ? h("p", null, h("strong", null, "Instead: "), p.instead) : null, p.partner ? soft(`Through ${p.partner}`) : null,
+    p.safeguards?.length ? h("ul", null, p.safeguards.map(s => h("li", null, `${v.safeguards[s].name}, ${euro(v.safeguards[s].cost)}`))) : null,
+    p.expected && p.state !== "DONE" ? h("p", null, "Expected if it works: ", level(p.expected[v.method.id])) : null, h("p", { className: p.state === "LAPSED" || p.state === "EXPIRED" || p.state === "OVERDUE" ? "bad" : "soft" }, p.why), p.decisions.length ? h("ul", null, past(p)) : null, acts(p));
+  return [h("h2", null, "Treatment"), soft("What the company decides about each risk. Accepting a risk or making an exception counts only after a CISO signs it, and never for longer than a year. A plan lowers no score: only evidence does."),
+    h("div", { className: "tiles" }, [["Waiting for the CISO", v.waiting], ["No decision yet", v.risks.filter(r => !r.plan).length], ["Need a new decision", v.risks.filter(r => r.plan && ["REJECTED", "EXPIRED", "LAPSED", "ENDED", "OVERDUE"].includes(r.plan.state)).length]].map(([t, n]) => h("div", { className: "tile" }, h("span", null, t), h("b", null, String(n))))),
+    ...v.risks.map(r => h("section", { id: `t-${r.risk_id}` }, h("div", { className: "top" }, h("h3", null, `${r.risk_id}: ${r.scenario}`), may ? h("button", { type: "button", "aria-label": `${r.plan ? "Change" : "Decide"} the treatment of ${r.risk_id}`, onclick: () => planDialog(v, r) }, r.plan ? "Change" : "Decide") : null),
+      h("div", { className: "badges" }, h("span", { className: "soft" }, "Residual risk now"), level(r.level), h("span", { className: "soft" }, `Owner: ${r.owner}`)), r.plan ? card(r.plan) : soft("Nothing is decided yet."),
+      r.earlier.length ? h("details", { className: "group" }, h("summary", null, plural(r.earlier.length, "earlier plan")), r.earlier.map(p => h("div", { className: "proof" }, h("strong", null, v.strategies[p.kind]), soft(`Proposed by ${p.who}, ${when(p.at)}. Replaced by a newer plan.`), h("p", null, p.how), h("ul", null, past(p))))) : null)),
+    h("section", null, h("div", { className: "top" }, h("h3", null, "Exceptions to controls"), may ? h("button", { type: "button", onclick: () => exceptionDialog(v) }, "Propose exception") : null), soft("A control that may be left out on one asset for a limited time, and what protects the asset instead."),
+      v.exceptions.length ? v.exceptions.map(p => h("div", null, h("h3", null, `${p.control_id} ${v.controls[p.control_id].name}, on ${p.asset_id}`), card(p))) : soft("None."))];
+}
+const field = (id, title, hint, el) => h("div", null, h("label", { htmlFor: id }, title, hint ? h("span", { className: "soft" }, ` ${hint}`) : null), Object.assign(el, { id }));
+const long = (id, title, hint = "") => field(id, title, hint, h("textarea", { rows: 3, maxLength: 1000 }));
+const later = days => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+const written = (id, what) => { const t = $(id).value.trim(); if (t.length < 10) { $(id).focus(); throw new Error(`Write a full sentence: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`); } return t; };
+const until = () => { if (!$("p-until").value) { $("p-until").focus(); throw new Error("Choose a date."); } return $("p-until").value; };
+function planDialog(v, r, start = {}) {
+  const mine = Object.fromEntries(r.safeguards.map(s => [s, `${v.safeguards[s].name}, ${euro(v.safeguards[s].cost)}`]));
+  const buy = h("div", null, r.safeguards.length ? ticks("Safeguards", mine, start.safeguards || []) : soft("The list has no safeguard for this risk. Describe the measure above.")), partner = field("p-partner", "Who takes it", "", pick("", [["insurance", "Cyber insurance"], ["outsourcing", "A supplier"]], "insurance"));
+  const turn = () => { const k = document.querySelector("input[name=strategy]:checked").value; buy.hidden = k !== "mitigate"; partner.hidden = k !== "transfer"; document.querySelector("label[for=p-how]").textContent = STRATEGY[k][1]; document.querySelector("label[for=p-until]").textContent = k === "accept" ? "Accepted until, at most one year" : "Done by"; $("p-until").max = later(k === "accept" ? 365 : 1095); $("save").textContent = k === "accept" ? "Send to the CISO" : "Save plan"; };
+  dialog(`Treatment of ${r.risk_id}`, [h("p", null, r.scenario), r.plan ? soft(`This replaces the current plan (${v.strategies[r.plan.kind]}), including any signature.`) : null, h("fieldset", { onchange: turn }, h("legend", null, "Strategy"), Object.entries(v.strategies).map(([k, name]) => h("label", { className: "choice" }, h("input", { type: "radio", name: "strategy", value: k, checked: k === "mitigate" }), h("span", null, h("strong", null, name), h("span", { className: "soft block" }, STRATEGY[k][0]))))),
+    long("p-how", "What will be done"), buy, partner, field("p-until", "Done by", "", h("input", { type: "date", min: later(1), value: later(90) }))].filter(Boolean), "Save plan", async () => {
+    const strategy = document.querySelector("input[name=strategy]:checked").value, got = await call(`/api/v1/risks/${r.risk_id}/treatment`, { strategy, how: written("p-how", STRATEGY[strategy][1]), until: until(), safeguards: strategy === "mitigate" ? ticked("Safeguards") : [], partner: strategy === "transfer" ? $("p-partner").value : null, seen: r.plan?.n || 0 }, { method: "POST" });
+    location.hash = "#treatment"; return got.state === "PENDING_CISO_APPROVAL" ? `${r.risk_id} waits for the CISO. Until then it is not accepted.` : `The plan for ${r.risk_id} was saved.`; });
+  turn();
+}
+function exceptionDialog(v) {
+  const pairs = Object.entries(v.controls).flatMap(([k, c]) => c.assets.map(a => [`${k}|${a}`, `${k} ${c.name}, on ${a}`]));
+  dialog("Propose an exception", [soft("It does not count until a CISO signs it."), field("p-pair", "Control and asset", "", pick("", pairs)), long("p-how", "Why the control cannot be followed"), long("p-instead", "What protects the asset instead"), field("p-until", "Until", "At most one year", h("input", { type: "date", min: later(1), max: later(365), value: later(90) }))], "Send to the CISO", async () => {
+    const [control_id, asset_id] = $("p-pair").value.split("|"); await call("/api/v1/exceptions", { control_id, asset_id, how: written("p-how", "Say why"), instead: written("p-instead", "Say what protects it"), until: until() }, { method: "POST" }); return "The exception waits for the CISO."; });
+}
+function verdictDialog(v, p, decided) {
+  const [title, action, said] = { approved: ["Sign", "Sign with my name", "was signed"], rejected: ["Reject", "Reject", "was rejected"], ended: ["End", "End it", "was ended"], done: ["Report as carried out", "Save", "was reported as carried out. The score did not change"] }[decided], r = v.risks.find(x => x.risk_id === p.subject);
+  dialog(`${title}: ${p.subject}`, [h("p", null, r ? r.scenario : `${p.control_id}: ${v.controls[p.control_id].text}`), facts([["Decision", p.kind === "exception" ? "Exception" : v.strategies[p.kind]], ["Proposed by", p.who], [p.kind === "accept" || p.kind === "exception" ? "Counts until" : "Done by", p.until], ...(r ? [["Residual risk now", v.levels[r.level - 1]], ["Owner", r.owner]] : [])]), h("blockquote", null, p.how, p.instead ? `\n\nInstead: ${p.instead}` : ""),
+    decided === "approved" ? soft(r ? "Your signature covers the risk as shown here. It lapses if the risk is edited or gets worse." : "Your signature covers this text and this date only.") : null, ...reasonBox(decided === "done" ? "What was done, and where that can be checked" : "Kept with your name")].filter(Boolean), action, async () => {
+    await call(`/api/v1/proposals/${p.n}/decision`, { decided, reason: reason(), mark: p.mark }); return `${p.subject} ${said}.`; });
+}
+
+let money = 60000;
+async function budgetPage() {
+  const [p, v] = await Promise.all([call(`/api/v1/portfolio?budget=${money}`), call("/api/v1/treatments")]), risk = id => v.risks.find(r => r.risk_id === id);
+  const planned = id => { const x = risk(id)?.plan; return x && x.kind === "mitigate" ? PLAN[x.state][0] : null; };
+  const list = (head, rows) => h("div", { className: "scroll" }, h("table", null, h("thead", null, h("tr", null, head.map(t => h("th", { scope: "col" }, t)))), h("tbody", null, rows.map(r => h("tr", null, r.map(c => h("td", null, c)))))));
+  const input = h("input", { id: "money", type: "number", min: 0, max: 1e9, step: 1000, value: String(money) });
+  return [h("h2", null, "Budget"), soft("Which safeguards lower the risks most for the money. This is advice: it changes no plan and no score."),
+    h("section", null, h("form", { className: "ask", onsubmit: e => { e.preventDefault(); const n = Number(input.value); if (!input.value || !Number.isInteger(n) || n < 0 || n > 1e9) return problem("Write the budget as a whole number of euros."); money = n; show(); } }, h("label", { htmlFor: "money" }, "Budget for one year, in euros"), h("div", { className: "badges" }, input, h("button", { className: "primary" }, "Find the best choice")))),
+    h("div", { className: "tiles" }, [["Costs", euro(p.cost), `${euro(p.left)} left of ${euro(p.budget)}`], ["Risk falls by", `${p.gain} points`, `From ${p.now} to ${(p.now - p.gain).toFixed(1)}, all risks together`], ["For each €1,000", p.per_thousand == null ? "–" : `${p.per_thousand} points`, "Average of this choice"]].map(([t, n, s]) => h("div", { className: "tile" }, h("span", null, t), h("b", null, n), h("span", { className: "soft" }, s)))),
+    h("section", null, h("h3", null, "Best choice"), p.chosen.length ? list(["Safeguard", "Cost", "Helps with"], p.chosen.map(s => [h("strong", null, `${s.id} ${s.name}`), euro(s.cost), s.risks.map(id => h("div", { className: "badges" }, id, planned(id) ? badge([`Plan: ${planned(id)}`, ""]) : null, can("edit_risks") && risk(id) && !planned(id) ? h("button", { type: "button", "aria-label": `Plan ${s.id} for ${id}`, onclick: () => planDialog(v, risk(id), { safeguards: p.chosen.filter(c => c.risks.includes(id)).map(c => c.id) }) }, "Plan") : null))])) : soft("Nothing useful fits this budget."),
+      p.next ? soft(`The next better choice needs ${euro(p.next.budget)} and lowers the risk by ${p.next.gain} points.`) : soft("More money would not lower the risks further.")),
+    p.risks.length ? h("section", null, h("h3", null, "What it does to each risk"), list(["Risk", "Points now", "Points after", "Through"], p.risks.map(r => [h("strong", null, `${r.risk_id}: ${r.scenario}`), String(r.before), String(r.after), r.by.join(", ")]))) : null,
+    p.not_chosen.length || p.have.length ? h("section", null, h("h3", null, "Not chosen"), p.not_chosen.length ? list(["Safeguard", "Cost"], p.not_chosen.map(s => [`${s.id} ${s.name}`, euro(s.cost)])) : null, p.have.length ? soft(`Already carried out: ${p.have.join(", ")}`) : null) : null,
+    h("section", null, h("h3", null, "How this is worked out"), h("ul", null, p.about.map(t => h("li", null, t))))].filter(Boolean);
 }
 
 async function architecturePage() {

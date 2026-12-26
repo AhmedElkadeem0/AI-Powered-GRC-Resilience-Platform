@@ -17,11 +17,11 @@ import unicodedata
 from . import db as data
 from .team import now
 
-# Only rights that exist today. Later steps add theirs here, such as signing a risk acceptance.
+# Only rights that exist today. Later steps add theirs here.
 ROLES = {
     "admin": ("Administrator", "Keeps the asset inventory", {"edit_assets", "read_activity"}),
     "analyst": ("GRC analyst", "Adds regulations, reviews mappings and keeps the risk register", {"add_documents", "review_mappings", "edit_risks"}),
-    "ciso": ("CISO", "Oversees risk and decides conflicts between regulations", {"read_activity", "review_mappings", "decide_conflicts", "edit_risks", "choose_method"}),
+    "ciso": ("CISO", "Oversees risk, signs risk acceptances and exceptions, and decides conflicts between regulations", {"read_activity", "review_mappings", "decide_conflicts", "edit_risks", "choose_method", "sign_decisions"}),
     "auditor": ("Auditor", "Reads everything and changes nothing", {"read_activity"}),
 }
 NAME = re.compile(r"[^\W_][\w .'-]{0,59}")

@@ -1,0 +1,17 @@
+{
+ "notice": "Safeguards the invented company could buy. Every cost (first year, in euros) and every effect is invented and must be checked by the team. An effect names a number of a risk and the level, from 1 to 5, that it would fall to.",
+ "safeguards": [
+  {"id": "SG-01", "name": "Check the merchant on every report request", "cost": 18000, "effects": {"RISK-001": {"succeeds": 2}}},
+  {"id": "SG-02", "name": "Connector grants for one merchant that expire", "cost": 9000, "effects": {"RISK-006": {"succeeds": 1}}},
+  {"id": "SG-03", "name": "Lock the refund total of each payment", "cost": 14000, "effects": {"RISK-002": {"succeeds": 2}}},
+  {"id": "SG-04", "name": "Remove old rights automatically at a role change", "cost": 12000, "effects": {"RISK-003": {"succeeds": 2}}},
+  {"id": "SG-05", "name": "Second domain controller", "cost": 22000, "effects": {"RISK-007": {"succeeds": 2, "availability": 3}}},
+  {"id": "SG-06", "name": "Hourly settlement backup with tested recovery", "cost": 16000, "effects": {"RISK-004": {"succeeds": 2, "availability": 3}}},
+  {"id": "SG-07", "name": "Merchant filter for the support assistant", "cost": 11000, "effects": {"RISK-005": {"succeeds": 2}}},
+  {"id": "SG-08", "name": "Encrypt applicant data and delete it early", "cost": 13000, "effects": {"RISK-008": {"confidentiality": 3, "legal": 4}}},
+  {"id": "SG-09", "name": "Web application firewall", "cost": 20000, "effects": {"RISK-008": {"succeeds": 2}}},
+  {"id": "SG-10", "name": "Access review every three months", "cost": 6000, "effects": {"RISK-003": {"succeeds": 3}, "RISK-006": {"succeeds": 2}}},
+  {"id": "SG-11", "name": "Alerts on unusual reports and refunds", "cost": 15000, "effects": {"RISK-001": {"confidentiality": 3}, "RISK-002": {"integrity": 3}, "RISK-006": {"confidentiality": 3}}},
+  {"id": "SG-12", "name": "Code review of the sign-up site", "cost": 10000, "effects": {"RISK-008": {"succeeds": 1}}}
+ ]
+}

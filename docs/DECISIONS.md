@@ -39,6 +39,12 @@
 
 **Methods may disagree.** CRAMM and MEHARI look mostly at the worst impact, so they already call most sample risks High before an attack. CRAMM calls all eight High. Red's proof then raises their likelihood but often not their level. The Risks page therefore shows the likelihood beside each level.
 
+**A signature covers what the CISO saw.** An acceptance or exception stays in PENDING_CISO_APPROVAL until a CISO signs with a reason. Nobody signs their own proposal, and the database refuses it too. The signature stores a SHA-256 fingerprint of the proposal and of the risk as shown. It lapses when the end date passes, when the risk is edited, or when any of the six methods scores it higher. A lapsed signature does not come back when the score falls again. The SRS also allows the risk owner to sign. Here only the CISO may, because owners are roles without a login.
+
+**A plan lowers no score.** Otherwise writing a plan would make a risk look smaller. A mitigation reported as carried out changes nothing by itself: evidence does, or a person who rates the risk again.
+
+**The budget search tries everything.** The team's optimizer adds benefits up, which counts twice when two safeguards do the same job. With 12 safeguards there are 4,096 combinations, so each one is scored as a whole. The tests compare it with the team's optimizer where nothing overlaps, and with brute force where it does. Benefits are counted in ISO/IEC 27005 points, because the other methods have too few steps.
+
 **Activity log.** A change to an asset or login and its entry are saved in one transaction. Each entry carries the hash of the one before it, and the database refuses to change or delete entries.
 
 **Assets.** An editor must send the version they saw, so two people cannot silently overwrite each other. Every change needs a reason. Two assets cannot share an address, because Blue identifies machines by address. Owners are roles, not people. Owner and purpose are not published to Red and Blue, because the contract does not list them.

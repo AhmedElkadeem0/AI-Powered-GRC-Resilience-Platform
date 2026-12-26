@@ -11,7 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import architecture, assets, intake, people, regulations, report as reports, risks, second_reader
+from . import architecture, assets, budget, intake, people, regulations, report as reports, risks, second_reader, treatment
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -35,6 +35,7 @@ async def start(app):
     assets.seed()
     regulations.prepare()
     risks.prepare()
+    treatment.prepare()
     state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
     yield
 
@@ -238,6 +239,36 @@ def risk_evidence(risk_id: str, change: risks.Evidence, who: allowed("edit_risks
 @app.put("/api/v1/risk-method")
 def risk_method(change: risks.Method, who: allowed("choose_method")):
     return risks.choose(change, who["name"])
+
+
+@app.get("/api/v1/treatments")
+def treatments(who: Person):
+    with data.reading() as db:
+        return treatment.view(db)
+
+
+@app.post("/api/v1/risks/{risk_id}/treatment", status_code=201)
+def plan_treatment(risk_id: str, change: treatment.Plan, who: allowed("edit_risks")):
+    return treatment.plan(risk_id, change, who["name"])
+
+
+@app.post("/api/v1/exceptions", status_code=201)
+def propose_exception(change: treatment.Exemption, who: allowed("edit_risks")):
+    return treatment.exempt(change, who["name"])
+
+
+@app.put("/api/v1/proposals/{n}/decision")
+def sign(n: int, change: treatment.Verdict, who: Person):
+    if treatment.NEEDS[change.decided] not in who["rights"]:
+        raise HTTPException(403, f"your role ({who['title']}) may not do this")
+    return treatment.decide(n, change, who["name"])
+
+
+@app.get("/api/v1/portfolio")
+def portfolio(who: Person, limit: int = Query(alias="budget", ge=0, le=1_000_000_000)):
+    with data.reading() as db:
+        plans, known = treatment.everything(db)
+        return budget.best(list(known.values()), limit, sorted({s for p in plans if p["state"] == "DONE" for s in p["safeguards"]}))
 
 
 @app.get("/api/v1/architecture")

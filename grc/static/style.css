@@ -74,3 +74,4 @@ fieldset { margin: 12px 0 0; padding: 0; border: 0; } legend { font-weight: 600;
 }
 #menu { order: 1; width: 100%; } #menu a:first-child { margin-left: -9px; }
 .proof button { margin-top: 8px; } dl + p { margin-top: 12px; }
+.ask label { margin: 0 0 4px; } .ask input { width: 180px; }
