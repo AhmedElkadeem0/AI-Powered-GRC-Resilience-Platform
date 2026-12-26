@@ -25,16 +25,36 @@ class Methods(unittest.TestCase):
         self.assertEqual((methods.score("iso-27005", 1, 1, FLAT)["level"], methods.score("iso-27005", 5, 5, dict.fromkeys(FLAT, 5))["level"]), (1, 5))
         self.assertEqual((sum(methods.LIKELIHOOD_WEIGHTS.values()), sum(methods.IMPACT_WEIGHTS.values())), (100, 100))
 
+    def test_the_other_four_by_hand(self):
+        portal = {"confidentiality": 4, "integrity": 2, "availability": 1, "legal": 4}
+        for m, before, proven in (("octave-allegro", (22, 3), (22, 4)),      # 4x3 + 3x1 + 2x3 + 1x1; medium pool 2, high pool 1
+                                  ("cramm", (6, 4), (6, 4)),                 # asset value 8, threat high; the row reads 5 6 6 for vulnerability low, medium, high
+                                  ("mehari", (3, 4), (3, 4)),                # exposure 3; prevention 3, then 1; likelihood 2, then 3; impact 3
+                                  ("ebios-rm", (6, 3), (12, 4))):            # G3 with V2, then V4
+            for succeeds, want in ((3, before), (5, proven)):
+                got = methods.score(m, 4, succeeds, portal)
+                self.assertEqual((got["score"], got["level"]), want, (m, succeeds))
+        self.assertEqual([methods.score("mehari", 4, s, portal)["likelihood"] for s in (3, 5)], ["2 of 4", "3 of 4"])
+        self.assertEqual(methods.score("ebios-rm", 5, 3, portal)["likelihood"], "V3")
+
+    def test_tables_are_whole(self):
+        self.assertEqual([len(r) for r in methods.CRAMM], [15] * 10)
+        self.assertTrue(all(1 <= x <= 7 for r in methods.CRAMM for x in r))
+        self.assertEqual(sum(map(sum, methods.CRAMM)), 589)      # the total of the published table
+        for m in methods.METHODS:
+            self.assertEqual({methods.score(m, 1, 1, FLAT)["level"], methods.score(m, 5, 5, dict.fromkeys(FLAT, 5))["level"] >= 4}, {1, True})
+
     def test_more_danger_never_lowers_a_score(self):
         steps = range(1, 6)
         for m in methods.METHODS:
             for t in steps:
                 for s in steps:
                     for i in steps:
-                        here = methods.score(m, t, s, dict.fromkeys(FLAT, i))["score"]
+                        rank = lambda *x: [methods.score(m, *x[:2], dict.fromkeys(FLAT, x[2]))[k] for k in ("level", "score")]  # noqa: B023, E731
+                        here = rank(t, s, i)
                         for worse in ((t + 1, s, i), (t, s + 1, i), (t, s, i + 1)):
                             if max(worse) <= 5:
-                                self.assertGreaterEqual(methods.score(m, *worse[:2], dict.fromkeys(FLAT, worse[2]))["score"], here)
+                                self.assertTrue(all(a >= b for a, b in zip(rank(*worse), here)), (m, t, s, i, worse))
 
 
 class Dependencies(unittest.TestCase):
@@ -85,6 +105,19 @@ class Register(Base):
         self.assertEqual([h["cause"] for h in history], ["Test analyst decided about a finding", "Red proved an attack", "The platform started"])
         self.assertGreaterEqual(self.get("activity?find=recalculated").json()["matching"], 4)
         self.assertTrue(self.get("activity").json()["intact"])
+
+    def test_new_methods_do_not_change_the_story_of_an_older_register(self):
+        first, notes = ("nist-800-30", "iso-27005"), "SELECT COUNT(*) FROM activity"
+        with db.changing() as c:      # a temporary table with the rows as step 3 saved them hides the real one
+            rows = [r for r in c.execute("SELECT * FROM risk_scores").fetchall() if r["method"] in first]
+            c.execute("CREATE TEMP TABLE risk_scores (n INTEGER PRIMARY KEY, risk_id, method, result, cause, at)")
+            for r in rows:
+                old = {s: {k: x[k] for k in ("level", "score")} for s, x in json.loads(r["result"]).items()}
+                c.execute("INSERT INTO risk_scores VALUES (?,?,?,?,?,?)", (r["n"], r["risk_id"], r["method"], json.dumps(old), r["cause"], r["at"]))
+            before = c.execute(notes).fetchone()[0]
+            risks.refresh(c, "Upgrade")
+            added = {r[0] for r in c.execute("SELECT DISTINCT method FROM risk_scores WHERE cause = 'Upgrade'")}
+            self.assertEqual((added, c.execute(notes).fetchone()[0]), (set(methods.METHODS) - set(first), before))
 
     def test_scores_are_not_recorded_twice(self):
         self.send("attack")

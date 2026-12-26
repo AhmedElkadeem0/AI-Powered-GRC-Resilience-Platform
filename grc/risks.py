@@ -221,7 +221,7 @@ def assessed(db):
 
 
 def short(result):
-    return {stage: {k: result[stage][k] for k in ("level", "score")} for stage in STAGES}
+    return {stage: {k: result[stage][k] for k in ("level", "score", "likelihood")} for stage in STAGES}
 
 
 def refresh(db, cause):
@@ -231,10 +231,10 @@ def refresh(db, cause):
     for risk in assessed(db):
         for method, result in risk["scores"].items():
             new, old = short(result), last.get((risk["risk_id"], method))
-            if new != old:
+            if not old or {s: {k: new[s][k] for k in old[s]} for s in old} != old:      # rows saved before likelihood was kept lack it
                 db.execute("INSERT INTO risk_scores (risk_id, method, result, cause, at) VALUES (?,?,?,?,?)", (risk["risk_id"], method, json.dumps(new), cause, now()))
                 if old:
-                    moved.setdefault(risk["risk_id"], {})[METHODS[method]["name"]] = f"inherent {LEVELS[old['inherent']['level'] - 1]} to {LEVELS[new['inherent']['level'] - 1]}, residual {LEVELS[old['residual']['level'] - 1]} to {LEVELS[new['residual']['level'] - 1]}"
+                    moved.setdefault(risk["risk_id"], {})[METHODS[method]["name"]] = ", ".join(f"{s} {LEVELS[old[s]['level'] - 1]} to {LEVELS[new[s]['level'] - 1]}" for s in ("inherent", "residual"))
     for risk_id, changes in moved.items():
         data.note(db, "GRC", "risk recalculated", risk_id, cause=cause, **changes)
 
@@ -246,9 +246,11 @@ def chosen(db):
 def view(db):
     history = {}
     for row in db.execute("SELECT * FROM risk_scores ORDER BY n DESC LIMIT 5000"):
-        history.setdefault(row["risk_id"], []).append({"method": row["method"], "at": row["at"], "cause": row["cause"], **json.loads(row["result"])})
-    method, rows = chosen(db), [r | {"history": history.get(r["risk_id"], [])[:40], "control_names": {c: CONTROLS[c] for c in r["controls"]}} for r in assessed(db)]
-    rows.sort(key=lambda r: tuple(-r["scores"][method["method"]][s]["score"] for s in ("residual", "inherent")) + (r["risk_id"],))
+        mine = history.setdefault(row["risk_id"], {}).setdefault(row["method"], [])
+        if len(mine) < 40:
+            mine.append({"method": row["method"], "at": row["at"], "cause": row["cause"], **json.loads(row["result"])})
+    method, rows = chosen(db), [r | {"history": sum(history.get(r["risk_id"], {}).values(), []), "control_names": {c: CONTROLS[c] for c in r["controls"]}} for r in assessed(db)]
+    rows.sort(key=lambda r: tuple(-r["scores"][method["method"]][s][k] for s in ("residual", "inherent") for k in ("level", "score")) + (r["risk_id"],))
     return {"method": method, "methods": {k: {x: v[x] for x in ("name", "about", "weights")} for k, v in METHODS.items()}, "levels": LEVELS, "areas": AREAS, "stride": STRIDE, "controls": CONTROLS, "actions": ACTIONS, "risks": rows}
 
 

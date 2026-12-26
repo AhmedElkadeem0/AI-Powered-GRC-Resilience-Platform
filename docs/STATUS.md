@@ -17,7 +17,7 @@
 | | M09-03 gaps and drift | Done: compared with 12 invented controls. A verified Red finding contradicts a control |
 | | M09-04 traceability | Partial: requirement, control, evidence, risk. Policies come in step 6. Evidence is only Red findings that contradict a control |
 | | E03-01 conflicts | Done: both citations side by side, exceptions in the same article, decided by the CISO |
-| 3 Risk | M10-01 methods | Partial: NIST SP 800-30 and ISO/IEC 27005. OCTAVE Allegro, CRAMM, MEHARI and EBIOS are missing |
+| 3 Risk | M10-01 methods | Done: NIST SP 800-30, ISO/IEC 27005, OCTAVE Allegro, CRAMM, MEHARI and EBIOS, side by side with their weights. Weights can be read on the screen but are changed in the code. The last four use converted scales, see DECISIONS.md |
 | | M10-02 STRIDE and single points of failure | Partial: done with fixed rules. The SRS asks for AI assistance. Dependencies come from a file and cannot be edited on the screen |
 | | M10-03 Red raises inherent risk | Done, at the moment the finding is accepted |
 | | M10-04 Blue lowers residual risk | Done, with before and after for each risk, and a history |

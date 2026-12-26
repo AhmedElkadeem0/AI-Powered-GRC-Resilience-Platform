@@ -28,6 +28,17 @@
 
 **Methods are plug-ins.** A method is one function that gets the same facts and returns a level with its steps in words. All methods are always calculated, so they can be compared. ISO/IEC 27005 prescribes no formula. Ours counts the worst impact area for half, because a plain average made "nobody can sign in" look moderate.
 
+**Four methods needed converted scales.** We ask two questions about likelihood and four about impact, each from 1 to 5. OCTAVE Allegro, CRAMM, MEHARI and EBIOS use other scales, so we convert, and each method lists its conversions on the Risks page. The team should check them.
+
+| Method | Taken from the source | Our own choice |
+|---|---|---|
+| OCTAVE Allegro | Rank times impact, four pools, the example matrix ([CMU/SEI-2007-TR-012](https://insights.sei.cmu.edu/documents/786/2007_005_001_14885.pdf)) | The ranking of four areas, and score limits scaled from 45 to 30 |
+| CRAMM | The matrix of 1 to 7, from a paper ([El Fray 2012, table 1](https://dl.ifip.org/db/conf/cisim/cisim2012/Fray12.pdf)) because we did not find the tool's own manual. An older version with 1 to 5 also exists | Asset value is twice the worst impact |
+| MEHARI 2010 | Likelihood and seriousness grids ([CLUSIF](https://clusif.fr/wp-content/uploads/2015/10/mehari-2010-principles-specifications.pdf)) | No deterrence is assumed |
+| EBIOS Risk Manager | Severity G1 to G4, likelihood V1 to V4, one step more for a determined attacker ([ANSSI](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-ebios_risk_manager-en-v1.0.pdf)) | The final grid, which ANSSI leaves to each organisation |
+
+**Methods may disagree.** CRAMM and MEHARI look mostly at the worst impact, so they already call most sample risks High before an attack. CRAMM calls all eight High. Red's proof then raises their likelihood but often not their level. The Risks page therefore shows the likelihood beside each level.
+
 **Activity log.** A change to an asset or login and its entry are saved in one transaction. Each entry carries the hash of the one before it, and the database refuses to change or delete entries.
 
 **Assets.** An editor must send the version they saw, so two people cannot silently overwrite each other. Every change needs a reason. Two assets cannot share an address, because Blue identifies machines by address. Owners are roles, not people. Owner and purpose are not published to Red and Blue, because the contract does not list them.

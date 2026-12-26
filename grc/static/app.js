@@ -337,19 +337,21 @@ async function risksPage() {
   const count = stage => v.risks.filter(r => r.scores[m][stage].level >= 4).length;
   return [
     h("div", { className: "top" }, h("h2", null, "Risks"), h("div", { className: "buttons flat" }, can("choose_method") ? h("button", { type: "button", onclick: () => methodDialog(v) }, "Change method") : null, can("edit_risks") ? h("button", { type: "button", className: "primary", onclick: () => riskDialog(v, assets) }, "Add risk") : null)),
-    soft("When Red proves an attack, the score rises at once. It falls only when Blue confirms that the attack was stopped or the weakness fixed. A control that only exists on paper lowers nothing."),
+    soft("When Red proves an attack, the likelihood rises at once, and with most methods the level too. They fall only when Blue confirms that the attack was stopped or the weakness fixed. A control that only exists on paper lowers nothing."),
     h("div", { className: "tiles" }, Object.entries(STAGE).map(([k, title]) => h("div", { className: "tile" }, h("span", null, title), h("b", null, String(count(k))), h("span", { className: "soft" }, `of ${plural(v.risks.length, "risk")} are High or Very high`)))),
     h("section", null, h("h3", null, `Scored with ${v.methods[m].name}`), h("p", null, v.methods[m].about), h("details", null, h("summary", null, "Weights and scales"), h("ul", null, v.methods[m].weights.map(t => h("li", null, t)))),
       soft(`Chosen by ${v.method.who} on ${v.method.at.slice(0, 10)}: ${v.method.reason}`)),
     ...v.risks.map(r => h("section", { id: r.risk_id },
       h("div", { className: "top" }, h("h3", null, `${r.risk_id}: ${r.scenario}`), can("edit_risks") ? h("button", { type: "button", "aria-label": `Edit ${r.risk_id}`, onclick: () => riskDialog(v, assets, r) }, "Edit") : null),
-      h("p", null, r.consequence), h("div", { className: "stages" }, Object.entries(STAGE).map(([k, title]) => h("div", null, h("span", { className: "soft" }, title), level(r, k)))),
+      h("p", null, r.consequence), h("div", { className: "stages" }, Object.entries(STAGE).map(([k, title]) => h("div", null, h("span", { className: "soft" }, title), level(r, k), h("span", { className: "soft block" }, `Likelihood: ${r.scores[m][k].likelihood}`)))),
       facts([["Asset", name(r.asset_id)], ["Owner", r.owner], ["Threat type (STRIDE)", r.stride.map(s => v.stride[s]).join(", ")], ["Controls on paper", Object.entries(r.control_names).map(([k, t]) => `${k} ${t}`).join(", ") || "None"]]),
       r.evidence.length ? [h("h3", null, "Evidence"), r.evidence.map(e => h("div", { className: "proof" }, h("div", { className: "badges" }, badge(e.counts ? STATE[e.state] : ["Left out", ""]), h("strong", null, `Red proved ${e.cwe_id}`), h("span", { className: "soft" }, `${when(e.verified_at)}, finding ${e.finding_id.slice(-4)}`)),
         h("ul", null, e.why.map(t => h("li", null, t))), e.decision ? soft(`${e.decision.who}, ${e.decision.at.slice(0, 10)}: ${e.decision.reason}`) : soft("Linked because the asset and the weakness type match. No person has checked the link."),
         can("edit_risks") ? h("button", { type: "button", onclick: () => evidenceDialog(r, e) }, "Decide") : null))] : soft("No verified Red finding matches this risk."),
-      h("details", { className: "group" }, h("summary", null, "How the scores were worked out"), Object.entries(v.methods).map(([id, x]) => [h("h3", null, `${x.name}${id === m ? " (in use)" : ""}`), h("div", { className: "scroll" }, h("table", null, h("tbody", null, Object.entries(STAGE).map(([k, title]) =>
-        h("tr", null, h("td", null, h("strong", null, title), level(r, k, id)), h("td", null, r.scores[id][k].steps.map(t => h("div", null, t)))))))) ])),
+      h("details", { className: "group" }, h("summary", null, "How the scores were worked out"), h("div", { className: "scroll" }, h("table", null, h("thead", null, h("tr", null, ["Method", "Before", "Inherent", "Now"].map(t => h("th", { scope: "col" }, t)))),
+          h("tbody", null, Object.entries(v.methods).map(([id, x]) => h("tr", null, h("td", null, h("strong", null, `${x.name}${id === m ? " (in use)" : ""}`)), Object.keys(STAGE).map(k => h("td", null, level(r, k, id), h("div", { className: "soft" }, `Likelihood: ${r.scores[id][k].likelihood}`)))))))),
+        Object.entries(v.methods).sort(([a], [b]) => (b === m) - (a === m)).map(([id, x]) => h("details", { className: "link", open: id === m }, h("summary", null, `${x.name}, step by step`), h("div", { className: "scroll" }, h("table", null, h("tbody", null, Object.entries(STAGE).map(([k, title]) =>
+        h("tr", null, h("td", null, h("strong", null, title), level(r, k, id)), h("td", null, r.scores[id][k].steps.map(t => h("div", null, t))))))))))),
       h("details", { className: "group" }, h("summary", null, "History"), h("ol", { className: "log" }, r.history.filter(x => x.method === m).map(x => h("li", null, h("span", { className: "soft" }, when(x.at)), h("div", null, h("strong", null, x.cause), `: inherent ${v.levels[x.inherent.level - 1]} (${x.inherent.score}), residual ${v.levels[x.residual.level - 1]} (${x.residual.score})`))))))),
   ];
 }
