@@ -1,0 +1,29 @@
+{
+  "events": [
+    {
+      "timestamp_utc": "2026-12-24T10:00:05Z",
+      "src_ip": "10.77.10.21", "dst_ip": "10.77.20.10",
+      "host_id": "fw-edge-01", "user": "staff-07", "process": null, "mitre_hint": null,
+      "raw_log": "<189>date=2026-12-24 time=12:00:05 devname=\"fw-edge-01\" devid=\"FGVM000000000000\" eventtime=1798106405120450011 tz=\"+0200\" logid=\"0000000013\" type=\"traffic\" subtype=\"forward\" level=\"notice\" vd=\"root\" srcip=10.77.10.21 srcport=51544 srcintf=\"client\" srcintfrole=\"lan\" dstip=10.77.20.10 dstport=443 dstintf=\"app\" dstintfrole=\"dmz\" sessionid=80411 proto=6 action=\"close\" policyid=12 policytype=\"policy\" service=\"HTTPS\" trandisp=\"snat\" transip=10.77.20.1 transport=51544 user=\"staff-07\" duration=3 sentbyte=1850 rcvdbyte=39898 sentpkt=25 rcvdpkt=37"
+    },
+    {
+      "timestamp_utc": "2026-12-23T22:30:09Z",
+      "src_ip": "203.0.113.25", "dst_ip": "10.77.20.11",
+      "host_id": "fw-edge-01", "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "<189>date=2026-12-24 time=00:30:09 devname=\"fw-edge-01\" devid=\"FGVM000000000000\" eventtime=1798065009000000000 tz=\"+0200\" logid=\"0000000013\" type=\"traffic\" subtype=\"forward\" level=\"notice\" vd=\"root\" srcip=203.0.113.25 srcport=40772 dstip=10.77.20.11 dstport=22 sessionid=80301 proto=6 action=\"deny\" policyid=0"
+    },
+    {
+      "timestamp_utc": "2026-12-23T22:30:09Z",
+      "src_ip": "203.0.113.25", "dst_ip": "10.77.20.11",
+      "host_id": "fw-edge-01", "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "<189>date=2026-12-24 time=00:30:09 devname=\"fw-edge-01\" devid=\"FGVM000000000000\" eventtime=1798065009000000000 tz=\"+0200\" logid=\"0000000013\" type=\"traffic\" subtype=\"forward\" level=\"notice\" vd=\"root\" srcip=203.0.113.25 srcport=40772 dstip=10.77.20.11 dstport=22 sessionid=80301 proto=6 action=\"deny\" policyid=0"
+    }
+  ],
+  "rejected": [
+    {"line": 2, "error": "missing_timezone", "detail": "tz: The record states no UTC offset"},
+    {"line": 3, "error": "invalid_timezone", "detail": "tz: Use a UTC offset such as +0200"},
+    {"line": 4, "error": "malformed_record", "detail": "The line is not a list of key=value fields"},
+    {"line": 7, "error": "unsupported_record", "detail": "Only forward traffic records with log ID 0000000013 are supported"},
+    {"line": 8, "error": "invalid_field", "detail": "srcip: Use an IPv4 or IPv6 address"}
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "note": "Synthetic review records and reviewers for tests of grc/mapping_review.py. No real control or person, and never CTRL-001. srs_relationship stays null.",
+  "reviewers": {
+    "first": {"reviewer_role": "GRC Reviewer", "reviewer_account_id": "acct-syn-reviewer-1", "reviewer_person_id": "person-syn-reviewer-1"},
+    "second": {"reviewer_role": "GRC Reviewer", "reviewer_account_id": "acct-syn-reviewer-2", "reviewer_person_id": "person-syn-reviewer-2"}
+  },
+  "record": {
+    "supersession_reason": null,
+    "control_status_at_decision": "synthetic / untested",
+    "framework_id": "syn-framework",
+    "framework_edition": "synthetic 1",
+    "clause_id": "SYN-CLAUSE-1",
+    "clause_title": "Synthetic clause",
+    "page": "1",
+    "source_url": "https://example.invalid/synthetic",
+    "clause_text_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "reference_pack_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "cited_excerpt": "a synthetic excerpt of five words",
+    "excerpt_origin": "reviewer",
+    "excerpt_verified": 1,
+    "model_id": null,
+    "run_artifact_ref": null,
+    "run_artifact_sha256": null,
+    "proposal_origin": "reviewer",
+    "proposal_id_in_artifact": null,
+    "original_relationship": "partial",
+    "pipeline_outcome": "not_applicable",
+    "pipeline_reason": "synthetic reviewer proposal",
+    "review_outcome": "mapping_supported",
+    "worksheet_relationship": null,
+    "srs_relationship": null,
+    "decision_rationale": "Synthetic rationale.",
+    "scope": "synthetic",
+    "confidence": null,
+    "conditions": "[]",
+    "reviewer_delegation_ref": null,
+    "prepared_by": null,
+    "decision_date": "2026-12-25",
+    "worksheet_revision": null,
+    "worksheet_digest": null,
+    "review_state": "reviewer_confirmed"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "note": "Synthetic fixture identities for draft tests of grc/mapping_review.py. Each account maps to the person ID a stub identity interface verifies for it, or null when it cannot be verified. No real account or person, and never CTRL-001.",
+  "accounts": {
+    "acct-syn-reviewer-1": "person-syn-reviewer-1",
+    "acct-syn-reviewer-1-alt": "person-syn-reviewer-1",
+    "acct-syn-reviewer-2": "person-syn-reviewer-2",
+    "acct-syn-unverified": null
+  }
+}

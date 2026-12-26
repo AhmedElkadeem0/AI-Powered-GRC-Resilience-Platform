@@ -1,0 +1,57 @@
+[
+  {
+    "asset_id": "pay-api",
+    "ip_or_url": "https://pay-api.invalid",
+    "criticality_tier": 1,
+    "mtd_minutes": 30,
+    "rpo_minutes": 5,
+    "applicable_standards": [
+      "PCI-DSS",
+      "ISO 27001"
+    ]
+  },
+  {
+    "asset_id": "dc01",
+    "ip_or_url": "https://dc01.invalid",
+    "criticality_tier": 1,
+    "mtd_minutes": 60,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "ISO 27001",
+      "NIST SP 800-53"
+    ]
+  },
+  {
+    "asset_id": "merchant-portal",
+    "ip_or_url": "https://merchant-portal.invalid",
+    "criticality_tier": 2,
+    "mtd_minutes": 120,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "PCI-DSS",
+      "PDPL"
+    ]
+  },
+  {
+    "asset_id": "recon-db",
+    "ip_or_url": "https://recon-db.invalid",
+    "criticality_tier": 2,
+    "mtd_minutes": 240,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "PCI-DSS",
+      "ISO 27001"
+    ]
+  },
+  {
+    "asset_id": "support-assistant",
+    "ip_or_url": "https://support-assistant.invalid",
+    "criticality_tier": 3,
+    "mtd_minutes": 480,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "ISO 42001",
+      "PDPL"
+    ]
+  }
+]

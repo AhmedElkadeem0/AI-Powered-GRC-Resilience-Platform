@@ -1,0 +1,8 @@
+Dec 24 10:00:01 recon-db sshd[2101]: Failed password for analyst.one from 10.77.30.15 port 50122 ssh2
+Dec 24 10:00:09 recon-db sshd[2101]: Accepted password for analyst.one from 10.77.30.15 port 50122 ssh2
+Dec 24 10:01:00 recon-db sshd[2140]: Invalid user oracle from 10.77.30.99 port 41000
+Dec 24 10:01:02 recon-db sshd[2140]: Failed password for invalid user oracle from 10.77.30.99 port 41000 ssh2
+Dec 24 10:01:08 recon-db sshd[2140]: message repeated 2 times: [ Failed password for invalid user oracle from 10.77.30.99 port 41000 ssh2]
+2026-12-24T10:02:00.500000+02:00 recon-db sshd-session[2155]: Accepted publickey for backup.operator from UNKNOWN port 65535 ssh2: ED25519 SHA256:c3ludGhldGlj
+Dec 24 10:05:01 recon-db CRON[2201]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 24 10:06:00 recon-db sshd[2210]: Failed password for analyst.one from 10.77

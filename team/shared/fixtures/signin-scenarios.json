@@ -1,0 +1,202 @@
+{
+  "seed": "fixture-1",
+  "groups": [
+    {
+      "source_os": "linux",
+      "scenario": "old_saved_password",
+      "variant": "Lin-C",
+      "host": "ln-harbor-02",
+      "accounts": [
+        {"account": "svc-watch", "owner": "person-01", "permitted_operators": ["person-01"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"}
+      ],
+      "devices": [
+        {"device": "probe-07", "responsible": ["person-01"], "addresses": ["10.60.4.21"]}
+      ],
+      "changes": [
+        {"type": "sign_in_policy", "time": "2026-11-02T08:00:00Z", "host": "ln-harbor-02", "policy": "No rate limit"},
+        {"type": "password_change", "time": "2027-01-12T06:42:10Z", "account": "svc-watch", "person": "person-01"}
+      ],
+      "attempts": [
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:10:00Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:11:07Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:12:13Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:13:20Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:14:26Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:15:33Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:16:39Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:17:46Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:18:52Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:19:59Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:21:05Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:22:12Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:23:19Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:24:25Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:25:31Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:26:38Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:27:45Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:28:51Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:29:58Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:31:04Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:32:11Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:33:17Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:34:24Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:35:31Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:36:37Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:37:43Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:38:50Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true},
+        {"person": "person-01", "account": "svc-watch", "time_utc": "2027-01-12T10:39:57Z", "source": "10.60.4.21", "sign_in_activity": "ssh_command", "planned_outcome": "wrong_password", "reason": "Monitoring probe sends the password from before the change", "saved_password_client": true}
+      ]
+    },
+    {
+      "source_os": "windows",
+      "scenario": "old_saved_password",
+      "variant": "Win-D",
+      "host": "fs-quay-03.harborside.example",
+      "network_level_authentication": true,
+      "accounts": [
+        {"account": "HARBORSIDE\\r.maren", "owner": "person-02", "permitted_operators": ["person-02"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"}
+      ],
+      "devices": [
+        {"device": "LT-4471", "responsible": ["person-02"], "addresses": ["192.168.14.52"]},
+        {"device": "LT-6120", "responsible": ["person-02"], "addresses": ["192.168.14.90"]}
+      ],
+      "changes": [
+        {"type": "sign_in_policy", "time": "2026-11-02T08:00:00Z", "host": "fs-quay-03.harborside.example", "policy": "Lockout after 10 failures"},
+        {"type": "password_change", "time": "2027-01-08T09:15:44Z", "account": "HARBORSIDE\\r.maren", "person": "person-02"}
+      ],
+      "attempts": [
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T19:30:00Z", "source": "192.168.14.52", "sign_in_activity": "network_file_access", "planned_outcome": "wrong_password", "reason": "Mapped drive on an old laptop sends the password from before the change", "saved_password_client": true, "workstation": "LT-4471"},
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T19:33:20.114502Z", "source": "192.168.14.52", "sign_in_activity": "network_file_access", "planned_outcome": "wrong_password", "reason": "Mapped drive on an old laptop sends the password from before the change", "saved_password_client": true, "workstation": "LT-4471"},
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T19:36:39.870211Z", "source": "192.168.14.52", "sign_in_activity": "network_file_access", "planned_outcome": "wrong_password", "reason": "Mapped drive on an old laptop sends the password from before the change", "saved_password_client": true, "workstation": "LT-4471"},
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T19:39:59.999999Z", "source": "192.168.14.52", "sign_in_activity": "network_file_access", "planned_outcome": "wrong_password", "reason": "Mapped drive on an old laptop sends the password from before the change", "saved_password_client": true, "workstation": "LT-4471"},
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T21:12:41.330718Z", "source": "192.168.14.52", "sign_in_activity": "network_file_access", "planned_outcome": "wrong_password", "reason": "Mapped drive on an old laptop sends the password from before the change", "saved_password_client": true, "workstation": "LT-4471"},
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T21:16:02.018845Z", "source": "192.168.14.52", "sign_in_activity": "network_file_access", "planned_outcome": "wrong_password", "reason": "Mapped drive on an old laptop sends the password from before the change", "saved_password_client": true, "workstation": "LT-4471"},
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T22:43:09.551020Z", "source": "192.168.14.52", "sign_in_activity": "network_file_access", "planned_outcome": "wrong_password", "reason": "Mapped drive on an old laptop sends the password from before the change", "saved_password_client": true, "workstation": "LT-4471"},
+        {"person": "person-02", "account": "HARBORSIDE\\r.maren", "time_utc": "2027-01-13T22:45:31.207364Z", "source": "192.168.14.90", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Owner checks a report from the current laptop"}
+      ]
+    },
+    {
+      "source_os": "windows",
+      "scenario": "shared_gateway",
+      "variant": "Win-A",
+      "host": "rds-pier-01.harborside.example",
+      "network_level_authentication": true,
+      "accounts": [
+        {"account": "HARBORSIDE\\t.osei", "owner": "person-03", "permitted_operators": ["person-03"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"},
+        {"account": "HARBORSIDE\\l.brandt", "owner": "person-04", "permitted_operators": ["person-04"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"},
+        {"account": "HARBORSIDE\\n.farouk", "owner": "person-05", "permitted_operators": ["person-05"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"},
+        {"account": "HARBORSIDE\\j.silva", "owner": "person-06", "permitted_operators": ["person-06"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"}
+      ],
+      "devices": [
+        {"device": "office-gateway-2", "responsible": ["person-03", "person-04", "person-05", "person-06"], "addresses": ["203.0.113.40"]}
+      ],
+      "changes": [
+        {"type": "sign_in_policy", "time": "2026-11-02T08:00:00Z", "host": "rds-pier-01.harborside.example", "policy": "Lockout after 10 failures"}
+      ],
+      "attempts": [
+        {"person": "person-03", "account": "HARBORSIDE\\t.osei", "time_utc": "2027-01-14T07:01:12.408811Z", "source": "203.0.113.40", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Start of shift", "workstation": "DT-1108"},
+        {"person": "person-04", "account": "HARBORSIDE\\l.brandt", "time_utc": "2027-01-14T07:02:05.930127Z", "source": "203.0.113.40", "sign_in_activity": "remote_desktop", "planned_outcome": "wrong_password", "reason": "Typing mistake", "workstation": "DT-1131"},
+        {"person": "person-05", "account": "HARBORSIDE\\n.farouk", "time_utc": "2027-01-14T07:02:11.215093Z", "source": "203.0.113.40", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Start of shift", "workstation": "DT-1140"},
+        {"person": "person-04", "account": "HARBORSIDE\\l.brandt", "time_utc": "2027-01-14T07:02:14.671550Z", "source": "203.0.113.40", "sign_in_activity": "remote_desktop", "planned_outcome": "wrong_password", "reason": "Typing mistake", "workstation": "DT-1131"},
+        {"person": "person-04", "account": "HARBORSIDE\\l.brandt", "time_utc": "2027-01-14T07:02:29.044918Z", "source": "203.0.113.40", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Start of shift", "workstation": "DT-1131"},
+        {"person": "person-06", "account": "HARBORSIDE\\j.silva", "time_utc": "2027-01-14T07:05:47.782306Z", "source": "203.0.113.40", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Start of shift", "workstation": "DT-1152"},
+        {"person": "person-06", "account": "HARBORSIDE\\j.silva", "time_utc": "2027-01-14T07:08:33.160479Z", "source": "203.0.113.40", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Reconnects after a dropped session", "workstation": "DT-1152"}
+      ]
+    },
+    {
+      "source_os": "linux",
+      "scenario": "password_spraying",
+      "variant": "Lin-A",
+      "host": "ln-mole-05",
+      "accounts": [
+        {"account": "akoch", "owner": "person-07", "permitted_operators": ["person-07"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"},
+        {"account": "dimitra", "owner": "person-08", "permitted_operators": ["person-08"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"},
+        {"account": "wchen", "owner": "person-09", "permitted_operators": ["person-09"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"}
+      ],
+      "devices": [
+        {"device": "LT-2290", "responsible": ["person-07"], "addresses": ["10.60.8.33"]}
+      ],
+      "changes": [
+        {"type": "sign_in_policy", "time": "2026-11-02T08:00:00Z", "host": "ln-mole-05", "policy": "No rate limit"}
+      ],
+      "attempts": [
+        {"person": "person-90", "account": "akoch", "time_utc": "2027-01-16T23:52:18Z", "source": "198.51.100.77", "sign_in_activity": "ssh_terminal", "planned_outcome": "wrong_password", "reason": "Tries one common password on every account"},
+        {"person": "person-90", "account": "dimitra", "time_utc": "2027-01-16T23:52:41Z", "source": "198.51.100.77", "sign_in_activity": "ssh_terminal", "planned_outcome": "wrong_password", "reason": "Tries one common password on every account"},
+        {"person": "person-90", "account": "wchen", "time_utc": "2027-01-16T23:53:20Z", "source": "198.51.100.77", "sign_in_activity": "ssh_terminal", "planned_outcome": "wrong_password", "reason": "Tries one common password on every account"}
+      ]
+    },
+    {
+      "source_os": "windows",
+      "scenario": "guessed_password",
+      "variant": "Win-B",
+      "host": "ts-buoy-04.harborside.example",
+      "network_level_authentication": false,
+      "accounts": [
+        {"account": "HARBORSIDE\\m.ilves", "owner": "person-10", "permitted_operators": ["person-10"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"}
+      ],
+      "devices": [
+        {"device": "LT-3015", "responsible": ["person-10"], "addresses": ["192.168.20.17"]}
+      ],
+      "changes": [
+        {"type": "sign_in_policy", "time": "2026-11-02T08:00:00Z", "host": "ts-buoy-04.harborside.example", "policy": "Lockout after 10 failures"}
+      ],
+      "attempts": [
+        {"person": "person-10", "account": "HARBORSIDE\\m.ilves", "time_utc": "2027-01-18T14:03:26.512077Z", "source": "192.168.20.17", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Ordinary work"},
+        {"person": "person-91", "account": "HARBORSIDE\\m.ilves", "time_utc": "2027-01-18T16:21:40.226190Z", "source": "203.0.113.118", "sign_in_activity": "remote_desktop", "planned_outcome": "wrong_password", "reason": "Wrong candidate password"},
+        {"person": "person-91", "account": "HARBORSIDE\\m.ilves", "time_utc": "2027-01-18T16:21:58.703341Z", "source": "203.0.113.118", "sign_in_activity": "remote_desktop", "planned_outcome": "wrong_password", "reason": "Wrong candidate password"},
+        {"person": "person-91", "account": "HARBORSIDE\\m.ilves", "time_utc": "2027-01-18T16:22:09.418826Z", "source": "203.0.113.118", "sign_in_activity": "remote_desktop", "planned_outcome": "wrong_password", "reason": "Wrong candidate password"},
+        {"person": "person-91", "account": "HARBORSIDE\\m.ilves", "time_utc": "2027-01-18T16:22:31.090657Z", "source": "203.0.113.118", "sign_in_activity": "remote_desktop", "planned_outcome": "wrong_password", "reason": "Wrong candidate password"},
+        {"person": "person-91", "account": "HARBORSIDE\\m.ilves", "time_utc": "2027-01-18T16:22:47.835402Z", "source": "203.0.113.118", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Last candidate password is correct"},
+        {"person": "person-91", "account": "HARBORSIDE\\m.ilves", "time_utc": "2027-01-18T18:56:13.377915Z", "source": "203.0.113.118", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Returns with the learned password"}
+      ]
+    },
+    {
+      "source_os": "windows",
+      "scenario": "delegated_access",
+      "variant": "Win-A",
+      "host": "fs-jetty-02.harborside.example",
+      "network_level_authentication": true,
+      "accounts": [
+        {"account": "HARBORSIDE\\payables", "owner": "person-11", "permitted_operators": ["person-11"], "approvers": ["person-12"], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"}
+      ],
+      "devices": [
+        {"device": "LT-5203", "responsible": ["person-11"], "addresses": ["192.168.31.8"]},
+        {"device": "LT-5377", "responsible": ["person-13"], "addresses": ["192.168.31.64"]}
+      ],
+      "changes": [
+        {"type": "sign_in_policy", "time": "2026-11-02T08:00:00Z", "host": "fs-jetty-02.harborside.example", "policy": "Lockout after 10 failures"},
+        {"type": "delegation_approval", "approval_id": "approval-3101", "issued_at": "2027-01-19T13:20:00Z", "approver": "person-12", "delegate": "person-13", "account": "HARBORSIDE\\payables", "host": "fs-jetty-02.harborside.example", "sign_in_activity": "remote_desktop", "valid_from": "2027-01-20T08:00:00Z", "valid_to": "2027-01-20T16:00:00Z"}
+      ],
+      "attempts": [
+        {"person": "person-11", "account": "HARBORSIDE\\payables", "time_utc": "2027-01-20T07:44:52.640113Z", "source": "192.168.31.8", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Finishes work before leave"},
+        {"person": "person-13", "account": "HARBORSIDE\\payables", "time_utc": "2027-01-20T09:12:08.155734Z", "source": "192.168.31.64", "sign_in_activity": "remote_desktop", "planned_outcome": "wrong_password", "reason": "Typing mistake at first use", "approval_id": "approval-3101"},
+        {"person": "person-13", "account": "HARBORSIDE\\payables", "time_utc": "2027-01-20T09:12:24.981260Z", "source": "192.168.31.64", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Holiday cover", "approval_id": "approval-3101"},
+        {"person": "person-13", "account": "HARBORSIDE\\payables", "time_utc": "2027-01-20T13:35:31.702498Z", "source": "192.168.31.64", "sign_in_activity": "remote_desktop", "planned_outcome": "success", "reason": "Holiday cover", "approval_id": "approval-3101"}
+      ]
+    },
+    {
+      "source_os": "linux",
+      "scenario": "delegated_access",
+      "variant": "Lin-A",
+      "host": "ln-spit-01",
+      "accounts": [
+        {"account": "ledger", "owner": "person-14", "permitted_operators": ["person-14"], "approvers": [], "valid_from": "2026-01-01T00:00:00Z", "valid_to": "2028-01-01T00:00:00Z"}
+      ],
+      "devices": [
+        {"device": "LT-7018", "responsible": ["person-14"], "addresses": ["10.60.12.40"]},
+        {"device": "LT-7125", "responsible": ["person-15"], "addresses": ["10.60.12.75"]}
+      ],
+      "changes": [
+        {"type": "sign_in_policy", "time": "2026-11-02T08:00:00Z", "host": "ln-spit-01", "policy": "No rate limit"},
+        {"type": "delegation_approval", "approval_id": "approval-3102", "issued_at": "2027-01-22T15:05:00Z", "approver": "person-14", "delegate": "person-15", "account": "ledger", "host": "ln-spit-01", "sign_in_activity": "ssh_terminal", "valid_from": "2027-01-22T18:00:00Z", "valid_to": "2027-01-23T06:00:00Z"}
+      ],
+      "attempts": [
+        {"person": "person-15", "account": "ledger", "time_utc": "2027-01-22T21:41:17Z", "source": "10.60.12.75", "sign_in_activity": "ssh_terminal", "planned_outcome": "wrong_password", "reason": "Typing mistake at first use", "approval_id": "approval-3102", "connection": "c1"},
+        {"person": "person-15", "account": "ledger", "time_utc": "2027-01-22T21:41:26Z", "source": "10.60.12.75", "sign_in_activity": "ssh_terminal", "planned_outcome": "success", "reason": "On-call cover", "approval_id": "approval-3102", "connection": "c1"},
+        {"person": "person-15", "account": "ledger", "time_utc": "2027-01-23T01:03:39Z", "source": "10.60.12.75", "sign_in_activity": "ssh_terminal", "planned_outcome": "success", "reason": "On-call cover", "approval_id": "approval-3102"},
+        {"person": "person-15", "account": "ledger", "time_utc": "2027-01-23T01:07:02Z", "source": "10.60.12.75", "sign_in_activity": "ssh_terminal", "planned_outcome": "success", "reason": "On-call cover", "approval_id": "approval-3102"},
+        {"person": "person-14", "account": "ledger", "time_utc": "2027-01-23T06:32:48Z", "source": "10.60.12.40", "sign_in_activity": "ssh_terminal", "planned_outcome": "success", "reason": "Takes the account back"}
+      ]
+    }
+  ]
+}

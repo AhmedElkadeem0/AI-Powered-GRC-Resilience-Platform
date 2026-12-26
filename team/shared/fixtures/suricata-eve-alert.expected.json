@@ -1,0 +1,29 @@
+{
+  "events": [
+    {
+      "timestamp_utc": "2026-12-24T10:00:05.251547Z",
+      "src_ip": "203.0.113.25", "dst_ip": "10.77.20.10",
+      "host_id": "ids-edge-01", "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "{\"timestamp\":\"2026-12-24T12:00:05.251547+0200\",\"flow_id\":586497171462735,\"in_iface\":\"mirror0\",\"event_type\":\"alert\",\"src_ip\":\"203.0.113.25\",\"src_port\":50096,\"dest_ip\":\"10.77.20.10\",\"dest_port\":443,\"proto\":\"TCP\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":9000001,\"rev\":1,\"signature\":\"PAYHARBOR SYNTHETIC repeated portal probe\",\"category\":\"Attempted Information Leak\",\"severity\":2},\"host\":\"ids-edge-01\"}"
+    },
+    {
+      "timestamp_utc": "2026-12-24T00:00:09.000120Z",
+      "src_ip": "2001:db8::25", "dst_ip": "2001:db8:20::11",
+      "host_id": null, "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "{\"timestamp\":\"2026-12-23T20:30:09.000120-0330\",\"flow_id\":586497171462739,\"event_type\":\"alert\",\"src_ip\":\"2001:db8::25\",\"src_port\":40772,\"dest_ip\":\"2001:db8:20::11\",\"dest_port\":22,\"proto\":\"TCP\",\"alert\":{\"action\":\"blocked\",\"gid\":1,\"signature_id\":9000002,\"rev\":3,\"signature\":\"PAYHARBOR SYNTHETIC \\\"admin\\\" sign-in\",\"category\":\"\",\"severity\":1}}"
+    },
+    {
+      "timestamp_utc": "2026-12-24T00:00:09.000120Z",
+      "src_ip": "2001:db8::25", "dst_ip": "2001:db8:20::11",
+      "host_id": null, "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "{\"timestamp\":\"2026-12-23T20:30:09.000120-0330\",\"flow_id\":586497171462739,\"event_type\":\"alert\",\"src_ip\":\"2001:db8::25\",\"src_port\":40772,\"dest_ip\":\"2001:db8:20::11\",\"dest_port\":22,\"proto\":\"TCP\",\"alert\":{\"action\":\"blocked\",\"gid\":1,\"signature_id\":9000002,\"rev\":3,\"signature\":\"PAYHARBOR SYNTHETIC \\\"admin\\\" sign-in\",\"category\":\"\",\"severity\":1}}"
+    }
+  ],
+  "rejected": [
+    {"line": 2, "error": "missing_timezone", "detail": "timestamp: The record states no UTC offset"},
+    {"line": 3, "error": "invalid_timezone", "detail": "timestamp: Use a UTC offset such as +0200"},
+    {"line": 4, "error": "malformed_json", "detail": "Send one UTF-8 JSON object with unique keys and finite numbers"},
+    {"line": 7, "error": "unsupported_record", "detail": "Only alert records are supported"},
+    {"line": 8, "error": "invalid_field", "detail": "dest_ip: Use an IPv4 or IPv6 address"}
+  ]
+}

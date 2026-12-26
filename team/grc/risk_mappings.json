@@ -1,0 +1,14 @@
+{
+  "mappings": [
+    {
+      "finding_id": "42000000-0000-4000-8000-000000000002",
+      "risk_id": "RISK-SYN-001",
+      "control_id": "CTRL-SYN-001",
+      "status": "approved",
+      "approval_ref": "Team request of 23 December 2026, for synthetic tests only",
+      "rationale": "The fixture records a third-party grant and an ownership decision. It states no cross-tenant read, so it does not support RISK-001.",
+      "containment_actions": ["revoke_grant"],
+      "remediation": null
+    }
+  ]
+}

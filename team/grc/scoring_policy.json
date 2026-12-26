@@ -1,0 +1,12 @@
+{
+  "policy_id": "synthetic-test-risk-scoring",
+  "version": "2",
+  "status": "synthetic_test",
+  "notice": "Invented for tests with synthetic evidence. PayHarbor has not approved it, and its scores support no risk decision.",
+  "risks": {
+    "RISK-SYN-001": {"credit": ["contained", "remediated"], "retest": "third_party_grant"},
+    "RISK-001": {"credit": ["remediated"], "retest": "cross_tenant_read"}
+  },
+  "impact": {"low": 1, "moderate": 2, "high": 3},
+  "likelihood": {"exposed": 3, "contained": 2, "remediated": 1}
+}

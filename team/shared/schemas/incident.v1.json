@@ -1,0 +1,623 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "incident",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "incident_id",
+    "revision",
+    "exercise_run_id",
+    "target_asset",
+    "mitre_technique_id",
+    "finding_ids",
+    "alert_id",
+    "xai",
+    "timeline",
+    "mttd_sec",
+    "mttc_sec",
+    "mttr_sec",
+    "containment_action",
+    "containment_status",
+    "remediation_evidence_refs",
+    "residual_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1"
+      ]
+    },
+    "incident_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "exercise_run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "target_asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
+    },
+    "mitre_technique_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^T\\d{4}(?:\\.\\d{3})?(?![\\s\\S])"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "finding_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "alert_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "xai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "evidence_refs",
+        "indicators",
+        "decision_rationale",
+        "confidence"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^evidence:[a-zA-Z0-9][a-zA-Z0-9._-]*(?![\\s\\S])"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "indicators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "decision_rationale": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started_at",
+        "detected_at",
+        "contained_at",
+        "remediated_at"
+      ],
+      "properties": {
+        "started_at": {
+          "description": "Earliest independently established activity linked to this incident. Null when unknown. A later revision can move it earlier.",
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detected_at": {
+          "description": "First detection. Fixed across revisions.",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z(?![\\s\\S])"
+        },
+        "contained_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remediated_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "mttd_sec": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mttc_sec": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mttr_sec": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "containment_action": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action_id",
+            "action_type",
+            "intent",
+            "approval_ref",
+            "effect_evidence_refs",
+            "post_action_checks"
+          ],
+          "properties": {
+            "action_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])"
+            },
+            "action_type": {
+              "type": "string",
+              "description": "Selects the evidence rules. Use other when no listed type fits.",
+              "enum": [
+                "revoke_grant",
+                "block_ip",
+                "isolate_host",
+                "disable_user",
+                "other"
+              ]
+            },
+            "intent": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "approval_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^evidence:[a-zA-Z0-9][a-zA-Z0-9._-]*(?![\\s\\S])"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "effect_evidence_refs": {
+              "type": "array",
+              "description": "Evidence specific to this action that it took effect, such as a denied request on the revoked grant.",
+              "items": {
+                "type": "string",
+                "pattern": "^evidence:[a-zA-Z0-9][a-zA-Z0-9._-]*(?![\\s\\S])"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "post_action_checks": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "legitimate_access_refs",
+                "service_health_refs"
+              ],
+              "properties": {
+                "legitimate_access_refs": {
+                  "type": "array",
+                  "description": "Evidence that an unaffected party keeps its own access, such as merchant B reading its own report. Required for a contained revoke_grant action.",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^evidence:[a-zA-Z0-9][a-zA-Z0-9._-]*(?![\\s\\S])"
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                "service_health_refs": {
+                  "type": "array",
+                  "description": "Evidence that the service affected by this action stays healthy. This does not show that the action took effect.",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^evidence:[a-zA-Z0-9][a-zA-Z0-9._-]*(?![\\s\\S])"
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "containment_status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "pending_approval",
+        "in_progress",
+        "contained",
+        "failed",
+        "rolled_back"
+      ]
+    },
+    "remediation_evidence_refs": {
+      "type": "array",
+      "description": "Remediation or retest outcome evidence. Keep empty when there is none.",
+      "items": {
+        "type": "string",
+        "pattern": "^evidence:[a-zA-Z0-9][a-zA-Z0-9._-]*(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "residual_status": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "exposure_observed",
+        "containment_observed",
+        "remediation_observed"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "description": "MTTD is present exactly when started_at is known.",
+      "anyOf": [
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "started_at": {
+                  "type": "string"
+                }
+              }
+            },
+            "mttd_sec": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "started_at": {
+                  "not": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "mttd_sec": {
+              "not": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": "A containment time and MTTC appear together.",
+      "anyOf": [
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "contained_at": {
+                  "type": "string"
+                }
+              }
+            },
+            "mttc_sec": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "contained_at": {
+                  "not": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "mttc_sec": {
+              "not": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": "A contained status needs a containment time. Only a contained or rolled_back record can have one.",
+      "anyOf": [
+        {
+          "properties": {
+            "containment_status": {
+              "enum": [
+                "contained"
+              ]
+            },
+            "timeline": {
+              "properties": {
+                "contained_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "containment_status": {
+              "enum": [
+                "rolled_back"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "containment_status": {
+              "not": {
+                "enum": [
+                  "contained"
+                ]
+              }
+            },
+            "timeline": {
+              "properties": {
+                "contained_at": {
+                  "not": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": "containment_observed claims that containment is currently effective, so it needs a contained status.",
+      "anyOf": [
+        {
+          "properties": {
+            "containment_status": {
+              "enum": [
+                "contained"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "residual_status": {
+              "not": {
+                "enum": [
+                  "containment_observed"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": "A containment time, current or historical, needs an action, evidence of its effect and a health check of the affected service.",
+      "anyOf": [
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "contained_at": {
+                  "not": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "containment_action": {
+              "type": "object",
+              "properties": {
+                "effect_evidence_refs": {
+                  "type": "array",
+                  "minItems": 1
+                },
+                "post_action_checks": {
+                  "type": "object",
+                  "properties": {
+                    "service_health_refs": {
+                      "type": "array",
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": "A containment time for a grant revocation also needs evidence that an unaffected party keeps its own access.",
+      "anyOf": [
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "contained_at": {
+                  "not": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "containment_action": {
+              "type": "object",
+              "properties": {
+                "action_type": {
+                  "not": {
+                    "enum": [
+                      "revoke_grant"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "containment_action": {
+              "type": "object",
+              "properties": {
+                "post_action_checks": {
+                  "type": "object",
+                  "properties": {
+                    "legitimate_access_refs": {
+                      "type": "array",
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "description": "A remediation time, MTTR or remediation_observed status is a claim. It needs the time, MTTR and evidence together.",
+      "anyOf": [
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "remediated_at": {
+                  "not": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "mttr_sec": {
+              "not": {
+                "type": "number"
+              }
+            },
+            "residual_status": {
+              "not": {
+                "enum": [
+                  "remediation_observed"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "timeline": {
+              "properties": {
+                "remediated_at": {
+                  "type": "string"
+                }
+              }
+            },
+            "mttr_sec": {
+              "type": "number"
+            },
+            "remediation_evidence_refs": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

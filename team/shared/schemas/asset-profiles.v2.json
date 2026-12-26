@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PayHarbor asset profiles v2 (API-01)",
+  "description": "SRS M01-01 and M01-02. The producer also enforces unique asset_id values across the array.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "asset_id",
+      "hostname",
+      "ip_or_url",
+      "criticality_tier",
+      "mtd_minutes",
+      "rpo_minutes",
+      "applicable_standards"
+    ],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
+      },
+      "hostname": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 253,
+        "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*(?![\\s\\S])",
+        "description": "Team convention: a short DNS host label or a dot-separated host name. No URL scheme, port or path."
+      },
+      "ip_or_url": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "criticality_tier": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "mtd_minutes": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "rpo_minutes": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "applicable_standards": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

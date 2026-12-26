@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dns-event",
+  "description": "DNS v1 event for SRS M05-04. It covers DNS resolver records only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timestamp_utc",
+    "src_ip",
+    "dst_ip",
+    "host_id",
+    "user",
+    "process",
+    "mitre_hint",
+    "raw_log",
+    "event_id",
+    "source",
+    "event_type",
+    "client_id",
+    "qname",
+    "qtype",
+    "rcode"
+  ],
+  "properties": {
+    "timestamp_utc": {
+      "description": "Use the logged UTC time, ending in Z",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z(?![\\s\\S])"
+    },
+    "src_ip": {
+      "type": "null"
+    },
+    "dst_ip": {
+      "type": "null"
+    },
+    "host_id": {
+      "type": "null"
+    },
+    "user": {
+      "type": "null"
+    },
+    "process": {
+      "type": "null"
+    },
+    "mitre_hint": {
+      "type": "null"
+    },
+    "raw_log": {
+      "description": "Use the original JSON line without its line terminator",
+      "type": "string",
+      "pattern": "^[^\\r\\n]+(?![\\s\\S])"
+    },
+    "event_id": {
+      "description": "Use the logged ID. It is unique within its source",
+      "type": "string",
+      "pattern": "^\\S+(?![\\s\\S])"
+    },
+    "source": {
+      "enum": [
+        "dns-resolver"
+      ]
+    },
+    "event_type": {
+      "enum": [
+        "dns_query"
+      ]
+    },
+    "client_id": {
+      "type": "string",
+      "pattern": "^\\S+(?![\\s\\S])"
+    },
+    "qname": {
+      "description": "Use the logged DNS name in ASCII without empty labels",
+      "type": "string",
+      "pattern": "^(\\.|[!-\\-/-~]+(\\.[!-\\-/-~]+)*\\.?)(?![\\s\\S])"
+    },
+    "qtype": {
+      "enum": [
+        "A",
+        "AAAA",
+        "ANY",
+        "CAA",
+        "CNAME",
+        "DNSKEY",
+        "DS",
+        "HTTPS",
+        "MX",
+        "NAPTR",
+        "NS",
+        "PTR",
+        "SOA",
+        "SRV",
+        "SVCB",
+        "TXT"
+      ]
+    },
+    "rcode": {
+      "enum": [
+        "NOERROR",
+        "FORMERR",
+        "SERVFAIL",
+        "NXDOMAIN",
+        "NOTIMP",
+        "REFUSED"
+      ]
+    }
+  }
+}

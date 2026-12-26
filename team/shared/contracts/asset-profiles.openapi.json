@@ -1,0 +1,316 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PayHarbor GRC asset profiles (API-01)",
+    "version": "2.0.0",
+    "description": "The SRS fixes the route at /api/v1/assets/profile. The profile schema version changes independently."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8119"
+    }
+  ],
+  "paths": {
+    "/api/v1/assets/profile": {
+      "get": {
+        "operationId": "getAssetProfiles",
+        "summary": "Read the current synthetic asset profiles",
+        "description": "Default schema 2. Under 500 ms per M01-02. Schema 1 is an explicit legacy projection for tiers 1–3 only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "schema",
+            "description": "Optional team compatibility selector. Send at most once.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "2"
+              ],
+              "default": "2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unique asset IDs. Schema 2 unless schema=1 is requested.",
+            "headers": {
+              "X-Asset-Profile-Schema": {
+                "description": "Profile schema version",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1",
+                    "2"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProfilesV2"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProfilesV1"
+                    }
+                  ]
+                },
+                "examples": {
+                  "current": {
+                    "value": [
+                      {
+                        "asset_id": "pay-api",
+                        "hostname": "pay-api.invalid",
+                        "ip_or_url": "https://pay-api.invalid",
+                        "criticality_tier": 1,
+                        "mtd_minutes": 30,
+                        "rpo_minutes": 5,
+                        "applicable_standards": [
+                          "PCI-DSS",
+                          "ISO 27001"
+                        ]
+                      },
+                      {
+                        "asset_id": "dc01",
+                        "hostname": "dc01.invalid",
+                        "ip_or_url": "https://dc01.invalid",
+                        "criticality_tier": 1,
+                        "mtd_minutes": 60,
+                        "rpo_minutes": 15,
+                        "applicable_standards": [
+                          "ISO 27001",
+                          "NIST SP 800-53"
+                        ]
+                      },
+                      {
+                        "asset_id": "merchant-portal",
+                        "hostname": "merchant-portal.invalid",
+                        "ip_or_url": "https://merchant-portal.invalid",
+                        "criticality_tier": 2,
+                        "mtd_minutes": 120,
+                        "rpo_minutes": 15,
+                        "applicable_standards": [
+                          "PCI-DSS",
+                          "PDPL"
+                        ]
+                      },
+                      {
+                        "asset_id": "recon-db",
+                        "hostname": "recon-db.invalid",
+                        "ip_or_url": "https://recon-db.invalid",
+                        "criticality_tier": 2,
+                        "mtd_minutes": 240,
+                        "rpo_minutes": 15,
+                        "applicable_standards": [
+                          "PCI-DSS",
+                          "ISO 27001"
+                        ]
+                      },
+                      {
+                        "asset_id": "support-assistant",
+                        "hostname": "support-assistant.invalid",
+                        "ip_or_url": "https://support-assistant.invalid",
+                        "criticality_tier": 3,
+                        "mtd_minutes": 480,
+                        "rpo_minutes": 60,
+                        "applicable_standards": [
+                          "ISO 42001",
+                          "PDPL"
+                        ]
+                      }
+                    ]
+                  },
+                  "legacy": {
+                    "value": [
+                      {
+                        "asset_id": "pay-api",
+                        "ip_or_url": "https://pay-api.invalid",
+                        "criticality_tier": 1,
+                        "mtd_minutes": 30,
+                        "rpo_minutes": 5,
+                        "applicable_standards": [
+                          "PCI-DSS",
+                          "ISO 27001"
+                        ]
+                      },
+                      {
+                        "asset_id": "dc01",
+                        "ip_or_url": "https://dc01.invalid",
+                        "criticality_tier": 1,
+                        "mtd_minutes": 60,
+                        "rpo_minutes": 15,
+                        "applicable_standards": [
+                          "ISO 27001",
+                          "NIST SP 800-53"
+                        ]
+                      },
+                      {
+                        "asset_id": "merchant-portal",
+                        "ip_or_url": "https://merchant-portal.invalid",
+                        "criticality_tier": 2,
+                        "mtd_minutes": 120,
+                        "rpo_minutes": 15,
+                        "applicable_standards": [
+                          "PCI-DSS",
+                          "PDPL"
+                        ]
+                      },
+                      {
+                        "asset_id": "recon-db",
+                        "ip_or_url": "https://recon-db.invalid",
+                        "criticality_tier": 2,
+                        "mtd_minutes": 240,
+                        "rpo_minutes": 15,
+                        "applicable_standards": [
+                          "PCI-DSS",
+                          "ISO 27001"
+                        ]
+                      },
+                      {
+                        "asset_id": "support-assistant",
+                        "ip_or_url": "https://support-assistant.invalid",
+                        "criticality_tier": 3,
+                        "mtd_minutes": 480,
+                        "rpo_minutes": 60,
+                        "applicable_standards": [
+                          "ISO 42001",
+                          "PDPL"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Repeated or unsupported schema selector."
+          },
+          "409": {
+            "description": "The legacy contract cannot express all tiers in the inventory."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProfilesV2": {
+        "title": "PayHarbor asset profiles v2 (API-01)",
+        "description": "SRS M01-01 and M01-02. The producer also enforces unique asset_id values across the array.",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asset_id",
+            "hostname",
+            "ip_or_url",
+            "criticality_tier",
+            "mtd_minutes",
+            "rpo_minutes",
+            "applicable_standards"
+          ],
+          "properties": {
+            "asset_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
+            },
+            "hostname": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253,
+              "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*(?![\\s\\S])",
+              "description": "Team convention: a short DNS host label or a dot-separated host name. No URL scheme, port or path."
+            },
+            "ip_or_url": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "criticality_tier": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "mtd_minutes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rpo_minutes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "applicable_standards": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      },
+      "ProfilesV1": {
+        "title": "PayHarbor asset profile response v1",
+        "description": "The producer also enforces distinct asset_id values across all records.",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asset_id",
+            "ip_or_url",
+            "criticality_tier",
+            "mtd_minutes",
+            "rpo_minutes",
+            "applicable_standards"
+          ],
+          "properties": {
+            "asset_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "ip_or_url": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "criticality_tier": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            "mtd_minutes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rpo_minutes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "applicable_standards": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

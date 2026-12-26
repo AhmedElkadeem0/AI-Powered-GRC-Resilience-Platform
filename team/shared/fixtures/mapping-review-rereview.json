@@ -1,0 +1,29 @@
+{
+  "note": "Synthetic fixtures for condition and re-review tests of grc/mapping_review.py: fixture identities, the two initial condition names with fixture wording, and a fixture business-day calendar. No real account, person, calendar or control, and never CTRL-001.",
+  "accounts": {
+    "acct-syn-grc-lead": "person-syn-grc-lead",
+    "acct-syn-reviewer-1": "person-syn-reviewer-1",
+    "acct-syn-unverified": null
+  },
+  "conditions": [
+    {
+      "name": "gdpr_applicability",
+      "definition": "Fixture wording: whether GDPR applies to the processing the mapping concerns.",
+      "allowed_statuses": ["unconfirmed", "confirmed", "ruled_out"],
+      "evidence_required": "Fixture wording: a reference to the reviewed applicability assessment.",
+      "eligibility_effect": "Fixture wording: a GDPR-dependent mapping is ineligible while unconfirmed or once ruled out."
+    },
+    {
+      "name": "enforcement_verified",
+      "definition": "Fixture wording: whether testing showed the control is enforced.",
+      "allowed_statuses": ["unconfirmed", "confirmed", "ruled_out"],
+      "evidence_required": "Fixture wording: a reference to the test run and its result.",
+      "eligibility_effect": "Fixture wording: a mapping that depends on enforcement is ineligible unless confirmed."
+    }
+  ],
+  "calendar": {
+    "utc_offset_hours": 2,
+    "weekend": [5, 6],
+    "holidays": ["2027-01-12"]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "evidence:portal-audit-42000000-0000-4000-8000-000000000202": {
+    "kind": "observation",
+    "outcome": "confirmed",
+    "producer": "merchant-portal-audit",
+    "event_id": "42000000-0000-4000-8000-000000000202",
+    "exercise_run_id": "42000000-0000-4000-8000-000000000910",
+    "target_asset": "merchant-portal",
+    "observed_at": "2026-12-23T16:02:00Z",
+    "access_outcome": "denied",
+    "log_sha256": "3512938ac74bf673e1b179eb6db1f6f7f3a8fef473d4187cf2087a7f86f5c97b",
+    "requesting_merchant_id": "merchant-a",
+    "report_owner_merchant_id": "merchant-b"
+  },
+  "evidence:portal-audit-42000000-0000-4000-8000-000000000203": {
+    "kind": "observation",
+    "outcome": "confirmed",
+    "producer": "merchant-portal-audit",
+    "event_id": "42000000-0000-4000-8000-000000000203",
+    "exercise_run_id": "42000000-0000-4000-8000-000000000910",
+    "target_asset": "merchant-portal",
+    "observed_at": "2026-12-23T16:03:00Z",
+    "access_outcome": "returned",
+    "log_sha256": "472144b143fb5f738a0302a121d5bbaa4b1eb91a8ba33746b66464e37faea2b3",
+    "requesting_merchant_id": "merchant-a",
+    "report_owner_merchant_id": "merchant-b"
+  }
+}

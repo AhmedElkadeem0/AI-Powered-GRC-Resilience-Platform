@@ -1,0 +1,39 @@
+{
+  "schema_version": "1",
+  "finding_id": "42000000-0000-4000-8000-000000000002",
+  "exercise_run_id": "42000000-0000-4000-8000-000000000001",
+  "target_asset": "merchant-portal",
+  "cwe_id": "CWE-862",
+  "stride_category": "information_disclosure",
+  "mitre_technique_id": null,
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+  "exploit_status": "verified",
+  "verified_poc": {
+    "verification_id": "42000000-0000-4000-8000-000000000003",
+    "verified_at": "2026-12-23T12:04:00Z",
+    "method": "Fixture review of synthetic authorization and report ownership records",
+    "evidence_refs": [
+      "evidence:fixture-review"
+    ]
+  },
+  "chain_steps": [
+    {
+      "step": 1,
+      "asset_id": "merchant-portal",
+      "observed_at": "2026-12-23T12:00:00Z",
+      "observation": "Synthetic grant audit record exists",
+      "evidence_refs": [
+        "evidence:fixture-grant"
+      ]
+    },
+    {
+      "step": 2,
+      "asset_id": "merchant-portal",
+      "observed_at": "2026-12-23T12:01:00Z",
+      "observation": "Synthetic ownership decision recorded",
+      "evidence_refs": [
+        "evidence:fixture-ownership"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+services:
+  grc:
+    build: .
+    image: grc-419
+    env_file: .env
+    ports: ["127.0.0.1:8419:8419"]
+    volumes: ["data:/app/out"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8419/health', timeout=3)"]
+      interval: 30s
+volumes:
+  data:

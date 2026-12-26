@@ -1,0 +1,30 @@
+{
+  "notice": "Hand-authored conflict between the two synthetic regulations in synthetic-regulations.json. A person wrote the analysis; no code inferred it, and nothing here resolves it.",
+  "conflicts": [
+    {
+      "conflict_id": "CONFLICT-SYN-001",
+      "title": "Audit-record retention versus erasure on request",
+      "obligations": [
+        {
+          "document_id": "NPDA-CIRC-2026-07",
+          "clause_id": "3",
+          "quoted_text": "retain those audit records, including the merchant user identifiers they contain, for no less than 365 days from the date of each event"
+        },
+        {
+          "document_id": "DPC-RULE-2026-03",
+          "clause_id": "1",
+          "quoted_text": "erase all personal data relating to that data subject, including identifiers held in logs and audit records, within 30 days of the request"
+        }
+      ],
+      "scope_assumption": "Both rules bind the same institution for the same merchant users: it is licensed by NPDA and is a controller under DPC. This is assumed for the synthetic case and is not established for PayHarbor.",
+      "incompatibility": "Take a merchant-report access event on day 0 and a verified erasure request from that merchant user on day 10. DPC-RULE-2026-03 clause 1 requires the user's identifier in that audit record to be erased by day 40. NPDA-CIRC-2026-07 clause 3 requires the same record, with the identifier, to be kept until day 365. Both cannot be met for that record.",
+      "exemptions_checked": "Neither extracted clause states an exemption, a legal-obligation override, a pseudonymisation alternative or an order of precedence between the two regulators.",
+      "options_for_reviewer": [
+        "Seek a ruling or guidance on precedence between the two regulators.",
+        "Ask whether pseudonymising the identifier would satisfy both texts; neither text says so.",
+        "Confirm whether both rules really apply to the same merchant users."
+      ],
+      "outcome": "requires_human_review"
+    }
+  ]
+}

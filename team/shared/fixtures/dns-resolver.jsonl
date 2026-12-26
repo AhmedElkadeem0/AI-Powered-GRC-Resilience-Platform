@@ -1,0 +1,12 @@
+{"event_id": "dns-001", "timestamp": "2026-12-24T10:00:00Z", "client_id": "client-a", "qname": "Example.test.", "qtype": "A", "rcode": "NOERROR"}
+{"event_id": "dns-002", "timestamp": "2026-12-24T10:03:00Z", "client_id": "client-a", "qname": "example.test", "qtype": "A", "rcode": "NOERROR"}
+{"event_id": "dns-003", "timestamp": "2026-12-24T10:09:59.999999Z", "client_id": "client-a", "qname": "missing.test", "qtype": "A", "rcode": "NXDOMAIN"}
+{"event_id": "dns-004", "timestamp": "2026-12-24T10:04:00Z", "client_id": "client-b", "qname": "portal.test", "qtype": "A", "rcode": "NXDOMAIN"}
+{"event_id": "dns-005", "timestamp": "2026-12-24T10:05:00Z", "client_id": "client-b", "qname": "portal.test", "qtype": "AAAA", "rcode": "SERVFAIL"}
+{"event_id": "dns-006", "timestamp": "2026-12-24T10:10:00Z", "client_id": "client-a", "qname": "example.test", "qtype": "A", "rcode": "NOERROR"}
+{"rcode": "NOERROR", "qtype": "A", "qname": "Example.test.", "client_id": "client-a", "timestamp": "2026-12-24T10:00:00Z", "event_id": "dns-001"}
+{"event_id": "dns-007", "timestamp": "2026-12-24T10:06:00Z", "client_id": "client-a", "qname": "conflict.test", "qtype": "A", "rcode": "NOERROR"}
+{"event_id": "dns-007", "timestamp": "2026-12-24T10:06:00Z", "client_id": "client-a", "qname": "conflict.test", "qtype": "A", "rcode": "NXDOMAIN"}
+{"event_id": "dns-008", "timestamp": "2026-12-24T10:07:00Z", "client_id": "client-b", "qname": "norcode.test", "qtype": "A"}
+{"event_id": "dns-009", "timestamp": "2026-12-24T10:08:00Z", "client_id": "client-b", "qname": "cut.te
+{"event_id": "dns-010", "timestamp": "2026-12-24T10:01:00Z", "client_id": "client-c", "qname": "only.test", "qtype": "A", "rcode": 3}

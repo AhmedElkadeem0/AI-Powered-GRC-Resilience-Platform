@@ -1,0 +1,8 @@
+{
+  "without_approval": {
+    "block_ip": {
+      "tiers": [3, 4],
+      "min_confidence": 0.9
+    }
+  }
+}

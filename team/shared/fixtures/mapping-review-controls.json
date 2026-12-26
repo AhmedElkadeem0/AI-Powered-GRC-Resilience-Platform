@@ -1,0 +1,29 @@
+{
+  "note": "Synthetic control snapshots for tests of grc/mapping_review.py. No real control, and never CTRL-001.",
+  "controls": {
+    "unicode_a": {
+      "control_id": "SYN-CTRL-100",
+      "expected_behavior": "Authorize each synthetic report read against the merchant’s ownership record.",
+      "assessment_status": "synthetic / untested",
+      "pass_condition": "  Merchant A receives its own report; café B’s report stays hidden 😀\r\nSecond line kept.  ",
+      "fail_condition": "A receives B’s report.\n\tRecord the failure.",
+      "required_evidence": "Synthetic owner manifest, merchant ID, report ID and decision."
+    },
+    "unicode_b": {
+      "control_id": "SYN-CTRL-100",
+      "expected_behavior": "Authorize each synthetic report read against the merchant’s ownership record.",
+      "assessment_status": "synthetic / untested",
+      "pass_condition": "Merchant A receives only its own report.",
+      "fail_condition": "A receives B’s report.\n\tRecord the failure.",
+      "required_evidence": "Synthetic owner manifest, merchant ID, report ID and decision."
+    },
+    "plain": {
+      "control_id": "SYN-CTRL-200",
+      "expected_behavior": "Log each synthetic export.",
+      "assessment_status": "synthetic / untested",
+      "pass_condition": "Each export has one log entry.",
+      "fail_condition": "An export has no log entry.",
+      "required_evidence": "Synthetic export log."
+    }
+  }
+}

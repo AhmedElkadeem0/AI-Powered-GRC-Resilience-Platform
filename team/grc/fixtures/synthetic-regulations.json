@@ -1,0 +1,41 @@
+{
+  "notice": "Two fictional regulators invented for the M08-02 regulation report demo. Neither text is a real regulation, and neither appears in the reference pack. Each entry is the line-by-line text layer of one synthetic PDF.",
+  "documents": [
+    {
+      "file_name": "npda-circ-2026-07.pdf",
+      "pages": [
+        ["Synthetic Nile Payments Data Authority",
+         "Document ID: NPDA-CIRC-2026-07",
+         "Circular on Merchant Report Security (fictional, not a real regulation)",
+         "1. A licensed payment institution shall uniquely identify and authenticate merchant users or",
+         "processes acting on behalf of merchant users before it releases any merchant report.",
+         "2. Audit records for merchant report access shall establish what type of event occurred, when",
+         "the event occurred, where the event occurred, the source of the event, the outcome of the",
+         "event and the identity of any individuals associated with the event.",
+         "3. The institution shall retain those audit records, including the merchant user identifiers",
+         "Page 1 of 2"],
+        ["they contain, for no less than 365 days from the date of each event.",
+         "4. The institution shall notify the Authority in writing of any change to its registered",
+         "office address within 10 working days.",
+         "5. The institution shall protect the confidentiality, integrity and availability of backup",
+         "information for settlement systems.",
+         "Page 2 of 2"]
+      ]
+    },
+    {
+      "file_name": "dpc-rule-2026-03.pdf",
+      "pages": [
+        ["Synthetic Delta Privacy Commission",
+         "Document ID: DPC-RULE-2026-03",
+         "Rule on Data Subject Erasure (fictional, not a real regulation)",
+         "1. Upon a verified request from a data subject, a controller shall erase all personal data",
+         "relating to that data subject, including identifiers held in logs and audit records, within",
+         "30 days of the request.",
+         "2. A controller shall implement technical and organisational measures for ensuring that, by",
+         "default, only personal data which are necessary for each specific purpose of the processing",
+         "are processed.",
+         "Page 1 of 1"]
+      ]
+    }
+  ]
+}

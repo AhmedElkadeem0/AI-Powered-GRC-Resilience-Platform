@@ -1,0 +1,44 @@
+{
+  "events": [
+    {
+      "timestamp_utc": "2026-12-24T10:09:59Z",
+      "src_ip": null, "dst_ip": null, "host_id": null, "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "{\"event_id\": \"dns-101\", \"timestamp\": \"2026-12-24T10:09:59Z\", \"client_id\": \"client-a\", \"qname\": \"Example.test.\", \"qtype\": \"A\", \"rcode\": \"NOERROR\"}",
+      "event_id": "dns-101", "source": "dns-resolver", "event_type": "dns_query",
+      "client_id": "client-a", "qname": "Example.test.", "qtype": "A", "rcode": "NOERROR"
+    },
+    {
+      "timestamp_utc": "2026-12-24T10:09:59Z",
+      "src_ip": null, "dst_ip": null, "host_id": null, "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "{\"rcode\":\"NXDOMAIN\",\"event_id\":\"dns-102\",\"client_id\":\"client-b\",\"timestamp\":\"2026-12-24T10:09:59Z\",\"qname\":\"missing.test\",\"qtype\":\"AAAA\",\"note\":\"café \\u00e9\"}",
+      "event_id": "dns-102", "source": "dns-resolver", "event_type": "dns_query",
+      "client_id": "client-b", "qname": "missing.test", "qtype": "AAAA", "rcode": "NXDOMAIN"
+    },
+    {
+      "timestamp_utc": "2026-12-24T10:10:00Z",
+      "src_ip": null, "dst_ip": null, "host_id": null, "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "{\"event_id\": \"dns-103\",  \"timestamp\": \"2026-12-24T10:10:00Z\", \"client_id\": \"client-a\", \"qname\": \"portal.test\", \"qtype\": \"HTTPS\", \"rcode\": \"NOERROR\"}",
+      "event_id": "dns-103", "source": "dns-resolver", "event_type": "dns_query",
+      "client_id": "client-a", "qname": "portal.test", "qtype": "HTTPS", "rcode": "NOERROR"
+    },
+    {
+      "timestamp_utc": "2026-12-24T10:10:00.120Z",
+      "src_ip": null, "dst_ip": null, "host_id": null, "user": null, "process": null, "mitre_hint": null,
+      "raw_log": "{\"event_id\": \"dns-104\", \"timestamp\": \"2026-12-24T10:10:00.120Z\", \"client_id\": \"client-b\", \"qname\": \"portal.test\", \"qtype\": \"A\", \"rcode\": \"SERVFAIL\"}",
+      "event_id": "dns-104", "source": "dns-resolver", "event_type": "dns_query",
+      "client_id": "client-b", "qname": "portal.test", "qtype": "A", "rcode": "SERVFAIL"
+    }
+  ],
+  "duplicates": [
+    {"line": 5, "first_line": 1}
+  ],
+  "rejected": [
+    {"line": 6, "error": "conflicting_event_id", "detail": "Lines 6, 7 have the same event_id but different data"},
+    {"line": 7, "error": "conflicting_event_id", "detail": "Lines 6, 7 have the same event_id but different data"},
+    {"line": 8, "error": "malformed_json", "detail": "Send one UTF-8 JSON object with unique keys and finite numbers"},
+    {"line": 9, "error": "missing_field", "detail": "Missing: rcode"},
+    {"line": 10, "error": "missing_field", "detail": "Missing: timestamp, qname"},
+    {"line": 11, "error": "invalid_field", "detail": "qtype: This value is not supported"},
+    {"line": 12, "error": "invalid_field", "detail": "rcode: This value is not supported"}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1",
+  "incident_id": "42000000-0000-4000-8000-000000000004",
+  "revision": 1,
+  "exercise_run_id": "42000000-0000-4000-8000-000000000001",
+  "target_asset": "merchant-portal",
+  "mitre_technique_id": null,
+  "finding_ids": [],
+  "alert_id": "42000000-0000-4000-8000-000000000005",
+  "xai": {
+    "summary": "Synthetic ownership mismatch alert",
+    "evidence_refs": [
+      "evidence:fixture-ownership"
+    ],
+    "indicators": [
+      "Synthetic requesting tenant and record owner differ"
+    ],
+    "decision_rationale": "Review grant scope and retain service availability",
+    "confidence": null
+  },
+  "timeline": {
+    "started_at": "2026-12-23T12:01:00Z",
+    "detected_at": "2026-12-23T12:02:00Z",
+    "contained_at": null,
+    "remediated_at": null
+  },
+  "mttd_sec": 60,
+  "mttc_sec": null,
+  "mttr_sec": null,
+  "containment_action": null,
+  "containment_status": "not_started",
+  "remediation_evidence_refs": [],
+  "residual_status": "unknown"
+}

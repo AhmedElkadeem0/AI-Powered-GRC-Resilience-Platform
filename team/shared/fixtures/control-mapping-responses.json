@@ -1,0 +1,152 @@
+{
+  "note": "Hand-written answers for tests of grc/control_mapping.py. No model produced them. Each case holds the answer to the mapping request, then the answer to the support check, which judges the quote, relationship, covers and unmet of every mapping.",
+  "cases": {
+    "supported": {
+      "answers": [
+        {
+          "mappings": [
+            {
+              "control_id": "CTRL-001",
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-3",
+              "excerpt": "Enforce approved authorizations for logical access to information",
+              "relationship": "partial",
+              "covers": "The control authorizes each report read against the authenticated merchant and the report owner.",
+              "unmet": "It covers report reads only, not other information or system resources, and names no access control policy."
+            },
+            {
+              "control_id": "CTRL-001",
+              "framework_id": "gdpr-2016-679",
+              "clause_id": "Art. 5(1)(f)",
+              "excerpt": "protection against unauthorised or unlawful processing",
+              "relationship": "partial",
+              "covers": "The control prevents a merchant from reading a report that belongs to another merchant.",
+              "unmet": "It does not address accidental loss, destruction or damage."
+            }
+          ],
+          "conflicts": []
+        },
+        {
+          "checks": [
+            {
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-3",
+              "quote_supported": true,
+              "relationship_supported": true,
+              "covers_supported": true,
+              "unmet_supported": true,
+              "reason": "The control requires an authorization decision on each report read."
+            },
+            {
+              "framework_id": "gdpr-2016-679",
+              "clause_id": "Art. 5(1)(f)",
+              "quote_supported": true,
+              "relationship_supported": true,
+              "covers_supported": true,
+              "unmet_supported": true,
+              "reason": "Refusing cross-merchant reads protects against one form of unauthorised processing."
+            }
+          ]
+        }
+      ]
+    },
+    "invented_clause": {
+      "answers": [
+        {
+          "mappings": [
+            {
+              "control_id": "CTRL-001",
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-3",
+              "excerpt": "Enforce approved authorizations for logical access to information",
+              "relationship": "partial",
+              "covers": "The control authorizes each report read against the authenticated merchant and the report owner.",
+              "unmet": "It covers report reads only, not other information or system resources, and names no access control policy."
+            },
+            {
+              "control_id": "CTRL-001",
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-99",
+              "excerpt": "Verify the owner of every merchant report before release",
+              "relationship": "direct",
+              "covers": "The control checks report ownership.",
+              "unmet": "Nothing."
+            }
+          ],
+          "conflicts": []
+        },
+        {
+          "checks": [
+            {
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-3",
+              "quote_supported": true,
+              "relationship_supported": true,
+              "covers_supported": true,
+              "unmet_supported": true,
+              "reason": "The control requires an authorization decision on each report read."
+            }
+          ]
+        }
+      ]
+    },
+    "unsupported_excerpt": {
+      "answers": [
+        {
+          "mappings": [
+            {
+              "control_id": "CTRL-001",
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-3",
+              "excerpt": "Enforce approved authorizations for logical access to information",
+              "relationship": "partial",
+              "covers": "The control authorizes each report read against the authenticated merchant and the report owner.",
+              "unmet": "It covers report reads only, not other information or system resources, and names no access control policy."
+            },
+            {
+              "control_id": "CTRL-001",
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "CP-9(d)",
+              "excerpt": "Protect the confidentiality, integrity, and availability of backup information.",
+              "relationship": "partial",
+              "covers": "The control keeps report information confidential.",
+              "unmet": "It does not mention availability."
+            },
+            {
+              "control_id": "CTRL-001",
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-6",
+              "excerpt": "Enforce approved authorizations for logical access to information",
+              "relationship": "direct",
+              "covers": "The control limits each merchant to its own reports.",
+              "unmet": "Nothing."
+            }
+          ],
+          "conflicts": []
+        },
+        {
+          "checks": [
+            {
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "AC-3",
+              "quote_supported": true,
+              "relationship_supported": true,
+              "covers_supported": true,
+              "unmet_supported": true,
+              "reason": "The control requires an authorization decision on each report read."
+            },
+            {
+              "framework_id": "nist-sp-800-53-r5",
+              "clause_id": "CP-9(d)",
+              "quote_supported": true,
+              "relationship_supported": false,
+              "covers_supported": false,
+              "unmet_supported": false,
+              "reason": "The control governs report reads and requires nothing about backup information."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

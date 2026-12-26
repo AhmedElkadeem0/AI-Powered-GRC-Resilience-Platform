@@ -1,0 +1,52 @@
+{
+  "schema_version": "1",
+  "incident_id": "42000000-0000-4000-8000-000000000004",
+  "revision": 2,
+  "exercise_run_id": "42000000-0000-4000-8000-000000000001",
+  "target_asset": "merchant-portal",
+  "mitre_technique_id": null,
+  "finding_ids": [
+    "42000000-0000-4000-8000-000000000002"
+  ],
+  "alert_id": "42000000-0000-4000-8000-000000000005",
+  "xai": {
+    "summary": "Synthetic ownership mismatch alert",
+    "evidence_refs": [
+      "evidence:fixture-ownership"
+    ],
+    "indicators": [
+      "Synthetic requesting tenant and record owner differ"
+    ],
+    "decision_rationale": "Review grant scope and retain service availability",
+    "confidence": null
+  },
+  "timeline": {
+    "started_at": "2026-12-23T12:01:00Z",
+    "detected_at": "2026-12-23T12:02:00Z",
+    "contained_at": "2026-12-23T12:05:00Z",
+    "remediated_at": null
+  },
+  "mttd_sec": 60,
+  "mttc_sec": 180,
+  "mttr_sec": null,
+  "containment_action": {
+    "action_id": "42000000-0000-4000-8000-000000000006",
+    "action_type": "revoke_grant",
+    "intent": "Revoke synthetic merchant A grant",
+    "approval_ref": "evidence:fixture-approval",
+    "effect_evidence_refs": [
+      "evidence:fixture-grant-a-denied"
+    ],
+    "post_action_checks": {
+      "legitimate_access_refs": [
+        "evidence:fixture-merchant-b-own-report"
+      ],
+      "service_health_refs": [
+        "evidence:fixture-health"
+      ]
+    }
+  },
+  "containment_status": "contained",
+  "remediation_evidence_refs": [],
+  "residual_status": "containment_observed"
+}

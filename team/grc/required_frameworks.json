@@ -1,0 +1,12 @@
+{
+  "source": "Enterprise SRS M08-01 and the CNC 419 Capstone Handout: ISO/IEC 27001, ISO/IEC 42001, PCI-DSS, GDPR, NIST SP 800-53/30 and Egypt PDPL (Law No. 151 of 2020).",
+  "frameworks": [
+    {"framework": "ISO/IEC 27001", "pack_framework_id": null, "note": "ISO text needs a licence; none is held."},
+    {"framework": "ISO/IEC 42001", "pack_framework_id": null, "note": "ISO text needs a licence; none is held."},
+    {"framework": "PCI-DSS", "pack_framework_id": null, "note": "No permission to reuse PCI DSS text was confirmed."},
+    {"framework": "GDPR", "pack_framework_id": "gdpr-2016-679", "note": null},
+    {"framework": "NIST SP 800-53", "pack_framework_id": "nist-sp-800-53-r5", "note": null},
+    {"framework": "NIST SP 800-30", "pack_framework_id": null, "note": "Not yet added to the reference pack."},
+    {"framework": "Egypt PDPL (Law No. 151 of 2020)", "pack_framework_id": null, "note": "No authorized PDPL text was obtained."}
+  ]
+}
