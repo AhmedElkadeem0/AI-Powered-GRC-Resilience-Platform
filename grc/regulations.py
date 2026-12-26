@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from . import db as data
-from . import intake
+from . import intake, second_reader
 from .duties import DUTIES, LABEL, compare, conflict, gap, limits, quote, understand
 from .reading import Unreadable, read_safely
 from .team import ROOT, now, require
@@ -109,7 +109,7 @@ class Decision(Strict):
 
 def prepare():
     with data.reading() as db:
-        db.executescript(SCHEMA)
+        db.executescript(SCHEMA + second_reader.SCHEMA)
     with data.changing() as db:
         if db.execute("SELECT 1 FROM documents").fetchone():
             return
@@ -168,8 +168,16 @@ def last(rows, key):
     return {key(row): dict(row) for row in rows}
 
 
+def merge(rules, ai):
+    """One duty from two readers. The second reader's quote can hold a time that the rules gave to another duty."""
+    if rules and ai:
+        return rules | {"by": "both", "limits": rules["limits"] or ai["limits"]}
+    return (rules or ai) | {"by": "rules" if rules else "ai"}
+
+
 def library(db):
-    """Every clause, with its duties as the rules or, after a correction, a person read them."""
+    """Every clause with its duties. A person's reading replaces the others. Otherwise each duty says who found it."""
+    second = second_reader.readings(db)
     corrected = last(db.execute("SELECT * FROM readings ORDER BY n"), lambda r: (r["document_id"], r["number"]))
     out = {}
     for row in db.execute("SELECT c.*, d.name AS document, d.kind AS document_kind FROM clauses c JOIN documents d USING (document_id) ORDER BY document_id, position"):
@@ -178,6 +186,9 @@ def library(db):
         if person:
             chosen = json.loads(person["duties"])
             u = u | {"duties": {k: u["duties"].get(k) or {"quote": quote(row["text"], 0, 0), "forbidden": False, "limits": limits(row["text"])} for k in chosen}}
+        elif key in second:
+            rules, ai = u["duties"], second[key]
+            u = u | {"duties": {k: merge(rules.get(k), ai.get(k)) for k in DUTIES if k in rules or k in ai}, "checked": True}
         out[key] = {"document_id": key[0], "document": row["document"], "document_kind": row["document_kind"], "number": key[1], "title": row["title"],
                     "text": row["text"], "pages": json.loads(row["pages"]), "u": u, "read_by": person and {k: person[k] for k in ("n", "who", "at", "reason")}}
     return out
@@ -201,6 +212,22 @@ def clash(one, other):
         return found
     if found := conflict(other["u"], one["u"], label(other), label(one)):
         return found | {"here": found["there"], "there": found["here"]}
+
+
+def agreed(u):
+    """Only the duties that both readers found, or all of them where there was one reader or a person."""
+    return u | {"duties": {k: d for k, d in u["duties"].items() if d.get("by", "both") == "both"}} if u.get("checked") else u
+
+
+def propose(one, other):
+    """The proposed relation. It rests on duties both readers found when there are any, because those are far more often right."""
+    x, y, names = one["u"], other["u"], (label(one), label(other))
+    if not (x.get("checked") or y.get("checked")):
+        return compare(x, y, *names)
+    if found := compare(agreed(x), agreed(y), *names):
+        return found | {"support": "both"}
+    if found := compare(x, y, *names):
+        return found | {"support": "one"}
 
 
 def ways_out(clause, everything):
@@ -244,7 +271,7 @@ def analyse(db, document_id):
             continue
         links, clashes = [], []
         for k, o in others.items():
-            found, row = compare(c["u"], o["u"], label(c), label(o)), chosen.get(("mapping", key), {}).get(k)
+            found, row = propose(c, o), chosen.get(("mapping", key), {}).get(k)
             if found or row:
                 links.append({"to": brief(o), "proposal": found, "decision": decision_view(row, found and found["relation"])})
         for k, o in everything.items():
@@ -253,16 +280,16 @@ def analyse(db, document_id):
             found, row = clash(c, o), chosen.get(("conflict", key), {}).get(k)
             if found or row:
                 clashes.append({"to": brief(o), "proposal": found, "ways_out": ways_out(c, everything) + ways_out(o, everything), "decision": decision_view(row, found and found["kind"])})
-        links.sort(key=lambda x: (not x["decision"], -(x["proposal"] or {"closeness": 0})["closeness"], x["to"]["document_id"], x["to"]["number"]))
+        links.sort(key=lambda x: (not x["decision"], (x["proposal"] or {}).get("support") == "one", -(x["proposal"] or {"closeness": 0})["closeness"], x["to"]["document_id"], x["to"]["number"]))
         gaps = gap(c["u"], read_controls)
         used = [control[i] for i in dict.fromkeys(i for g in gaps for i in g["controls"])]
         live = [x for x in links if not (x["decision"] and x["decision"]["decided"] == "unrelated")]
         clauses.append(brief(c) | {
-            "duties": [{"key": k, "label": LABEL[k], "quote": d["quote"], "forbidden": d["forbidden"], "limits": [x["words"] for x in d["limits"]]} for k, d in c["u"]["duties"].items()],
+            "duties": [{"key": k, "label": LABEL[k], "quote": d["quote"], "forbidden": d["forbidden"], "by": d.get("by"), "limits": [x["words"] for x in d["limits"]]} for k, d in c["u"]["duties"].items()],
             "read_by": c["read_by"], "state": "read" if c["u"]["duties"] else "no_duty" if c["read_by"] or not c["u"]["obliges"] else "not_understood",
             "links": links, "specific": bool(c["u"]["duties"]) and not live, "gaps": gaps, "conflicts": clashes,
             "trace": {"controls": [{k: x[k] for k in ("id", "name", "text", "owner", "assets", "broken_by", "risk_names")} for x in used], "policies": []}})
-    return document | {"clauses": clauses, "totals": totals(clauses)}
+    return document | {"second_reader": second_reader.status(db, document["document_id"]), "clauses": clauses, "totals": totals(clauses)}
 
 
 def totals(clauses):
@@ -270,7 +297,7 @@ def totals(clauses):
     count = lambda rows, test: sum(map(bool, map(test, rows)))  # noqa: E731
     gaps = [g for c in clauses for g in c["gaps"]]
     return {"parts": len(clauses), "with_duties": count(clauses, lambda c: c["duties"]), "not_understood": count(clauses, lambda c: c["state"] == "not_understood"), "specific": count(clauses, lambda c: c["specific"]),
-            "links": len(links), "reviewed": count(links, lambda x: x["decision"]), "relations": {r: count(links, lambda x: (x["decision"]["decided"] if x["decision"] else x["proposal"]["relation"]) == r) for r in RELATIONS},
+            "links": len(links), "strong": count(links, lambda x: (x["proposal"] or {}).get("support") == "both"), "reviewed": count(links, lambda x: x["decision"]), "relations": {r: count(links, lambda x: (x["decision"]["decided"] if x["decision"] else x["proposal"]["relation"]) == r) for r in RELATIONS},
             "conflicts": sum(len(c["conflicts"]) for c in clauses), "conflicts_open": sum(not x["decision"] for c in clauses for x in c["conflicts"]),
             "gaps": {s: count(gaps, lambda g: g["state"] == s) for s in ("covered", "partial", "missing")}, "broken": count(clauses, lambda c: any(x["broken_by"] for x in c["trace"]["controls"]))}
 
@@ -304,7 +331,7 @@ def decide(change, who):
         everything = library(db)
         x, y = need_clause(everything, *a), need_clause(everything, *b)
         current(decisions(db).get((change.kind, a, b)), change.seen)
-        found = compare(x["u"], y["u"]) if change.kind == "mapping" else clash(x, y)
+        found = propose(x, y) if change.kind == "mapping" else clash(x, y)
         proposed = found and found["relation" if change.kind == "mapping" else "kind"]
         db.execute("INSERT INTO decisions (kind, a_document, a_number, b_document, b_number, proposed, decided, reason, who, at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                    (change.kind, *a, *b, proposed, change.decided, change.reason, who, now()))

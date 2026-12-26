@@ -1,0 +1,138 @@
+{
+ "notice": "What the hosted model answered for data/samples/ftc-safeguards-314-4.txt, after the quote check. The prompt was not changed after seeing this text. It does say that items which only list a document's contents have no duty, as the expected answers do, which probably helps the model. 24 parts were asked again because the provider limits the request rate.",
+ "file": "ftc-safeguards-314-4.txt",
+ "model": "Qwen3.8-27B-FP8",
+ "recorded": "2026-12-26",
+ "duties": {
+  "(a)": [
+   "officer"
+  ],
+  "(a)(1)": [],
+  "(a)(2)": [
+   "officer"
+  ],
+  "(a)(3)": [
+   "suppliers"
+  ],
+  "(b)": [
+   "assess_risk"
+  ],
+  "(b)(1)": [
+   "assess_risk"
+  ],
+  "(b)(1)(i)": [],
+  "(b)(1)(ii)": [
+   "assess_risk"
+  ],
+  "(b)(1)(iii)": [],
+  "(b)(2)": [
+   "assess_risk"
+  ],
+  "(c)": [
+   "protect_general"
+  ],
+  "(c)(1)": [
+   "limit_access",
+   "test_security"
+  ],
+  "(c)(1)(i)": [
+   "identify_users",
+   "limit_access"
+  ],
+  "(c)(1)(ii)": [
+   "limit_access"
+  ],
+  "(c)(2)": [],
+  "(c)(3)": [
+   "encrypt"
+  ],
+  "(c)(4)": [
+   "protect_general",
+   "test_security"
+  ],
+  "(c)(5)": [
+   "identify_users",
+   "mfa"
+  ],
+  "(c)(6)(i)": [
+   "erase",
+   "limit_keeping"
+  ],
+  "(c)(6)(ii)": [],
+  "(c)(7)": [],
+  "(c)(8)": [
+   "log_events",
+   "watch_risk"
+  ],
+  "(d)(1)": [
+   "test_security"
+  ],
+  "(d)(2)": [
+   "scan",
+   "test_security",
+   "watch_risk"
+  ],
+  "(d)(2)(i)": [
+   "scan"
+  ],
+  "(d)(2)(ii)": [
+   "scan"
+  ],
+  "(e)": [],
+  "(e)(1)": [
+   "train"
+  ],
+  "(e)(2)": [],
+  "(e)(3)": [
+   "train"
+  ],
+  "(e)(4)": [
+   "train"
+  ],
+  "(f)": [
+   "suppliers"
+  ],
+  "(f)(1)": [
+   "suppliers"
+  ],
+  "(f)(2)": [
+   "suppliers"
+  ],
+  "(f)(3)": [
+   "suppliers"
+  ],
+  "(g)": [
+   "watch_risk"
+  ],
+  "(h)": [
+   "handle_incidents"
+  ],
+  "(h)(1)": [],
+  "(h)(2)": [],
+  "(h)(3)": [],
+  "(h)(4)": [],
+  "(h)(5)": [],
+  "(h)(6)": [],
+  "(h)(7)": [
+   "handle_incidents"
+  ],
+  "(i)": [
+   "tell_other"
+  ],
+  "(i)(1)": [],
+  "(i)(2)": [],
+  "(j)": [
+   "tell_authority"
+  ],
+  "(j)(1)": [
+   "tell_authority"
+  ],
+  "(j)(1)(i)": [],
+  "(j)(1)(ii)": [],
+  "(j)(1)(iii)": [],
+  "(j)(1)(iv)": [],
+  "(j)(1)(v)": [],
+  "(j)(1)(vi)": [],
+  "(j)(2)": []
+ }
+}

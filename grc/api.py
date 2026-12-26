@@ -11,7 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import assets, intake, people, regulations, report as reports
+from . import assets, intake, people, regulations, report as reports, second_reader
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -30,6 +30,7 @@ def service_tokens():
 
 @asynccontextmanager
 async def start(app):
+    second_reader.settings()        # a wrong setting should stop the start, not a later request
     data.prepare()
     assets.seed()
     regulations.prepare()
@@ -88,7 +89,8 @@ def health():
 
 @app.get("/api/v1/me")
 def me(who: Person):
-    return who | {"mode": state["mode"]}
+    using = second_reader.settings()
+    return who | {"mode": state["mode"], "second_reader": using and {"model": using[1], "host": using[2]}}
 
 
 @app.get("/api/v1/assets/profile")
@@ -167,6 +169,18 @@ def document(document_id: str, who: Person):
 def document_report(document_id: str, who: Person):
     with data.reading() as db:
         return HTMLResponse(reports.build(regulations.analyse(db, document_id), who["name"]))
+
+
+@app.post("/api/v1/documents/{document_id}/second-reading", status_code=202)
+def second_reading(document_id: str, who: allowed("add_documents")):
+    """Sends the text of the document to the hosted model. Only a person can start this."""
+    return second_reader.start(document_id, who["name"])
+
+
+@app.get("/api/v1/documents/{document_id}/second-reading")
+def second_reading_status(document_id: str, who: Person):
+    with data.reading() as db:
+        return second_reader.status(db, document_id)
 
 
 @app.put("/api/v1/documents/{document_id}/reading")

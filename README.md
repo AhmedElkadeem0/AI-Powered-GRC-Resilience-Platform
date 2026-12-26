@@ -17,6 +17,10 @@ Every company, person and figure in it is invented. Never load real data.
 
 Try the main demo: sign in as an `analyst`, open Regulations, choose "Add regulation" and pick a file from `data/samples/`. Then sign in as a `ciso` to decide the conflicts.
 
+### Optional: Qwen as a second reader
+
+Off by default. When it is on, an analyst can ask the hosted Qwen model to read a regulation too. **This sends the text to that server, so use only published or invented text.** To switch it on, fill in `QWEN_BASE_URL`, `QWEN_MODEL` and `QWEN_API_KEY` in `.env`, set `GRC_AI=qwen`, and restart. An `.env` made before this feature needs those four lines added.
+
 With Docker, after `./run.sh setup`:
 
 ```sh
@@ -45,6 +49,7 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | `PUT /api/v1/assets/{id}` | `admin` | Add or change an asset |
 | `GET /api/v1/documents`, `/documents/{id}`, `/documents/{id}/report` | Anyone signed in | Regulations, their full analysis, and the report as one HTML file |
 | `POST /api/v1/documents?document_id=&name=` | `analyst` | Add a PDF or text file. The file is the body |
+| `POST /api/v1/documents/{id}/second-reading` | `analyst` | Send the parts not read yet to Qwen. `GET` shows the progress |
 | `PUT /api/v1/documents/{id}/reading` | `analyst`, `ciso` | Correct which duties a requirement has |
 | `PUT /api/v1/decisions` | `analyst`, `ciso`. Conflicts: `ciso` only | Confirm, change or reject a proposal |
 | `GET /api/v1/clauses?find=`, `/controls`, `/duties`, `/quality` | Anyone signed in | Search, our controls, the list of duties, measured quality |

@@ -6,6 +6,7 @@ from .team import now
 RELATION = {"equivalent": "Equivalent", "overlapping": "Overlapping", "partial": "Partially overlapping", "unrelated": "Not related"}
 KIND = {"official": "official text", "summary": "own summary, not official text", "uploaded": "uploaded file"}
 COVER = {"covered": "Claimed", "partial": "Partly claimed", "missing": "Missing"}
+FOUND = {"both": " [both readers]", "rules": " [rules only, check]", "ai": " [Qwen only, check]"}
 CONFLICT = {"real": "A real conflict", "not_real": "Not a conflict"}
 STYLE = """body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#18212a}h1{font-size:24px}h2{font-size:18px;margin-top:32px;border-top:1px solid #ccd3da;padding-top:16px}
 h3{font-size:15px;margin-bottom:4px}blockquote{margin:6px 0;padding:4px 12px;border-left:3px solid #8a97a3}table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #ccd3da;padding:6px 10px 6px 0}
@@ -30,7 +31,7 @@ def link(x):
     out = [f"<div class=link><h3>{RELATION[p['relation']] if p else 'Added by a person'}: {cite(x['to'])}</h3>", f"<blockquote>{e(x['to']['text'][:700])}</blockquote>"]
     if p:
         out.append("<ul>" + "".join(f"<li>{e(r)}</li>" for r in p["reasons"]) + "</ul>")
-    return "".join(out) + f"<p>{decided(x, RELATION, 'Proposed by rules. No person has reviewed it.')}</p></div>"
+    return "".join(out) + f"<p>{decided(x, RELATION, "Proposed" + {"both": " on duties that both readers found", "one": " on a duty that only one reader found"}.get((p or {}).get("support"), " by rules") + ". No person has reviewed it.")}</p></div>"
 
 
 def clash(c, x):
@@ -49,7 +50,7 @@ def requirement(c):
         out.append("<p>No duty found.</p>")
     else:
         who = f"corrected by {e(c['read_by']['who'])}" if c["read_by"] else "read by rules"
-        out.append(f"<p>Duties ({who}): {e('; '.join(d['label'] + (' (forbidden)' if d['forbidden'] else '') for d in c['duties']))}.</p>")
+        out.append(f"<p>Duties ({who}): {e('; '.join(d['label'] + (' (forbidden)' if d['forbidden'] else '') + FOUND.get(d['by'], '') for d in c['duties']))}.</p>")
     out += [clash(c, x) for x in c["conflicts"]] + [link(x) for x in c["links"]]
     if c["specific"]:
         out.append("<p><strong>Framework-specific:</strong> no other loaded document has a matching requirement.</p>")
@@ -69,5 +70,5 @@ def build(d, who):
             ("Duties claimed / partly claimed / missing in our controls", f"{t['gaps']['covered']} / {t['gaps']['partial']} / {t['gaps']['missing']}"), ("Requirements whose control a verified finding contradicts", t["broken"])]
     return (f"<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Mapping report: {e(d['name'])}</title><style>{STYLE}</style></head><body>"
             f"<h1>Mapping report: {e(d['name'])}</h1><p>{e(d['document_id'])}, {KIND[d['kind']]}. {e(d['edition'])}. {e(d['note'])}</p>" + (f"<p>SHA-256 of the file: <small>{e(d['file_hash'])}</small></p>" if d["file_hash"] else "")
-            + f"<p>Made {e(now())} by {e(who)}. All company data is invented.</p><p><strong>How to read this.</strong> Links, gaps and conflicts are proposed by fixed rules that recognise duties by their wording. The rules miss some duties and propose some wrong ones. Only what a named person decided counts. “Claimed” means that a control says it does this, not that it was proven. This is not legal advice.</p>"
+            + f"<p>Made {e(now())} by {e(who)}. All company data is invented.</p><p><strong>How to read this.</strong> Links, gaps and conflicts are proposed by fixed rules that recognise duties by their wording. The rules miss some duties and propose some wrong ones. {'The hosted model ' + e(d['second_reader']['model'] or 'Qwen') + ' also read ' + str(d['second_reader']['read']) + ' of ' + str(d['second_reader']['parts']) + ' parts. ' if d['second_reader']['read'] else ''}Only what a named person decided counts. “Claimed” means that a control says it does this, not that it was proven. This is not legal advice.</p>"
             + "<table>" + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows) + "</table>" + "".join(map(requirement, d["clauses"])) + "</body></html>")

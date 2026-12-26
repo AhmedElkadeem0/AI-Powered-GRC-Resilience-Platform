@@ -10,6 +10,8 @@ const LINK = { resolved: "linked", pending: "not received yet", mismatch: "belon
 const RELATION = { equivalent: ["Equivalent", "good"], overlapping: ["Overlapping", ""], partial: ["Partially overlapping", ""], unrelated: ["Not related", ""] };
 const VERDICT = { real: ["Real conflict", "bad"], not_real: ["Not a conflict", "good"] };
 const COVER = { covered: ["Claimed", ""], partial: ["Partly claimed", "warn"], missing: ["Missing", "bad"] };
+const FOUND = { both: ["Both readers", "good"], rules: ["Rules only, check", "warn"], ai: ["Qwen only, check", "warn"] };
+const SUPPORT = { both: ["Both readers", "good"], one: ["One reader, check", "warn"] };
 const TEXT = { official: ["Official text", "good"], summary: ["Own summary, not official", "warn"], uploaded: ["Uploaded", ""] };
 const PAGES = { overview: ["Overview", overview], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
 let me = null, session = 0, drawing = 0, find = "", wanted = 100;
@@ -170,6 +172,7 @@ async function regulationsPage(id) {
         h("td", null, d.edition, d.kind === "uploaded" ? h("span", { className: "soft block" }, `${d.document_id}, added by ${d.added_by} on ${d.added_at.slice(0, 10)}`) : null))))))),
     h("section", null, h("h3", null, "How far to trust the proposals"),
       h("p", null, `Fixed rules make the proposals. On a real United States regulation they had never seen, they found ${real.right} of ${real.expected} duties, but only ${real.right} of their ${real.proposed} suggestions were right. A person must therefore check each one.`),
+      h("p", null, `The hosted model Qwen can read as a second reader${me.second_reader ? "" : ", but it is switched off here"}. In the same test, ${q.real.with_second_reader.both_agree.right} of the ${q.real.with_second_reader.both_agree.proposed} duties both readers found were right. Together they found ${q.real.with_second_reader.either.right} of ${real.expected}.`),
       soft("The expected answers were written by Claude and still need checking by the team.")),
   ];
 }
@@ -190,22 +193,43 @@ function reason() { const text = $("why").value.trim(); if (text.length < 5) { $
 
 function uploader() {
   dialog("Add regulation", [
-    soft("A PDF with real text, or a plain text file, in English, up to 10 MB. Use only published or invented texts. The file is read on this server and sent nowhere else."),
+    soft(`A PDF with real text, or a plain text file, in English, up to 10 MB. Use only published or invented texts. The file is read on this server.${me.second_reader ? "" : " It is sent nowhere else."}`),
     h("label", { htmlFor: "file" }, "File"), h("input", { id: "file", type: "file", accept: ".pdf,.txt" }),
     h("label", { htmlFor: "name" }, "Name"), h("input", { id: "name", autocomplete: "off", maxLength: 160 }),
-    h("label", { htmlFor: "short" }, "Short ID", h("span", { className: "soft" }, " Letters, digits and hyphens, such as CB-RULE-7")), h("input", { id: "short", autocomplete: "off", maxLength: 40 })], "Add and read", async () => {
-    const file = $("file").files[0], name = $("name").value.trim(), id = $("short").value.trim();
+    h("label", { htmlFor: "short" }, "Short ID", h("span", { className: "soft" }, " Letters, digits and hyphens, such as CB-RULE-7")), h("input", { id: "short", autocomplete: "off", maxLength: 40 }),
+    me.second_reader ? h("label", { className: "choice" }, h("input", { type: "checkbox", id: "second" }), h("span", null, `Also ask ${me.second_reader.model}. This sends the text out of this computer, to ${me.second_reader.host}`)) : null].filter(Boolean), "Add and read", async () => {
+    const second = $("second")?.checked, file = $("file").files[0], name = $("name").value.trim(), id = $("short").value.trim();
     if (!file) throw new Error("Choose a file.");
     if (file.size > 10e6) throw new Error("The file is larger than 10 MB.");
     if (name.length < 3) throw new Error("Give the regulation a name.");
     if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,39}$/.test(id)) throw new Error("The short ID needs 2 to 40 letters, digits or hyphens.");
     const got = await call(`/api/v1/documents?${new URLSearchParams({ document_id: id, name })}`, new Blob([file]), { method: "POST" });
     only = "all"; location.hash = `#regulations/${encodeURIComponent(id)}`;
+    if (second) try { await call(secondPath(id), null, { method: "POST" }); } catch (e) { return `${name} was added, but the second reader did not start. ${e.message}`; }
     return `${name} was added: ${plural(got.parts, "part")} on ${plural(got.pages, "page")}. Check that no part is missing.`;
   });
 }
 
-const FILTERS = { all: ["All parts", () => true], conflicts: ["With a possible conflict", c => c.conflicts.length], unread: ["Obligation not recognised", c => c.state === "not_understood"], open: ["Links not reviewed", c => c.links.some(x => !x.decision)],
+const secondPath = id => `/api/v1/documents/${encodeURIComponent(id)}/second-reading`;
+function askSecond(d) {
+  const s = d.second_reader;
+  dialog(`Send this text to ${s.model}?`, [h("p", null, `${plural(s.left, "part")} of ${d.name} will be sent to ${s.host}, outside this computer. Continue only if the text is published or invented.`), soft("It runs in the background and can take a few minutes. Your name is kept in the activity log.")], "Send", async () => {
+    await call(secondPath(d.document_id), null, { method: "POST" }); return "";
+  });
+}
+function secondReader(d) {
+  const s = d.second_reader, line = h("p", { role: "status", id: "second-state" });
+  const tell = x => { line.textContent = x.running ? `Qwen is reading: ${x.parts - x.left} of ${x.parts} parts done.` : x.read ? `Second reader: Qwen read ${x.read} of ${x.parts} parts.${x.left && x.problem ? ` It stopped because ${x.problem}.` : ""}` : x.problem ? `Qwen read nothing: ${x.problem}.` : "Only the rules have read this document."; };
+  const follow = async () => {
+    if (!line.isConnected || !me) return;
+    try { const x = await call(secondPath(d.document_id)); if (!line.isConnected) return; tell(x); if (!x.running) return show(); } catch { /* the next try may work */ }
+    setTimeout(follow, 2000);
+  };
+  tell(s); if (s.running) setTimeout(follow, 1500);
+  return h("div", { className: "badges" }, line, s.on && s.left && !s.running && can("add_documents") ? h("button", { type: "button", onclick: () => askSecond(d) }, s.read ? "Ask Qwen about the rest" : "Ask Qwen") : null);
+}
+
+const FILTERS = { all: ["All parts", () => true], conflicts: ["With a possible conflict", c => c.conflicts.length], unread: ["Obligation not recognised", c => c.state === "not_understood"], weak: ["Duty found by one reader only", c => c.duties.some(x => x.by === "rules" || x.by === "ai")], open: ["Links not reviewed", c => c.links.some(x => !x.decision)],
   gaps: ["Missing or partial in our controls", c => c.gaps.some(g => g.state !== "covered")], specific: ["Framework-specific", c => c.specific], broken: ["Control contradicted by Red", c => c.trace.controls.some(x => x.broken_by.length)] };
 async function documentPage(id) {
   const [d, duties] = await Promise.all([call(`/api/v1/documents/${encodeURIComponent(id)}`), call("/api/v1/duties")]), t = d.totals, list = h("div", { id: "parts" }), count = h("p", { className: "soft", role: "status" });
@@ -213,8 +237,8 @@ async function documentPage(id) {
   const tile = (key, name, n, note) => h("button", { type: "button", className: "tile", onclick: () => { only = key; $("only").value = key; fill(); $("only").scrollIntoView({ block: "center" }); } }, h("span", null, name), h("b", null, String(n)), h("span", { className: "soft" }, note));
   const page = [
     h("div", { className: "top" }, h("h2", null, d.name), h("div", { className: "badges" }, badge(TEXT[d.kind]), h("button", { type: "button", onclick: () => save_report(d) }, "Download report"))),
-    soft(`${d.edition}. ${d.note}`),
-    h("div", { className: "tiles" }, tile("conflicts", "Possible conflicts", t.conflicts, `${t.conflicts_open} waiting for a decision`), tile("open", "Links to other documents", t.links, `${t.reviewed} reviewed by a person`),
+    soft(`${d.edition}. ${d.note}`), secondReader(d),
+    h("div", { className: "tiles" }, tile("conflicts", "Possible conflicts", t.conflicts, `${t.conflicts_open} waiting for a decision`), tile("open", "Links to other documents", t.links, `${t.strong ? `${t.strong} on duties both readers found, ` : ""}${t.reviewed} reviewed by a person`),
       tile("gaps", "Duties we lack", t.gaps.missing, `${t.gaps.partial} more partly claimed, ${t.gaps.covered} claimed`), tile("unread", "Not recognised", t.not_understood, "Obligations a person must read"),
       tile("specific", "Framework-specific", t.specific, "No match in another document"), tile("broken", "Contradicted by Red", t.broken, "A verified attack beat our control")),
     h("div", null, h("label", { htmlFor: "only" }, "Show"), h("select", { id: "only", onchange: e => { only = e.target.value; fill(); } }, Object.entries(FILTERS).map(([k, [name]]) => h("option", { value: k, selected: k === only }, name))), count), list];
@@ -236,7 +260,8 @@ function part(d, c, duties) {
   return h("section", null,
     h("div", { className: "top" }, h("h3", null, `${c.number}${c.title ? `: ${c.title}` : ""}`), h("span", { className: "soft" }, c.pages.length ? cite(c).split(", ")[1] : "")),
     said(c),
-    c.state === "not_understood" ? h("p", { className: "warn" }, "This states an obligation that the rules do not recognise. Read it, then set its duty or record that none of the listed duties fits.") : c.state === "no_duty" ?  soft(c.read_by ? "None of the listed duties fits." : "No duty found.")
+    c.state === "not_understood" ? h("p", { className: "warn" }, "This states an obligation that no reader recognised. Read it, then set its duty or record that none of the listed duties fits.") : c.state === "no_duty" ?  soft(c.read_by ? "None of the listed duties fits." : "No duty found.")
+      : c.duties.some(x => x.by) ? h("ul", { className: "plain" }, c.duties.map(x => h("li", null, badge(FOUND[x.by]), ` ${x.label}${x.forbidden ? " (forbidden)" : ""}${x.limits.length ? ` (${[...new Set(x.limits)].join(", ")})` : ""}`, x.by === "ai" ? h("span", { className: "soft" }, ` “${x.quote}”`) : null)))
       : h("p", null, "Asks to: ", c.duties.map(x => `${x.label}${x.forbidden ? " (forbidden)" : ""}${x.limits.length ? ` (${x.limits.filter((l, i, all) => all.indexOf(l) === i).join(", ")})` : ""}`).join("; "), "."),
     c.read_by ? soft(`Reading corrected by ${c.read_by.who}: ${c.read_by.reason}`) : null,
     review ? h("div", { className: "buttons" }, h("button", { type: "button", onclick: () => rereader(self, duties) }, "Correct reading"), h("button", { type: "button", onclick: () => adder(self) }, "Add a link")) : null,
@@ -252,7 +277,7 @@ function part(d, c, duties) {
 }
 const chain = x => h("ol", { className: "chain" }, [["Control", `${x.id} ${x.name}`], ["Policy", "None yet"], ["Evidence", x.broken_by.length ? x.broken_by.map(b => `Contradicted: Red proved ${b.cwe_id} on ${b.asset}`).join("; ") : "Nothing shows that it works", x.broken_by.length ? "bad" : "soft"],
   ["Risk", Object.entries(x.risk_names).map(([k, v]) => `${k}: ${v}`).join(" ") || "None linked"]].map(([k, v, tone]) => h("li", null, h("span", { className: "soft" }, k), h("span", { className: tone || "" }, v))));
-const link = (self, x, review) => h("details", { className: "link" }, h("summary", null, x.proposal ? `${RELATION[(x.decision || {}).decided || x.proposal.relation][0]}: ` : "Added by a person: ", cite(x.to), " ", x.decision ? badge(["Reviewed", "good"]) : badge(["Proposed", ""])),
+const link = (self, x, review) => h("details", { className: "link" }, h("summary", null, x.proposal ? `${RELATION[(x.decision || {}).decided || x.proposal.relation][0]}: ` : "Added by a person: ", cite(x.to), " ", x.decision ? badge(["Reviewed", "good"]) : badge(SUPPORT[x.proposal?.support] || ["Proposed", ""])),
   h("p", null, x.to.title ? `${x.to.title}. ` : "", docLink({ ...x.to, pages: [] }), " ", badge(TEXT[x.to.document_kind])), said(x.to),
   x.proposal ? [h("strong", null, `Why the rules say ${RELATION[x.proposal.relation][0].toLowerCase()}`), h("ul", null, x.proposal.reasons.map(t => h("li", null, t))), h("ul", null, x.proposal.quotes.map(q => h("li", { className: "soft" }, `To ${q.duty}: “${q.here}” and “${q.there}”`)))] : null,
   decision(x, RELATION), review ? h("button", { type: "button", onclick: () => decider("mapping", self, x) }, x.decision ? "Decide again" : "Decide") : null);

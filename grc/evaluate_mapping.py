@@ -25,6 +25,18 @@ def measure(sample, known):
             "conflicts_missed": [" / ".join(p) for p in sorted(wanted - clashes)], "conflicts_extra": [" / ".join(p) for p in sorted(clashes - wanted)]}
 
 
+def second(real, rules, want):
+    """The same count with the recorded answers of the second reader. They are replayed, so measuring sends nothing."""
+    recorded = json.loads((ROOT / "data/second-reading.json").read_text(encoding="utf-8"))
+    ai = {n: set(row) for n, row in recorded["duties"].items()}
+    sets = {"second_alone": ai, "both_agree": {n: ai[n] & rules[n] for n in rules}, "either": {n: ai[n] | rules[n] for n in rules}}
+    out = {"model": recorded["model"], "recorded": recorded["recorded"]}
+    for name, rows in sets.items():
+        got = {(n, d) for n, row in rows.items() for d in row}
+        out[name] = {"proposed": len(got), "right": len(want & got), "precision": share(len(want & got), len(got)), "recall": share(len(want & got), len(want))}
+    return out
+
+
 def measure_duties(real, understood=understand):
     """How many duties are recognised in a text the rules had never seen."""
     parts = {p["number"]: set(understood(p["text"])["duties"]) for p in read(ROOT / "data/samples" / real["file"])["parts"]}
@@ -32,6 +44,7 @@ def measure_duties(real, understood=understand):
     got = {(n, d) for n, row in parts.items() for d in row}
     return {"file": real["file"], "use": real["use"], "parts_expected": len(real["duties"]), "parts_read_right": len(parts.keys() & real["duties"].keys()), "parts_extra": len(parts.keys() - real["duties"].keys()),
             "duties": {"expected": len(want), "proposed": len(got), "right": len(want & got), "precision": share(len(want & got), len(got)), "recall": share(len(want & got), len(want))},
+            "with_second_reader": second(real, parts, want),
             "missed": [": ".join(p) for p in sorted(want - got)], "extra": [": ".join(p) for p in sorted(got - want)]}
 
 

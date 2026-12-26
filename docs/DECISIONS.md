@@ -12,6 +12,10 @@
 
 **Mapping by duty, not by similar words.** Each requirement is reduced to duties, scope and times, and two requirements are compared on those. Word patterns recognise the duties, so every proposal can be explained and repeated, but unfamiliar wording is missed. The SRS forbids relying only on similarity or keyword overlap. That is why every link shows the compared parts and exact quotes, and counts only after a person decides.
 
+**Two readers instead of one.** Word rules and a language model make different mistakes. A duty both find is shown as strong, and a duty only one finds as something to check. A relation rests on the duties both found, when there are any. The model only names duties from a fixed list. Code refuses any other label and any quote that is not in the text, and computes the relations, gaps and conflicts itself. A person's reading replaces both.
+
+**Nothing leaves this computer by itself.** The second reader is off by default. When it is on, an analyst must ask for each document, sees where the text goes, and is named in the log. Each part is sent once. If the model fails, the rules still work alone.
+
 **Proposals are computed, decisions are stored.** A proposal is worked out again on each view. A decision keeps the proposal the person saw, their reason and their name, and is never overwritten. If the proposal later changes, the screen says so.
 
 **Conflicts go to the CISO.** The platform describes one case in which both rules cannot be met, shows both citations and possible exceptions, and never chooses.

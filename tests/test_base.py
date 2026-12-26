@@ -29,7 +29,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        env = patch.dict(os.environ, {"GRC_DB": f"{folder.name}/grc.db", "GRC_RED_TOKEN": RED, "GRC_BLUE_TOKEN": BLUE, "GRC_MODE": "", "GRC_EVIDENCE": ""} | self.env)
+        env = patch.dict(os.environ, {"GRC_DB": f"{folder.name}/grc.db", "GRC_RED_TOKEN": RED, "GRC_BLUE_TOKEN": BLUE, "GRC_MODE": "", "GRC_EVIDENCE": "", "GRC_AI": ""} | self.env)
         env.start()
         self.addCleanup(env.stop)
         client = TestClient(app)

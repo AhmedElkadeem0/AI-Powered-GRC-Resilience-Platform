@@ -38,11 +38,22 @@ Run `python3 -m grc.evaluate_mapping`. Claude wrote the expected answers, so the
 | Marketplace notice, invented | Unseen at first | **First run: 3 of 38 links.** The word lists were then widened, so its present score is flattering |
 | Payment data regulation, invented | Used to build the rules | Flattering |
 
-The first result shows the weakness: a duty in unfamiliar words is missed. Relation types and conflicts have not been measured on a real unseen text. After the test on the FTC rule, only the way times are assigned to duties changed, not the word lists.
+The same FTC text with the hosted model Qwen3.8-27B as a second reader, recorded on 2026-12-26 in `data/second-reading.json`:
+
+| Reader | Duties found, of 31 | Suggestions right |
+|---|---|---|
+| Rules alone | 28 | 28 of 64 |
+| Qwen alone | 28 | 28 of 41 |
+| Both agree | 25 | 25 of 27 |
+| Either one | 31 | 31 of 78 |
+
+This is one text. The prompt tells the model that items which only list a document's contents have no duty, as the expected answers do, which probably helps it.
+
+The rules' result on the marketplace notice shows their weakness: a duty in unfamiliar words is missed. Relation types and conflicts have not been measured on a real unseen text. After the test on the FTC rule, only the way times are assigned to duties changed, not the word lists.
 
 ## Known limits
 
-- **No AI is used in the mapping.** A small local model (llama3.2, 3B) was tried and was too often wrong. A stronger one has not been tried.
+- **The AI is optional and hosted.** Qwen reads only when a person asks, and the text leaves this computer. A small local model (llama3.2, 3B) was tried and was too often wrong. The provider limits the request rate, so a long regulation takes minutes.
 - **A missed duty is not always visible.** A part is marked "not recognised" only if no duty at all was found in it.
 - **Only English text PDFs.** Scans and Arabic are refused. Tables, footnotes and unusual numbering may be split wrongly. The uploaded file is not kept, only its text and SHA-256.
 - The gap check reads what a control says, not what it does. The controls beyond the first five are drafts.
