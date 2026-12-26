@@ -3,7 +3,7 @@
 Standalone platform for the CNC 419 capstone. It keeps the company's assets, receives reports from the Red and Blue teams, and records who did what.
 Every company, person and figure in it is invented. Never load real data.
 
-**This is step 1 of 7, the base.** Regulations, risk scores, treatment, continuity and policies are not built into the platform yet. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
+**Steps 1 and 2 of 7 are built:** the base, and regulations with mapping. Risk scores, treatment, continuity and policies are not built yet. [docs/STATUS.md](docs/STATUS.md) lists every SRS feature and its state.
 
 ## Run
 
@@ -14,6 +14,8 @@ Every company, person and figure in it is invented. Never load real data.
 ./run.sh samples                                     # in another terminal: send the sample Red and Blue messages
 ./check.sh                                           # every test, in parallel
 ```
+
+Try the main demo: sign in as an `analyst`, open Regulations, choose "Add regulation" and pick a file from `data/samples/`. Then sign in as a `ciso` to decide the conflicts.
 
 With Docker, after `./run.sh setup`:
 
@@ -28,8 +30,8 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | Role | May do now |
 |---|---|
 | `admin` | Read everything, change assets, read the activity log |
-| `analyst` | Read assets, findings and incidents |
-| `ciso` | The same, and read the activity log. Signing decisions comes in step 4 |
+| `analyst` | Read, add regulations, correct how they were read, review links |
+| `ciso` | Read, review links, decide conflicts, read the activity log. Signing risk decisions comes in step 4 |
 | `auditor` | Read everything, change nothing |
 
 ## Endpoints
@@ -41,6 +43,11 @@ Docker keeps its own data, so logins made without Docker do not work there.
 | `POST /api/v1/incidents` | Blue's token | API-04: one version of an incident |
 | `GET /api/v1/findings`, `/incidents`, `/assets`, `/me` | Anyone signed in | What the screen shows |
 | `PUT /api/v1/assets/{id}` | `admin` | Add or change an asset |
+| `GET /api/v1/documents`, `/documents/{id}`, `/documents/{id}/report` | Anyone signed in | Regulations, their full analysis, and the report as one HTML file |
+| `POST /api/v1/documents?document_id=&name=` | `analyst` | Add a PDF or text file. The file is the body |
+| `PUT /api/v1/documents/{id}/reading` | `analyst`, `ciso` | Correct which duties a requirement has |
+| `PUT /api/v1/decisions` | `analyst`, `ciso`. Conflicts: `ciso` only | Confirm, change or reject a proposal |
+| `GET /api/v1/clauses?find=`, `/controls`, `/duties`, `/quality` | Anyone signed in | Search, our controls, the list of duties, measured quality |
 | `GET /api/v1/activity` | `admin`, `ciso`, `auditor` | The activity log |
 | `GET /health` | Anyone on this machine | Is it running |
 
@@ -52,6 +59,6 @@ The exact message formats are in [team/shared/schemas/](team/shared/schemas/) an
 |---|---|
 | `grc/` | The platform: login, assets, intake of reports, activity log, screen |
 | `team/` | Tested parts copied unchanged from the team repository. See [team/SOURCE.md](team/SOURCE.md) |
-| `data/` | The invented company, and sample messages from Red and Blue |
+| `data/` | The invented company and its controls, seven frameworks, sample regulations and messages, and the expected answers for measuring |
 | `tests/` | Tests of the platform |
 | `docs/` | [Status](docs/STATUS.md) and [design decisions](docs/DECISIONS.md) |

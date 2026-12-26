@@ -10,11 +10,13 @@
 | | M01-05 incidents (API-04) | Done with one sample incident in two versions |
 | | M01-06 roles and log | Partial: four GRC roles and a log. Roles differ little until later steps add their work |
 | | M01-03 exercise tags (API-02) | Exercise IDs are stored and shown. GRC does not issue them |
-| 2 Regulations and mapping | M08-01 frameworks | Part exists: excerpts from NIST SP 800-53 and GDPR, 5 frameworks missing |
-| | M08-02 PDF upload | Part exists: reads numbered clauses from text PDFs, on the command line |
-| | M09-01 relation types, M09-04 traceability | Not started |
-| | M09-02 mapping reasons | Part exists: AI trial for one control, and a register for human review |
-| | M09-03 gaps, E03-01 conflicts | Part exists: unmatched clauses, and one conflict written by hand |
+| 2 Regulations and mapping | M08-01 frameworks | Done with selected requirements: 97 from 7 frameworks. NIST and GDPR are exact text. ISO, PCI DSS and PDPL are own summaries that a person must check |
+| | M08-02 PDF upload | Done: articles, numbered and lettered paragraphs, with page numbers. Uploads can be searched and are mapped at once. The search compares words; there is no vector store |
+| | M09-01 relation types | Done: four types, many-to-many, between any two documents |
+| | M09-02 mapping reasons | Done: shared duty, scope and time with exact quotes, then a decision by a person |
+| | M09-03 gaps and drift | Done: compared with 12 invented controls. A verified Red finding contradicts a control |
+| | M09-04 traceability | Partial: requirement, control, evidence, risk. Policies come in step 6. Evidence is only Red findings that contradict a control |
+| | E03-01 conflicts | Done: both citations side by side, exceptions in the same article, decided by the CISO |
 | 3 Risk | M10-01 methods, M10-02 STRIDE and single points of failure | Not started |
 | | M10-03, M10-04 live scores | Part exists: for one invented test risk |
 | 4 Treatment | M11-01 four strategies, M11-03 CISO sign-off | Not started |
@@ -26,7 +28,24 @@
 
 Integration with the real Red and Blue systems is paused until all seven areas work alone.
 
+## Measured quality of the mapping
+
+Run `python3 -m grc.evaluate_mapping`. Claude wrote the expected answers, so the team must check them.
+
+| Text | Role | Result |
+|---|---|---|
+| FTC Safeguards Rule 314.4, a real United States regulation | Unseen: the word lists were frozen first | 56 of 56 parts split correctly. 28 of 31 duties found. 28 of 64 suggestions right |
+| Marketplace notice, invented | Unseen at first | **First run: 3 of 38 links.** The word lists were then widened, so its present score is flattering |
+| Payment data regulation, invented | Used to build the rules | Flattering |
+
+The first result shows the weakness: a duty in unfamiliar words is missed. Relation types and conflicts have not been measured on a real unseen text. After the test on the FTC rule, only the way times are assigned to duties changed, not the word lists.
+
 ## Known limits
+
+- **No AI is used in the mapping.** A small local model (llama3.2, 3B) was tried and was too often wrong. A stronger one has not been tried.
+- **A missed duty is not always visible.** A part is marked "not recognised" only if no duty at all was found in it.
+- **Only English text PDFs.** Scans and Arabic are refused. Tables, footnotes and unusual numbering may be split wrongly. The uploaded file is not kept, only its text and SHA-256.
+- The gap check reads what a control says, not what it does. The controls beyond the first five are drafts.
 
 - **Blue's current message format is refused.** GRC expects the team's agreed format. A translator is needed when integration resumes.
 - **Proof comes from a file.** Claims such as "contained" need a reviewed evidence record. In standalone mode these are samples; there is no way yet to add evidence through the platform.

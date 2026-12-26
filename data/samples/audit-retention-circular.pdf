@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 791 >>
+stream
+BT /F1 11 Tf 14 TL 72 760 Td (Synthetic Nile Payments Data Authority) Tj T* (Document ID: NPDA-CIRC-2026-07) Tj T* (Circular on Merchant Report Security \(fictional, not a real regulation\)) Tj T* (1. A licensed payment institution shall uniquely identify and authenticate merchant users or) Tj T* (processes acting on behalf of merchant users before it releases any merchant report.) Tj T* (2. Audit records for merchant report access shall establish what type of event occurred, when) Tj T* (the event occurred, where the event occurred, the source of the event, the outcome of the) Tj T* (event and the identity of any individuals associated with the event.) Tj T* (3. The institution shall retain those audit records, including the merchant user identifiers) Tj T* (Page 1 of 2) Tj T* ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 415 >>
+stream
+BT /F1 11 Tf 14 TL 72 760 Td (they contain, for no less than 365 days from the date of each event.) Tj T* (4. The institution shall notify the Authority in writing of any change to its registered) Tj T* (office address within 10 working days.) Tj T* (5. The institution shall protect the confidentiality, integrity and availability of backup) Tj T* (information for settlement systems.) Tj T* (Page 2 of 2) Tj T* ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+0000001159 00000 n 
+0000001285 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1751
+%%EOF

@@ -7,7 +7,11 @@ const CONTAINMENT = { not_started: ["Not contained", "bad"], pending_approval: [
   contained: ["Contained", "good"], failed: ["Containment failed", "bad"], rolled_back: ["Containment undone", "bad"] };
 const RESIDUAL = { unknown: "Not known", exposure_observed: "Still exposed", containment_observed: "Containment confirmed", remediation_observed: "Fix confirmed" };
 const LINK = { resolved: "linked", pending: "not received yet", mismatch: "belongs to another asset or exercise" };
-const PAGES = { overview: ["Overview", overview], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
+const RELATION = { equivalent: ["Equivalent", "good"], overlapping: ["Overlapping", ""], partial: ["Partially overlapping", ""], unrelated: ["Not related", ""] };
+const VERDICT = { real: ["Real conflict", "bad"], not_real: ["Not a conflict", "good"] };
+const COVER = { covered: ["Claimed", ""], partial: ["Partly claimed", "warn"], missing: ["Missing", "bad"] };
+const TEXT = { official: ["Official text", "good"], summary: ["Own summary, not official", "warn"], uploaded: ["Uploaded", ""] };
+const PAGES = { overview: ["Overview", overview], regulations: ["Regulations", regulationsPage], controls: ["Controls", controlsPage], assets: ["Assets", assetsPage], findings: ["Red findings", findingsPage], incidents: ["Blue incidents", incidentsPage], activity: ["Activity", activityPage, "read_activity"] };
 let me = null, session = 0, drawing = 0, find = "", wanted = 100;
 
 // Show control and direction-changing characters instead of obeying them: they can disguise a text.
@@ -34,13 +38,14 @@ const seconds = s => s == null ? "Not measured" : s < 120 ? `${s} s` : minutes(M
 function problem(text) { $("problem").textContent = text; $("problem").hidden = !text; if (text) done(""); }
 function done(text) { $("done").textContent = text; $("done").hidden = !text; }
 
-async function call(path, body) {
+async function call(path, body, { method = body ? "PUT" : "GET", as = "json" } = {}) {
   const mine = session;
   let r;
   try {
-    r = await fetch(path, { method: body ? "PUT" : "GET", cache: "no-store", body: body && JSON.stringify(body),
-      headers: { Authorization: `Bearer ${store.token}`, ...(body && { "Content-Type": "application/json" }) } });
+    r = await fetch(path, { method, cache: "no-store", body: body instanceof Blob ? body : body && JSON.stringify(body),
+      headers: { Authorization: `Bearer ${store.token}`, ...(body && { "Content-Type": body instanceof Blob ? "application/octet-stream" : "application/json" }) } });
   } catch { throw new Error("Can't reach the server. Check that the platform is running, then reload."); }
+  if (r.ok && as === "blob") return r.blob();
   const data = await r.json().catch(() => ({}));
   if (r.status === 401) { if (mine === session) signOut(); throw new Error("That token was not accepted. Sign in again."); }
   if (!r.ok) throw Object.assign(new Error(typeof data.detail === "string" ? `The server refused: ${data.detail}.` : `The server returned an error (${r.status}).`), { fields: Array.isArray(data.detail) ? data.detail : [] });
@@ -49,7 +54,7 @@ async function call(path, body) {
 
 function signOut() {
   session++; drawing++; me = null; find = ""; wanted = 100;
-  store.clear(); $("editor").close(); $("asset").replaceChildren(); $("page").replaceChildren(); $("me").textContent = $("mode").textContent = ""; done("");
+  store.clear(); only = "all"; $("editor").close(); $("asset").replaceChildren(); $("page").replaceChildren(); $("me").textContent = $("mode").textContent = ""; done("");
   $("page").hidden = $("menu").hidden = $("signout").hidden = true; $("signin").hidden = false; $("token").value = ""; $("token").focus();
 }
 
@@ -59,7 +64,7 @@ async function enter() {
     const who = await call("/api/v1/me");
     if (mine !== session) return;
     me = who; $("me").textContent = visible(`${me.name}, ${me.title}`);
-    $("mode").textContent = me.mode === "standalone" ? "Standalone: Red and Blue data are samples" : "Connected to Red and Blue";
+    $("mode").textContent = me.mode === "standalone" ? "Standalone, sample data" : "Connected to Red and Blue";
     $("menu").replaceChildren(...Object.entries(PAGES).filter(([, p]) => can(p[2])).map(([id, [name]]) => h("a", { href: `#${id}` }, name)));
     $("signin").hidden = true; $("page").hidden = $("menu").hidden = $("signout").hidden = false;
     problem(""); show();
@@ -70,11 +75,11 @@ const can = right => !right || me.rights.includes(right);
 // A page is built completely before it replaces the old one, and a slow answer never overwrites a newer page.
 async function show() {
   if (!me) return;
-  const asked = location.hash.slice(1), id = PAGES[asked] && can(PAGES[asked][2]) ? asked : "overview", mine = ++drawing;
+  const [asked, ...rest] = location.hash.slice(1).split("/"), id = PAGES[asked] && can(PAGES[asked][2]) ? asked : "overview", mine = ++drawing;
   for (const a of $("menu").children) a.hash === `#${id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   document.title = `${PAGES[id][0]} - GRC platform`;
   try {
-    const body = await PAGES[id][1]();
+    const body = await PAGES[id][1](id === asked ? decodeURIComponent(rest.join("/")) : "");
     if (mine === drawing) { $("page").replaceChildren(...body); $("page").dataset.page = id; problem(""); }
   } catch (e) { if (mine === drawing || !me) { if (me) $("page").replaceChildren(); problem(e.message); } }
 }
@@ -145,6 +150,155 @@ async function save(a) {
     const first = e.fields?.[0], id = first?.loc?.[1];
     wrong(first ? `${(FIELDS.find(f => f[0] === id) || [, id])[1]}: ${first.msg.replace(/^Value error, /, "")}.` : e.message);
   } finally { if ($("save")) $("save").disabled = false; }
+}
+
+// Regulations: the list, one document with its proposals, and the dialogs in which a person decides.
+let only = "all";
+const cite = c => `${c.document} ${c.number}${c.pages.length ? `, page${c.pages.length > 1 ? "s" : ""} ${c.pages.join(" and ")}` : ""}`;
+const docLink = c => h("a", { href: `#regulations/${encodeURIComponent(c.document_id)}` }, cite(c));
+const said = c => h("blockquote", null, c.text);
+
+async function regulationsPage(id) {
+  if (id) return documentPage(id);
+  const [rows, q] = await Promise.all([call("/api/v1/documents"), call("/api/v1/quality")]), real = q.real.duties;
+  return [
+    h("div", { className: "top" }, h("h2", null, "Regulations"), can("add_documents") ? h("button", { type: "button", id: "add", className: "primary", onclick: uploader }, "Add regulation") : null),
+    soft("Choose a document to see its requirements next to the matching ones in all the others, our gaps, and possible conflicts."),
+    h("section", null, h("div", { className: "scroll" }, h("table", null,
+      h("thead", null, h("tr", null, ["Document", "Text", "Parts", "Edition"].map(t => h("th", { scope: "col" }, t)))),
+      h("tbody", null, rows.map(d => h("tr", null, h("td", null, h("a", { href: `#regulations/${encodeURIComponent(d.document_id)}` }, d.name), h("span", { className: "soft block" }, d.note)), h("td", null, badge(TEXT[d.kind])), h("td", null, String(d.parts)),
+        h("td", null, d.edition, d.kind === "uploaded" ? h("span", { className: "soft block" }, `${d.document_id}, added by ${d.added_by} on ${d.added_at.slice(0, 10)}`) : null))))))),
+    h("section", null, h("h3", null, "How far to trust the proposals"),
+      h("p", null, `Fixed rules make the proposals. On a real United States regulation they had never seen, they found ${real.right} of ${real.expected} duties, but only ${real.right} of their ${real.proposed} suggestions were right. A person must therefore check each one.`),
+      soft("The expected answers were written by Claude and still need checking by the team.")),
+  ];
+}
+
+function dialog(title, body, action, send) {
+  $("asset").replaceChildren(h("h2", { id: "editor-title" }, title), ...body, h("p", { id: "wrong", className: "bad", role: "alert" }),
+    h("div", { className: "buttons" }, h("button", { className: "primary", id: "save" }, action), h("button", { type: "button", onclick: () => $("editor").close() }, "Cancel")));
+  $("asset").onsubmit = async e => {
+    e.preventDefault(); $("wrong").textContent = ""; $("save").disabled = true;
+    try { const text = await send(); $("editor").close(); await show(); if (me) done(text); }
+    catch (x) { if (!me) problem(x.message); else $("wrong").textContent = x.fields?.length ? `${x.fields[0].loc.at(-1)}: ${x.fields[0].msg}.` : x.message; }
+    finally { if ($("save")) $("save").disabled = false; }
+  };
+  $("editor").showModal();
+}
+const reasonBox = hint => [h("label", { htmlFor: "why" }, "Reason", h("span", { className: "soft" }, ` ${hint}`)), h("textarea", { id: "why", rows: 3, maxLength: 1000 })];
+function reason() { const text = $("why").value.trim(); if (text.length < 5) { $("why").focus(); throw new Error("Write a short reason."); } return text; }
+
+function uploader() {
+  dialog("Add regulation", [
+    soft("A PDF with real text, or a plain text file, in English, up to 10 MB. Use only published or invented texts. The file is read on this server and sent nowhere else."),
+    h("label", { htmlFor: "file" }, "File"), h("input", { id: "file", type: "file", accept: ".pdf,.txt" }),
+    h("label", { htmlFor: "name" }, "Name"), h("input", { id: "name", autocomplete: "off", maxLength: 160 }),
+    h("label", { htmlFor: "short" }, "Short ID", h("span", { className: "soft" }, " Letters, digits and hyphens, such as CB-RULE-7")), h("input", { id: "short", autocomplete: "off", maxLength: 40 })], "Add and read", async () => {
+    const file = $("file").files[0], name = $("name").value.trim(), id = $("short").value.trim();
+    if (!file) throw new Error("Choose a file.");
+    if (file.size > 10e6) throw new Error("The file is larger than 10 MB.");
+    if (name.length < 3) throw new Error("Give the regulation a name.");
+    if (!/^[A-Za-z0-9][A-Za-z0-9-]{1,39}$/.test(id)) throw new Error("The short ID needs 2 to 40 letters, digits or hyphens.");
+    const got = await call(`/api/v1/documents?${new URLSearchParams({ document_id: id, name })}`, new Blob([file]), { method: "POST" });
+    only = "all"; location.hash = `#regulations/${encodeURIComponent(id)}`;
+    return `${name} was added: ${plural(got.parts, "part")} on ${plural(got.pages, "page")}. Check that no part is missing.`;
+  });
+}
+
+const FILTERS = { all: ["All parts", () => true], conflicts: ["With a possible conflict", c => c.conflicts.length], unread: ["Obligation not recognised", c => c.state === "not_understood"], open: ["Links not reviewed", c => c.links.some(x => !x.decision)],
+  gaps: ["Missing or partial in our controls", c => c.gaps.some(g => g.state !== "covered")], specific: ["Framework-specific", c => c.specific], broken: ["Control contradicted by Red", c => c.trace.controls.some(x => x.broken_by.length)] };
+async function documentPage(id) {
+  const [d, duties] = await Promise.all([call(`/api/v1/documents/${encodeURIComponent(id)}`), call("/api/v1/duties")]), t = d.totals, list = h("div", { id: "parts" }), count = h("p", { className: "soft", role: "status" });
+  const fill = () => { const rows = d.clauses.filter(FILTERS[only][1]); count.textContent = `Showing ${rows.length} of ${plural(d.clauses.length, "part")}.`; list.replaceChildren(...rows.map(c => part(d, c, duties))); };
+  const tile = (key, name, n, note) => h("button", { type: "button", className: "tile", onclick: () => { only = key; $("only").value = key; fill(); $("only").scrollIntoView({ block: "center" }); } }, h("span", null, name), h("b", null, String(n)), h("span", { className: "soft" }, note));
+  const page = [
+    h("div", { className: "top" }, h("h2", null, d.name), h("div", { className: "badges" }, badge(TEXT[d.kind]), h("button", { type: "button", onclick: () => save_report(d) }, "Download report"))),
+    soft(`${d.edition}. ${d.note}`),
+    h("div", { className: "tiles" }, tile("conflicts", "Possible conflicts", t.conflicts, `${t.conflicts_open} waiting for a decision`), tile("open", "Links to other documents", t.links, `${t.reviewed} reviewed by a person`),
+      tile("gaps", "Duties we lack", t.gaps.missing, `${t.gaps.partial} more partly claimed, ${t.gaps.covered} claimed`), tile("unread", "Not recognised", t.not_understood, "Obligations a person must read"),
+      tile("specific", "Framework-specific", t.specific, "No match in another document"), tile("broken", "Contradicted by Red", t.broken, "A verified attack beat our control")),
+    h("div", null, h("label", { htmlFor: "only" }, "Show"), h("select", { id: "only", onchange: e => { only = e.target.value; fill(); } }, Object.entries(FILTERS).map(([k, [name]]) => h("option", { value: k, selected: k === only }, name))), count), list];
+  fill();
+  return page;
+}
+
+async function save_report(d) {
+  try {
+    const url = URL.createObjectURL(await call(`/api/v1/documents/${encodeURIComponent(d.document_id)}/report`, null, { method: "GET", as: "blob" }));
+    h("a", { href: url, download: `mapping-report-${d.document_id}.html` }).click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    done("The report was downloaded.");
+  } catch (e) { problem(e.message); }
+}
+
+const decision = (x, names) => x.decision ? h("p", null, badge(names[x.decision.decided]), ` ${x.decision.who}, ${x.decision.at.slice(0, 10)}: ${x.decision.reason}`, x.decision.proposal_changed ? h("span", { className: "warn" }, " The proposal has changed since.") : null) : null;
+function part(d, c, duties) {
+  const self = { document: d.name, document_id: d.document_id, ...c }, review = can("review_mappings");
+  return h("section", null,
+    h("div", { className: "top" }, h("h3", null, `${c.number}${c.title ? `: ${c.title}` : ""}`), h("span", { className: "soft" }, c.pages.length ? cite(c).split(", ")[1] : "")),
+    said(c),
+    c.state === "not_understood" ? h("p", { className: "warn" }, "This states an obligation that the rules do not recognise. Read it, then set its duty or record that none of the listed duties fits.") : c.state === "no_duty" ?  soft(c.read_by ? "None of the listed duties fits." : "No duty found.")
+      : h("p", null, "Asks to: ", c.duties.map(x => `${x.label}${x.forbidden ? " (forbidden)" : ""}${x.limits.length ? ` (${x.limits.filter((l, i, all) => all.indexOf(l) === i).join(", ")})` : ""}`).join("; "), "."),
+    c.read_by ? soft(`Reading corrected by ${c.read_by.who}: ${c.read_by.reason}`) : null,
+    review ? h("div", { className: "buttons" }, h("button", { type: "button", onclick: () => rereader(self, duties) }, "Correct reading"), h("button", { type: "button", onclick: () => adder(self) }, "Add a link")) : null,
+    c.conflicts.map(x => h("div", { className: "conflict" }, h("div", { className: "top" }, h("h3", null, `Possible conflict with ${cite(x.to)}`), x.decision ? null : badge(["Waiting for a person", "warn"])),
+      x.proposal ? h("p", null, x.proposal.case) : soft("The rules no longer find this conflict."),
+      h("div", { className: "two" }, h("div", null, h("strong", null, cite(self)), said(c)), h("div", null, h("strong", null, docLink(x.to)), " ", x.to.document_kind === "summary" ? badge(TEXT.summary) : null, said(x.to))),
+      x.ways_out.length ? h("details", null, h("summary", null, `Exceptions to check (${x.ways_out.length})`), h("ul", null, x.ways_out.map(w => h("li", null, `${w.where}: “${w.words}”`)))) : soft("No exception was found in either text."),
+      decision(x, VERDICT), can("decide_conflicts") ? h("button", { type: "button", onclick: () => decider("conflict", self, x) }, x.decision ? "Decide again" : "Decide") : null)),
+    c.links.length ? h("details", { className: "group" }, h("summary", null, `${plural(c.links.length, "link")} to other documents, ${c.links.filter(x => x.decision).length} reviewed`), c.links.map(x => link(self, x, review))) : null,
+    c.specific ? soft("Framework-specific: no other loaded document has a matching requirement.") : null,
+    c.gaps.length ? h("details", { className: "group" }, h("summary", null, `Our controls: ${["covered", "partial", "missing"].map(s => [c.gaps.filter(g => g.state === s).length, COVER[s][0].toLowerCase()]).filter(([n]) => n).map(x => x.join(" ")).join(", ")}`),
+      h("ul", { className: "plain" }, c.gaps.map(g => h("li", null, badge(COVER[g.state]), ` ${g.duty}. ${g.why}`))), c.trace.controls.map(chain)) : null);
+}
+const chain = x => h("ol", { className: "chain" }, [["Control", `${x.id} ${x.name}`], ["Policy", "None yet"], ["Evidence", x.broken_by.length ? x.broken_by.map(b => `Contradicted: Red proved ${b.cwe_id} on ${b.asset}`).join("; ") : "Nothing shows that it works", x.broken_by.length ? "bad" : "soft"],
+  ["Risk", Object.entries(x.risk_names).map(([k, v]) => `${k}: ${v}`).join(" ") || "None linked"]].map(([k, v, tone]) => h("li", null, h("span", { className: "soft" }, k), h("span", { className: tone || "" }, v))));
+const link = (self, x, review) => h("details", { className: "link" }, h("summary", null, x.proposal ? `${RELATION[(x.decision || {}).decided || x.proposal.relation][0]}: ` : "Added by a person: ", cite(x.to), " ", x.decision ? badge(["Reviewed", "good"]) : badge(["Proposed", ""])),
+  h("p", null, x.to.title ? `${x.to.title}. ` : "", docLink({ ...x.to, pages: [] }), " ", badge(TEXT[x.to.document_kind])), said(x.to),
+  x.proposal ? [h("strong", null, `Why the rules say ${RELATION[x.proposal.relation][0].toLowerCase()}`), h("ul", null, x.proposal.reasons.map(t => h("li", null, t))), h("ul", null, x.proposal.quotes.map(q => h("li", { className: "soft" }, `To ${q.duty}: “${q.here}” and “${q.there}”`)))] : null,
+  decision(x, RELATION), review ? h("button", { type: "button", onclick: () => decider("mapping", self, x) }, x.decision ? "Decide again" : "Decide") : null);
+
+const place = c => ({ document_id: c.document_id, number: c.number });
+function decider(kind, self, x) {
+  const names = kind === "mapping" ? RELATION : VERDICT, start = x.decision?.decided || x.proposal?.relation;
+  dialog(kind === "mapping" ? "How are these related?" : "Is this a real conflict?", [
+    h("div", { className: "two" }, [self, x.to].map(c => h("div", null, h("strong", null, cite(c)), " ", c.document_kind === "summary" ? badge(TEXT.summary) : null, said(c)))),
+    kind === "conflict" && x.proposal ? h("p", null, x.proposal.case) : null,
+    h("fieldset", null, h("legend", null, "Your decision"), Object.entries(names).map(([k, [name]]) => h("label", { className: "choice" }, h("input", { type: "radio", name: "decided", value: k, checked: kind === "mapping" && k === start }), name))),
+    ...reasonBox(kind === "mapping" ? "Kept with your name" : "Say how the company will handle it. Ask a lawyer first if it is real")].filter(Boolean), "Save decision", async () => {
+    const decided = document.querySelector("input[name=decided]:checked")?.value;
+    if (!decided) throw new Error("Choose an answer.");
+    await call("/api/v1/decisions", { kind, a: place(self), b: place(x.to), decided, reason: reason(), seen: x.decision?.n || 0 });
+    return "Your decision was saved.";
+  });
+}
+function rereader(self, duties) {
+  const has = new Set(self.duties.map(x => x.key));
+  dialog(`What does ${self.number} ask for?`, [said(self), h("fieldset", { className: "duties" }, h("legend", null, "Duties"), Object.entries(duties).map(([k, name]) => h("label", { className: "choice" }, h("input", { type: "checkbox", name: "duty", value: k, checked: has.has(k) }), name))),
+    ...reasonBox("Kept with your name")], "Save reading", async () => {
+    await call(`/api/v1/documents/${encodeURIComponent(self.document_id)}/reading`, { number: self.number, duties: [...document.querySelectorAll("input[name=duty]:checked")].map(x => x.value), reason: reason(), seen: self.read_by?.n || 0 });
+    return `${self.number} was updated, and its links and gaps were worked out again.`;
+  });
+}
+function adder(self) {
+  const found = h("div", { id: "found", role: "status" }), box = h("input", { id: "look", type: "search", autocomplete: "off", maxLength: 200 });
+  let turn = 0;
+  box.oninput = async () => {
+    const mine = ++turn, text = box.value.trim();
+    if (text.length < 2) return found.replaceChildren();
+    try {
+      const rows = (await call(`/api/v1/clauses?find=${encodeURIComponent(text)}`)).filter(c => c.document_id !== self.document_id);
+      if (mine === turn) found.replaceChildren(...rows.length ? rows.map(c => { const old = self.links.find(x => x.to.document_id === c.document_id && x.to.number === c.number);
+        return h("button", { type: "button", className: "row", onclick: () => { $("editor").close(); decider("mapping", self, old || { to: c }); } }, h("strong", null, cite(c)), h("span", { className: "soft" }, c.text.slice(0, 180))); }) : [soft("Nothing matches.")]);
+    } catch (e) { if (mine === turn) $("wrong").textContent = e.message; }
+  };
+  dialog(`Link ${self.number} to another requirement`, [said(self), h("label", { htmlFor: "look" }, "Search every document"), box, found], "Close", async () => "");
+}
+
+async function controlsPage() {
+  const rows = await call("/api/v1/controls");
+  return [h("h2", null, "Controls"), soft("What the invented company says it does. A control is only a claim until evidence supports it. A verified Red finding on the same asset and weakness contradicts it."),
+    ...rows.map(c => h("section", null, h("div", { className: "top" }, h("h3", null, `${c.id}: ${c.name}`), badge(c.broken_by.length ? ["Contradicted by Red", "bad"] : ["Not proven", "warn"])), h("p", null, c.text),
+      facts([["Owner", c.owner], ["Assets", c.assets.join(", ")], ["Read as", c.duties.join("; ") || "No duty the rules recognise"], ["Weaknesses it should stop", c.cwes.join(", ") || "None listed"]]), chain(c)))];
 }
 
 async function findingsPage() {

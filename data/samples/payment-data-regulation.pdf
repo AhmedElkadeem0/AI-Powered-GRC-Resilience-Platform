@@ -1,0 +1,54 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1148 >>
+stream
+BT /F1 11 Tf 14 TL 72 760 Td (Synthetic Digital Payments Supervisor \(fictional\)) Tj T* (Regulation on Payment Data and Automated Systems) Tj T* (Document ID: SDPS-REG-2026-11) Tj T* (Invented for a course project. Not a real regulation.) Tj T* (Article 1) Tj T* (Purpose) Tj T* (This Regulation sets out how licensed payment firms look after payment data and) Tj T* (automated systems.) Tj T* (Article 2) Tj T* (Signing in) Tj T* (1. A firm shall make sure that every merchant proves who they are with at least two) Tj T* (independent factors before the merchant can see a settlement report.) Tj T* (2. Employees with administrative rights shall use multi-factor authentication.) Tj T* (Article 3) Tj T* (Access) Tj T* (Access to settlement reports shall be limited to the merchant they belong to and to) Tj T* (employees who need them for their work.) Tj T* (Article 4) Tj T* (Records of access) Tj T* (1. A firm shall record every access to a settlement report in an audit log.) Tj T* (2. Audit logs, including the merchant identifiers they contain, shall be kept for at) Tj T* (least five years.) Tj T* (Article 5) Tj T* (Page 1 of 3) Tj T* ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1140 >>
+stream
+BT /F1 11 Tf 14 TL 72 760 Td (Synthetic Digital Payments Supervisor \(fictional\)) Tj T* (Checking the logs) Tj T* (Audit logs shall be reviewed at least once a week.) Tj T* (Article 6) Tj T* (Breaches) Tj T* (1. A firm shall notify the Supervisor of any breach of personal data within 24 hours) Tj T* (of becoming aware of it.) Tj T* (2. A firm shall inform affected merchants of the breach without undue delay.) Tj T* (Article 7) Tj T* (Where data is held) Tj T* (Settlement data shall remain within the territory of the Republic and shall not be) Tj T* (stored outside it.) Tj T* (Article 8) Tj T* (Continuity) Tj T* (1. A firm shall restore its payment service within 2 hours of a disruption.) Tj T* (2. A firm shall make backup copies of settlement data every day and shall test the) Tj T* (recovery of these backups every 6 months.) Tj T* (Article 9) Tj T* (Security testing) Tj T* (A firm shall commission a penetration test of its payment systems every 6 months.) Tj T* (Article 10) Tj T* (Automated decisions) Tj T* (1. A firm shall not refuse a merchant on the basis of an automated decision until it) Tj T* (Page 2 of 3) Tj T* ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 513 >>
+stream
+BT /F1 11 Tf 14 TL 72 760 Td (Synthetic Digital Payments Supervisor \(fictional\)) Tj T* (has been reviewed by a person.) Tj T* (2. A firm shall maintain a register of all artificial intelligence systems it uses.) Tj T* (Article 11) Tj T* (Service providers) Tj T* (A firm shall have a written contract with every service provider that sets out the) Tj T* (provider's security duties.) Tj T* (Article 12) Tj T* (Fees) Tj T* (A firm shall pay the annual supervision fee by 31 January.) Tj T* (Page 3 of 3) Tj T* ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000001523 00000 n 
+0000001649 00000 n 
+0000002841 00000 n 
+0000002967 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+3531
+%%EOF

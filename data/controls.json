@@ -1,0 +1,24 @@
+{
+ "notice": "The invented company's own controls. CTRL-001 to CTRL-005 and the risks come from the team's risk register; the others are drafts for the team to check. A control says what should happen. Only evidence shows that it does.",
+ "risks": {
+  "RISK-001": "The settlement portal returns a report belonging to another merchant.",
+  "RISK-002": "Refunds are posted whose total is higher than the payment.",
+  "RISK-003": "An employee keeps finance rights after changing role.",
+  "RISK-004": "The latest usable recovery point misses more settlement data than the business can tolerate.",
+  "RISK-005": "The support assistant returns another merchant's private support material."
+ },
+ "controls": [
+  {"id": "CTRL-001", "name": "Merchants see only their own reports", "text": "Access to settlement reports is limited to the merchant who owns them.", "owner": "Merchant Operations Manager", "assets": ["merchant-portal"], "cwes": ["CWE-862", "CWE-863", "CWE-639"], "risks": ["RISK-001"]},
+  {"id": "CTRL-002", "name": "Refund limit", "text": "A refund is posted only up to the amount that remains of the payment.", "owner": "Payments Operations Manager", "assets": ["pay-api"], "cwes": ["CWE-840", "CWE-362"], "risks": ["RISK-002"]},
+  {"id": "CTRL-003", "name": "Rights end with the role", "text": "Staff access rights are limited to their current role. Old finance rights are removed when a role change takes effect.", "owner": "Identity and Access Manager", "assets": ["dc01"], "cwes": ["CWE-269", "CWE-284"], "risks": ["RISK-003"]},
+  {"id": "CTRL-004", "name": "Settlement backup and recovery", "text": "Backup copies of settlement data are made every day. Their recovery is tested every year. Backup recovery is tested against the recovery point objective.", "owner": "Settlement Operations Manager", "assets": ["recon-db", "backup01"], "cwes": [], "risks": ["RISK-004"]},
+  {"id": "CTRL-005", "name": "Support answers stay with their merchant", "text": "The support assistant's access is limited to the material of the merchant who asks.", "owner": "Merchant Support Manager", "assets": ["support-assistant"], "cwes": ["CWE-200", "CWE-862", "CWE-1427"], "risks": ["RISK-005"]},
+  {"id": "CTRL-006", "name": "Staff sign-in with two factors", "text": "Staff sign in with multi-factor authentication.", "owner": "Identity and Access Manager", "assets": ["dc01", "staff-wiki"], "cwes": ["CWE-287", "CWE-308"], "risks": ["RISK-003"]},
+  {"id": "CTRL-007", "name": "Security logs", "text": "Audit logs record access to payment systems. The logs are kept for 12 months. The logs are reviewed every week.", "owner": "IT Operations Manager", "assets": ["pay-api", "merchant-portal", "recon-db"], "cwes": ["CWE-778"], "risks": ["RISK-001", "RISK-002"]},
+  {"id": "CTRL-008", "name": "Breach reporting", "text": "The data protection officer must report a personal data breach to the authority within 72 hours.", "owner": "Data Protection Officer", "assets": ["merchant-portal", "onboarding-web", "support-assistant"], "cwes": [], "risks": ["RISK-001", "RISK-005"]},
+  {"id": "CTRL-009", "name": "Encryption", "text": "Card numbers and settlement data are encrypted when stored and when sent.", "owner": "IT Operations Manager", "assets": ["pay-api", "recon-db"], "cwes": ["CWE-311", "CWE-319"], "risks": ["RISK-001"]},
+  {"id": "CTRL-010", "name": "Yearly penetration test", "text": "A penetration test of internet-facing systems is run every 12 months.", "owner": "CISO", "assets": ["pay-api", "merchant-portal", "edge-fw", "onboarding-web"], "cwes": [], "risks": ["RISK-001", "RISK-002"]},
+  {"id": "CTRL-011", "name": "Patching", "text": "Critical security updates are installed within one month.", "owner": "IT Operations Manager", "assets": ["pay-api", "merchant-portal", "backup01", "build01"], "cwes": ["CWE-1395", "CWE-1104"], "risks": ["RISK-001"]},
+  {"id": "CTRL-012", "name": "Erasing personal data", "text": "Personal data is deleted within 30 days after a valid request.", "owner": "Data Protection Officer", "assets": ["onboarding-web", "merchant-portal"], "cwes": [], "risks": []}
+ ]
+}

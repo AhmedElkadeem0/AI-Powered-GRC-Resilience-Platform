@@ -8,10 +8,10 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import assets, intake, people
+from . import assets, intake, people, regulations, report as reports
 from . import db as data
 from .team import FINDING_ROUTE, MAX_BODY, ROUTE, Rejection, require
 
@@ -32,6 +32,7 @@ def service_tokens():
 async def start(app):
     data.prepare()
     assets.seed()
+    regulations.prepare()
     state.update(tokens=service_tokens(), receiver=intake.Receiver(), mode=intake.mode())
     yield
 
@@ -138,6 +139,69 @@ def findings(who: Person):
 def incidents(who: Person):
     with data.reading() as db:
         return intake.incidents(db)
+
+
+@app.get("/api/v1/documents")
+def documents(who: Person):
+    with data.reading() as db:
+        return regulations.documents(db)
+
+
+@app.post("/api/v1/documents", status_code=201)
+async def upload(request: Request, who: allowed("add_documents"), document_id: str = Query(max_length=40), name: str = Query(max_length=300)):
+    """The file itself is the body. It is read in a separate, limited process."""
+    body = bytearray()
+    async for part in request.stream():
+        body += part
+        require(len(body) <= regulations.MOST_BYTES, HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "too_large", "The limit is 10 MB")
+    return await run_in_threadpool(regulations.upload, bytes(body), document_id, name, who["name"])
+
+
+@app.get("/api/v1/documents/{document_id}")
+def document(document_id: str, who: Person):
+    with data.reading() as db:
+        return regulations.analyse(db, document_id)
+
+
+@app.get("/api/v1/documents/{document_id}/report")
+def document_report(document_id: str, who: Person):
+    with data.reading() as db:
+        return HTMLResponse(reports.build(regulations.analyse(db, document_id), who["name"]))
+
+
+@app.put("/api/v1/documents/{document_id}/reading")
+def reading(document_id: str, change: regulations.Reading, who: allowed("review_mappings")):
+    return regulations.correct_reading(document_id, change, who["name"])
+
+
+@app.put("/api/v1/decisions")
+def decide(change: regulations.Decision, who: Person):
+    right = "decide_conflicts" if change.kind == "conflict" else "review_mappings"
+    if right not in who["rights"]:
+        raise HTTPException(403, f"your role ({who['title']}) may not do this")
+    return regulations.decide(change, who["name"])
+
+
+@app.get("/api/v1/clauses")
+def clauses(who: Person, find: str = Query(min_length=2, max_length=200)):
+    with data.reading() as db:
+        return regulations.search(db, find)
+
+
+@app.get("/api/v1/duties")
+def duties(who: Person):
+    return regulations.LABEL
+
+
+@app.get("/api/v1/controls")
+def controls(who: Person):
+    with data.reading() as db:
+        return regulations.controls(db)
+
+
+@app.get("/api/v1/quality")
+def quality(who: Person):
+    return regulations.quality()
 
 
 @app.get("/api/v1/activity")
