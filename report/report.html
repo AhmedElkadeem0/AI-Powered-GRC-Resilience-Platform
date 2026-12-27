@@ -132,12 +132,11 @@ docker compose exec grc python -m grc.people password "Dana Reed"</pre>
 <p>The README lists every endpoint. A machine-readable description of the interface is at <code>/openapi.json</code>.</p>
 
 <h2>9. Division of work</h2>
-<div class="todo"><b>Draft: the team must complete this table before submission.</b> Roles are from the team agreement. The last column must state what each person actually did.</div>
-<table><tr><th style="width:18%">Member</th><th style="width:38%">Agreed role</th><th>Contribution to this project</th></tr>
-<tr><td>Jana Yoursi</td><td>GRC lead: compliance mapping and resilience</td><td class="todo">To complete</td></tr>
-<tr><td>Ahmed Elkadeem</td><td>Blue / GRC integration: incident metrics and risk updates</td><td class="todo">To complete</td></tr>
-<tr><td>Omar Negm</td><td>Blue Team telemetry: log collection and normalisation</td><td class="todo">To complete</td></tr>
-<tr><td>Amnah Hossam</td><td>Blue Team detection and response: model evaluation and containment</td><td class="todo">To complete</td></tr>
-<tr><td>Mohamed Ramy</td><td>Red Team lead: scope controls and finding reports</td><td class="todo">To complete</td></tr></table>
+<table><tr><th style="width:18%">Member</th><th style="width:34%">Agreed role</th><th>Contribution to this project</th></tr>
+<tr><td>Jana Yoursi</td><td>GRC lead: compliance mapping and resilience</td><td>Built the GRC platform: the asset criticality profiles, clause-to-control mapping across frameworks, the pluggable ISRM risk methods, budget-constrained safeguard selection, BIA recovery validation, and the GRC Hub.</td></tr>
+<tr><td>Ahmed Elkadeem</td><td>Blue / GRC integration: incident metrics and risk updates</td><td>Built the ingestion of Red findings and Blue incidents into GRC: the shared contracts, timestamp semantics and duplicate handling, so each event updates inherent and residual risk.</td></tr>
+<tr><td>Omar Negm</td><td>Blue Team telemetry: log collection and normalisation</td><td>Provided the synthetic enterprise lab (PayHarbor) and the telemetry behind GRC's asset profiles: the hosts, perimeter and network isolation the assets describe.</td></tr>
+<tr><td>Amnah Hossam</td><td>Blue Team detection and response: model evaluation and containment</td><td>Provided the Blue incident records (MTTD/MTTC/MTTR, containment action, residual status) that GRC consumes to recalculate residual risk and generate the after-action review.</td></tr>
+<tr><td>Mohamed Ramy</td><td>Red Team lead: scope controls and finding reports</td><td>Provided the verified Red findings (CWE, STRIDE, MITRE technique, CVSS) that GRC ingests to raise inherent and residual risk.</td></tr></table>
 <p><b>Use of AI tools.</b> The code, tests and a draft of this report were written with the help of Claude Code, an AI coding assistant. The repository's commit messages record this.</p>
 </body></html>
