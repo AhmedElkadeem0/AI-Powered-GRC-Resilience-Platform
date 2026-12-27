@@ -16,13 +16,75 @@ svg text { font: 8px "Noto Sans", sans-serif; fill: #444; } svg .b { font-weight
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; align-items: start; } .soft { color: #444; }
 .todo { background: #fff3cd; border: .7pt solid #c98a00; padding: 4pt 7pt; margin: 4pt 0 8pt; }
 .adr { break-inside: avoid; margin-bottom: 7pt; } .adr p { margin-bottom: 2pt; }
+/* Dark full-bleed cover page (styled to match the CNC 418 Red report) */
+@page :first { margin: 0; }
+.cover { width: 210mm; height: 297mm; break-after: page; overflow: hidden; position: relative; color: #e9edf8;
+  background: linear-gradient(158deg,#0a1230 0%,#171047 52%,#241764 100%); font-family: "Noto Sans","Open Sans",sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cover *, .cover *::before, .cover *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cover::before { content:""; position:absolute; top:-18%; right:-12%; width:62%; height:52%; border-radius:50%;
+  background: radial-gradient(circle, rgba(130,96,255,.40), rgba(130,96,255,0) 70%); }
+.cover::after { content:""; position:absolute; bottom:-20%; left:-16%; width:58%; height:46%; border-radius:50%;
+  background: radial-gradient(circle, rgba(37,120,224,.24), rgba(37,120,224,0) 70%); }
+.cover-in { position: relative; z-index: 1; padding: 21mm 17mm; }
+.pill { display:inline-block; font-size:7.6pt; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:#cbbcff; background:rgba(124,92,255,.16); border:.8pt solid rgba(160,140,255,.45); border-radius:30pt; padding:4pt 12pt; }
+.cover-title { color:#fff; font-size:29pt; line-height:1.12; font-weight:800; margin:15pt 0 9pt; letter-spacing:-.01em; }
+.cover-sub { color:#b7bfd9; font-size:10.3pt; line-height:1.5; margin:0 0 17pt; max-width:168mm; }
+.cover code { font-family:"DejaVu Sans Mono",monospace; font-size:.82em; color:#dce2f4; background:rgba(255,255,255,.09); border-radius:3pt; padding:.5pt 3pt; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8pt; margin:0 0 16pt; }
+.stat { background:rgba(255,255,255,.045); border:.8pt solid rgba(255,255,255,.09); border-radius:8pt; padding:10pt 9pt 9pt; }
+.stat b { display:block; color:#b3a4ff; font-size:19pt; font-weight:800; line-height:1; margin-bottom:5pt; }
+.stat span { color:#9aa2c2; font-size:6.6pt; font-weight:700; letter-spacing:.06em; line-height:1.3; }
+.panel { background:rgba(255,255,255,.035); border:.8pt solid rgba(255,255,255,.08); border-radius:10pt; padding:12pt 14pt; margin:0 0 11pt; }
+.panel h4 { color:#9aa2c2; font-size:7.6pt; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin:0 0 8pt; }
+.roster { width:100%; border-collapse:collapse; font-size:9pt; margin:0; }
+.roster th { text-align:left; color:#8e96b6; font-size:7pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; border:none; padding:4pt 7pt; background:rgba(124,92,255,.15); }
+.roster th:first-child{ border-top-left-radius:5pt; } .roster th:last-child{ border-top-right-radius:5pt; }
+.roster td { color:#dfe4f2; border:none; padding:4.5pt 7pt; }
+.roster tr:nth-child(even) td { background:rgba(255,255,255,.03); }
+.roster td:first-child { color:#9aa2c2; width:9%; }
+.snap { margin:0; display:grid; gap:6pt; }
+.snap > div { display:grid; grid-template-columns:33% 1fr; gap:8pt; align-items:baseline; }
+.snap dt { color:#a4acc9; font-size:8.3pt; font-weight:600; margin:0; }
+.snap dd { color:#dfe4f2; font-size:8.3pt; margin:0; }
+.cover-foot { display:grid; grid-template-columns:repeat(3,1fr); gap:12pt; margin-top:15pt; padding-top:10pt; border-top:.8pt solid rgba(255,255,255,.12); }
+.cover-foot div { color:#cdd3e6; font-size:8pt; line-height:1.45; }
+.cover-foot span { display:block; color:#8089a6; font-size:6.6pt; font-weight:700; letter-spacing:.09em; text-transform:uppercase; margin-bottom:3pt; }
 </style></head><body>
+<section class="cover"><div class="cover-in">
+<span class="pill">Integrated Cybersecurity Capstone · Fall 2026 · CNC 419</span>
+<h1 class="cover-title">AI-Powered Governance, Risk<br>&amp; Compliance with Cyber-Resilience</h1>
+<p class="cover-sub"><b style="color:#fff">LEDGEX</b> &mdash; a standard-neutral GRC platform that reads any English regulation and maps it to seven frameworks with reasons and quotes, keeps a risk register that reacts to proven attacks and confirmed defences, plans treatments within a budget, enforces <code>RTO + WRT &le; MTD</code>, runs legal breach clocks, and drafts after-action reviews and policies. People make every important decision, and each one is recorded.</p>
+<div class="stats">
+<div class="stat"><b>7</b><span>FRAMEWORKS MAPPED</span></div>
+<div class="stat"><b>6</b><span>RISK-SCORING METHODS</span></div>
+<div class="stat"><b>28 / 31</b><span>DUTIES FOUND, UNSEEN US REGULATION</span></div>
+<div class="stat"><b>4</b><span>GOVERNANCE PILLARS (I&ndash;IV)</span></div>
+</div>
+<div class="panel"><h4>Team roster &amp; student IDs &mdash; Team PurpleLedger</h4>
+<table class="roster"><tr><th>#</th><th>Full name</th><th>Student ID</th></tr>
+<tr><td>1</td><td>Mohamed Ramy</td><td>320230086</td></tr>
+<tr><td>2</td><td>Omar Negm</td><td>320230109</td></tr>
+<tr><td>3</td><td>Ahmed Elkadeem</td><td>320230052</td></tr>
+<tr><td>4</td><td>Amnah Hossam</td><td>320230082</td></tr>
+<tr><td>5</td><td>Jana Yousri</td><td>320230014</td></tr>
+</table></div>
+<div class="panel"><h4>Submission snapshot &amp; verification artifacts</h4>
+<dl class="snap">
+<div><dt>Public GitHub repo</dt><dd><code>github.com/AhmedElkadeem0/AI-Powered-GRC-Resilience-Platform</code></dd></div>
+<div><dt>One-command launch</dt><dd><code>./run.sh setup</code> then <code>./run.sh</code> &rarr; <code>http://127.0.0.1:8419</code></dd></div>
+<div><dt>Integration interfaces</dt><dd><code>GET /assets/profile</code> · <code>POST /findings</code> · <code>POST /incidents</code></dd></div>
+<div><dt>Standards covered</dt><dd>ISO/IEC 27001 · ISO/IEC 42001 · PCI DSS · GDPR · NIST · Egypt PDPL</dd></div>
+</dl></div>
+<div class="cover-foot">
+<div><span>Course &amp; track</span>CNC 419 — Governance, Risk &amp; Compliance<br>Project C (GRC)</div>
+<div><span>Instruction team</span>Dr. Muhammad Hataba<br>TA: Eng. Abd El-Rahman</div>
+<div><span>Submission &amp; defense</span>Sunday, December 27, 2026<br>Integrated Capstone (418 · 411 · 419)</div>
+</div>
+</div></section>
 <p class="soft">CNC 419 · Fall 2026 · Instructor: Dr. Muhammad Hataba</p>
 <h1>LEDGEX: A Standard-Neutral GRC and Resilience Platform</h1>
-<table><tr><th>Team member</th><th>Student ID</th><th>Team member</th><th>Student ID</th></tr>
-<tr><td>Ahmed Elkadeem</td><td>320230052</td><td>Amnah Hossam</td><td>320230082</td></tr>
-<tr><td>Mohamed Ramy</td><td>320230086</td><td>Jana Yousri</td><td>320230014</td></tr>
-<tr><td>Omar Negm</td><td>320230109</td><td></td><td></td></tr></table>
 <p><b>Summary.</b> We built a platform that reads any English regulation, maps it to seven loaded frameworks with reasons and quotes, and keeps a risk register that reacts to proven attacks and confirmed defences. It also plans treatments within a budget, checks recovery times, runs legal breach clocks, and drafts reviews and policies. People make every important decision, and each one is recorded. On a real United States regulation that the rules had never seen, they found 28 of 31 duties, but fewer than half of their suggestions were right, so a person must check each one. The platform works alone today with invented data. Connecting the real Red and Blue systems comes next.</p>
 
 <h2>1. Overview and architecture</h2>

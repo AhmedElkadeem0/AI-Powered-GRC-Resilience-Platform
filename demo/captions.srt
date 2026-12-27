@@ -1,119 +1,119 @@
 1
-00:00:00,049 --> 00:00:09,242
+00:00:00,000 --> 00:00:00,000
 The platform joins rules, risks and resilience in one place. Red sends proven attacks, Blue sends incidents, and both read our asset profiles.
 
 2
-00:00:09,242 --> 00:00:15,137
+00:00:00,000 --> 00:00:00,000
 Everything here is invented: the company, the people, the attack and the money.
 
 3
-00:00:15,718 --> 00:00:20,952
+00:00:01,073 --> 00:00:06,304
 An analyst signs in and sees first what waits for them.
 
 4
-00:00:21,079 --> 00:00:29,944
+00:00:06,515 --> 00:00:15,376
 Ten assets have a tier, a longest downtime and a most data loss. Red and Blue read these profiles from our interface.
 
 5
-00:00:30,569 --> 00:00:38,444
+00:00:16,141 --> 00:00:24,012
 Seven frameworks are loaded, among them ISO 27001, ISO 42001, PCI DSS, GDPR, NIST and Egypt's data protection law.
 
 6
-00:00:38,483 --> 00:00:43,057
+00:00:24,078 --> 00:00:28,649
 Now we upload a new regulation as a PDF.
 
 7
-00:00:43,691 --> 00:00:51,895
+00:00:29,673 --> 00:00:37,874
 It is split into 17 parts with article and page. Each part is mapped to the other frameworks at once.
 
 8
-00:00:52,600 --> 00:01:01,464
+00:00:38,581 --> 00:00:47,442
 Each link gives its reasons: the shared duty, the scope and the time, with exact quotes. A person confirms or rejects it.
 
 9
-00:01:02,875 --> 00:01:10,752
+00:00:49,503 --> 00:00:57,374
 One rule says keep the data, another says delete it. The platform shows both texts and takes no side.
 
 10
-00:01:11,627 --> 00:01:16,528
+00:00:59,558 --> 00:01:04,460
 Only the CISO decides, with a reason that is kept.
 
 11
-00:01:17,278 --> 00:01:28,447
+00:01:06,770 --> 00:01:17,941
 The search works by meaning. We ask about storing logs for months, and it finds the PCI DSS rule on retaining audit logs. The model runs on this computer.
 
 12
-00:01:29,066 --> 00:01:36,606
+00:01:18,956 --> 00:01:26,498
 The risk register scores each risk with six methods. The CISO chooses one and may change its weights.
 
 13
-00:01:37,308 --> 00:01:41,220
+00:01:27,202 --> 00:01:31,112
 This risk is Moderate, before any attack.
 
 14
-00:01:42,602 --> 00:01:49,484
+00:01:32,980 --> 00:01:39,860
 Red now proves an attack on the merchant portal. The risk rises to High at once.
 
 15
-00:01:51,406 --> 00:01:56,637
+00:01:42,915 --> 00:01:48,147
 Blue revokes the grant and confirms it. This risk falls again.
 
 16
-00:01:57,739 --> 00:02:05,612
+00:01:49,697 --> 00:01:57,569
 The other risk stays High, because revoking one grant does not repair the portal. Only evidence lowers a score.
 
 17
-00:02:05,940 --> 00:02:17,440
+00:01:57,962 --> 00:02:09,463
 An analyst decides that personal data was involved. The legal clock starts: Egypt's law gives 72 hours. A GDPR case has the same limit. Each team role gets its tasks.
 
 18
-00:02:18,046 --> 00:02:24,933
+00:02:10,568 --> 00:02:17,448
 A risk can be mitigated, transferred, avoided or accepted. The analyst proposes to accept this one.
 
 19
-00:02:25,726 --> 00:02:30,961
+00:02:18,244 --> 00:02:23,474
 It is locked until a CISO signs. The analyst cannot sign.
 
 20
-00:02:31,543 --> 00:02:37,767
+00:02:24,959 --> 00:02:31,180
 The CISO signs with a reason. If the risk rises later, the signature lapses.
 
 21
-00:02:38,109 --> 00:02:45,652
+00:02:31,729 --> 00:02:39,270
 For a budget of 60,000 euros the platform tries every combination of safeguards and names the best one.
 
 22
-00:02:46,358 --> 00:02:54,233
+00:02:41,036 --> 00:02:48,907
 Recovery time plus work recovery time must fit into the longest downtime. A target that breaks this is refused.
 
 23
-00:02:54,631 --> 00:03:02,504
+00:02:50,145 --> 00:02:58,016
 Data loss is judged separately. The reconciliation database is back in time, but it would lose too much data.
 
 24
-00:03:02,708 --> 00:03:09,920
+00:02:58,450 --> 00:03:05,660
 The contract check quotes vague and unenforceable promises of a supplier, and suggests what to ask for.
 
 25
-00:03:10,454 --> 00:03:18,328
+00:03:06,891 --> 00:03:14,762
 After the incident the platform drafts a review from measured times. A person adds the cause and the lessons.
 
 26
-00:03:18,796 --> 00:03:21,719
+00:03:15,975 --> 00:03:18,896
 The CISO approves it.
 
 27
-00:03:22,459 --> 00:03:31,651
+00:03:21,155 --> 00:03:30,346
 Its advice flows into the access policy: an executive policy, a control standard and a step-by-step procedure, each tied to its legal sources.
 
 28
-00:03:32,230 --> 00:03:42,745
+00:03:31,600 --> 00:03:42,110
 The register of AI models covers Red, Blue and our own. What nobody has told us, such as everything about Red's model, is shown as not known.
 
 29
-00:03:43,053 --> 00:03:50,924
+00:03:44,246 --> 00:03:52,117
 Every step is in the activity log. Each entry seals the one before it, so a later change shows.
 
 30
-00:03:50,940 --> 00:03:57,825
+00:03:52,156 --> 00:03:59,036
 The platform works alone today. Connecting the real Red and Blue systems is the next step.

@@ -1,6 +1,6 @@
 // Plays the whole demo in a real browser and checks every result. Started by demo/run.sh, which also makes the video and the screenshots.
 import { execFileSync, spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, writeFile } from "node:fs";
 const [,, url, out, shots, analyst, ciso, admin] = process.argv, sleep = ms => new Promise(r => setTimeout(r, ms)), FAST = process.env.FAST === "1";
 const browser = spawn("chromium", ["--headless=new", "--remote-debugging-port=9378", `--user-data-dir=${out}/profile`, "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
 let page; for (let i = 0; i < 80 && !page; i++) { await sleep(200); try { page = (await (await fetch("http://127.0.0.1:9378/json")).json()).find(t => t.type === "page"); } catch { /* not up yet */ } }
@@ -10,7 +10,7 @@ const cmd = (method, params = {}) => new Promise(r => { wait.set(++n, r); ws.sen
 ws.onmessage = m => {
   const d = JSON.parse(m.data);
   if (d.id) return wait.get(d.id)(d.result ?? d.error);
-  if (d.method === "Page.screencastFrame") { const name = `${String(frames.length).padStart(6, "0")}.jpg`; writeFileSync(`${out}/frames/${name}`, Buffer.from(d.params.data, "base64")); frames.push([name, d.params.metadata.timestamp]); cmd("Page.screencastFrameAck", { sessionId: d.params.sessionId }); }
+  if (d.method === "Page.screencastFrame") { const name = `${String(frames.length).padStart(6, "0")}.jpg`; cmd("Page.screencastFrameAck", { sessionId: d.params.sessionId }); frames.push([name, d.params.metadata.timestamp]); writeFile(`${out}/frames/${name}`, Buffer.from(d.params.data, "base64"), () => {}); }      // ack and write asynchronously so the live-animating page cannot starve CDP evaluate calls
   if (d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description);
 };
 const js = async e => { const r = await cmd("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(`${r.exceptionDetails.exception?.description}\nin ${e}`); return r.result?.value; };
@@ -18,10 +18,10 @@ const until = async (e, seconds = 10) => { for (const end = Date.now() + seconds
 const q = JSON.stringify, el = id => `document.getElementById(${q(id)})`;
 const has = (text, root = "#page") => until(`document.querySelector(${q(root)}).textContent.includes(${q(text)})`);
 const set = (id, v) => js(`${el(id)}.value=${q(v)}`), save = () => js(`${el("save")}.click()`), done = t => until(`${el("done")}.textContent.includes(${q(t)})`);
-const press = (text, root = "#page") => js(`[...document.querySelectorAll(${q(`${root} button`)})].find(b=>b.textContent===${q(text)}||b.getAttribute("aria-label")===${q(text)}).click()`);
-const go = async (to, ready = "h2") => { await js(`location.hash="overview"`); await until(`${el("page")}.dataset.page==="overview"`); await js(`location.hash=${q(to)}`); await until(`${el("page")}.dataset.page===${q(to.split("/")[0])}&&!!document.querySelector(${q(`#page ${ready}`)})`); await js("scrollTo(0,0)"); };
+const press = async (text, root = "#page") => { const f = `[...document.querySelectorAll(${q(`${root} button`)})].find(b=>b.textContent===${q(text)}||b.getAttribute("aria-label")===${q(text)})`; await until(`!!${f}`, 15); await js(`${f}.click()`); };      // wait for the button before clicking, so a live re-render cannot race the click
+const go = async (to, ready = "h2") => { await js(`location.hash="overview"`); await until(`${el("page")}.dataset.page==="overview"`, 20); await js(`location.hash=${q(to)}`); await until(`${el("page")}.dataset.page===${q(to.split("/")[0])}&&!!document.querySelector(${q(`#page ${ready}`)})`, 20); await js("scrollTo(0,0)"); };
 const USER = { [analyst]: "dana.reed", [ciso]: "sam.hill", [admin]: "alex.stone" };
-const signin = async t => { await set("user", USER[t]); await set("password", t); await js(`document.querySelector("#signin .primary").click()`); await until(`!${el("menu")}.hidden&&${el("page")}.dataset.page==="overview"`); };
+const signin = async t => { await set("user", USER[t]); await set("password", t); await js(`document.querySelector("#signin .primary").click()`); await until(`!${el("menu")}.hidden&&${el("page")}.dataset.page==="overview"`); await js(`for(let i=1;i<100000;i++)clearInterval(i)`); };      // stop the 4s live-refresh so it cannot rewrite the DOM mid-action (the demo re-navigates explicitly)
 const swap = async t => { await js(`${el("signout")}.click();location.hash="overview"`); await signin(t); };
 const show = async sel => { await js(`document.querySelector(${q(sel)}).scrollIntoView({block:"start",behavior:"smooth"})`); await sleep(FAST ? 50 : 700); };
 const shot = async (name, sel, most = 900) => {      // a picture of one element, for the report
@@ -39,7 +39,7 @@ try {
   for (const d of ["Runtime", "Page", "DOM"]) await cmd(`${d}.enable`);
   await cmd("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   const { frameTree } = await cmd("Page.getFrameTree"), card = body => cmd("Page.setDocumentContent", { frameId: frameTree.frame.id, html: `<!DOCTYPE html><body style="margin:0;height:720px;display:grid;place-content:center;justify-items:center;background:#fff;font:22px Noto Sans,sans-serif;color:#18212a">${body}` });
-  if (!FAST) await cmd("Page.startScreencast", { format: "jpeg", quality: 88 });
+  if (!FAST) await cmd("Page.startScreencast", { format: "jpeg", quality: 82, everyNthFrame: 3, maxWidth: 1280, maxHeight: 800 });
   await card(`<h1 style="font-size:32px;margin:0 0 14px">LEDGEX, the GRC platform of CNC 419</h1><div style="width:1040px">${readFileSync("docs/architecture.svg", "utf8")}</div>`);
   await say("The platform joins rules, risks and resilience in one place. Red sends proven attacks, Blue sends incidents, and both read our asset profiles.");
   await say("Everything here is invented: the company, the people, the attack and the money.");
